@@ -15,6 +15,7 @@ nav button{flex:1;white-space:nowrap;font-family:"Pixelify Sans",system-ui,sans-
 @media(max-width:440px){nav{gap:5px;padding:8px}nav button{padding:8px 9px;font-size:.88rem}}
 .mut button{color:var(--ink,#fff)}
 details.fl>summary{cursor:pointer;font-weight:700;padding:6px 0}
+nav .n.fl{background:#e0a100;color:#201600}
 nav .n{display:inline-block;min-width:1.2em;margin-left:5px;padding:0 5px;border-radius:99px;background:var(--ac);color:#fff;font-size:.78rem;line-height:1.5}
 nav::before,nav::after{display:none}
 nav.live::before,nav.paused::before{display:block;content:"";flex:none;order:-2;align-self:center;width:13px;height:13px;margin:0 2px 0 5px;border-radius:50%}
@@ -73,6 +74,28 @@ label.chk input[type=file]{max-width:100%;min-width:0}
 .play .ct{display:block}
 .play .tag{position:absolute;top:7px;left:18px;font:600 .8rem/1.2 system-ui,sans-serif;color:#9a5b00}
 .play .by{position:absolute;right:18px;bottom:7px;font:.85rem/1.2 system-ui,sans-serif;color:#5d6b73}
+.inkb{display:inline-flex;align-items:center;gap:6px;font-size:1.05rem}
+.inkb .dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:inline-block}
+.inkb.on{outline:2px solid var(--tl)}
+.inkb[class*=" f"]{font-size:1.1rem}
+.clapfx{position:absolute;bottom:4%;z-index:5;pointer-events:none;opacity:0;animation:clapUp 2.8s ease-out forwards}
+@keyframes clapUp{0%{opacity:0;transform:translateY(0) scale(.5)}14%{opacity:1;transform:translateY(-14px) scale(1.15) rotate(-8deg)}28%{transform:translateY(-34px) scale(1) rotate(8deg)}100%{opacity:0;transform:translateY(-190px) scale(1) rotate(-6deg)}}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.vrow input{grid-column:1/-1;width:100%;accent-color:var(--ac);height:28px}
+.vval{font-variant-numeric:tabular-nums;color:var(--tl);font-weight:700}
+.mp-top{display:flex;align-items:center;gap:10px}
+.mp-note{font-size:1.5rem;color:var(--tl)}
+.mp-info{display:flex;flex-direction:column;min-width:0}
+.mp input[type=range]{width:100%;accent-color:var(--ac)}
+.mp-ctl{align-items:center}
+.mp-vol{display:flex;align-items:center;gap:6px;flex:1 1 140px}
+.mp-vol input{flex:1;min-width:60px}
+.plist{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.pli{display:flex;gap:6px;align-items:stretch}
+.pli .chkb{flex:1;text-align:left}
+.pli.now .chkb{outline:2px solid var(--tl)}
+.pli.off{opacity:.38;filter:brightness(.55)}
+.snd{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9}
 .f0{font-family:"Permanent Marker",cursive;font-size:1.04rem}
 .f1{font-family:"Caveat Brush",cursive;font-size:1.36rem}
 .f2{font-family:"Covered By Your Grace",cursive;font-size:1.44rem}
@@ -211,8 +234,12 @@ var lastShared="";
 function syncTheme(){var t=S.room&&S.room.theme;if(!t||isHost())return;var j=JSON.stringify(t);if(j!==lastShared){lastShared=j;S.theme=Object.assign({},S.theme,t);applyTheme()}}
 
 /* ---------- card look ---------- */
-var INK=["#17172b","#1d3f9c","#b3261e"];
-function cardAttrs(f,k,r,na){return " class=\"play f"+(f|0)+(na?" na":"")+"\" style=\"color:"+INK[k|0]+";transform:rotate("+(+r||0)+"deg)\""}
+var INK=["#17172b","#1d3f9c","#b3261e","#116b33","#5b2a9e","#000000"];
+var INKN=["Midnight","Blue","Red","Green","Purple","Black"],FONTN=["Marker","Brush","Handwritten","Casual","Rock Salt"];
+var PREF={f:-1,k:-1};
+function loadPref(){try{var d=JSON.parse(ls("hs_ink")||"null");if(d){PREF.f=d.f>=0&&d.f<5?d.f|0:-1;PREF.k=d.k>=0&&d.k<INK.length?d.k|0:-1}}catch(e){}}
+function savePref(){ls("hs_ink",JSON.stringify(PREF))}
+function cardAttrs(f,k,r,na){if(PREF.f>=0)f=PREF.f;if(PREF.k>=0)k=PREF.k;return " class=\"play f"+(f|0)+(na?" na":"")+"\" style=\"color:"+INK[k|0]+";transform:rotate("+(+r||0)+"deg)\""}
 function fit(){document.querySelectorAll(".play").forEach(function(card){var ct=card.querySelector(".ct");if(!ct)return;
   card.style.removeProperty("--lh");ct.style.fontSize="";ct.style.marginTop="0";
   var base=parseFloat(getComputedStyle(ct).fontSize),ft=parseFloat(getComputedStyle(card).getPropertyValue("--ft"))||56;
@@ -240,7 +267,7 @@ function host(){var pv=S.cards.filter(function(c){return c.status==="previewing"
 var h="<h2>Host view</h2><div class=\"row\"><button class=\"pri\" data-a=\"draw\""+(pv?" disabled":"")+">Draw a card</button><span class=\"mut\">"+n+" cards in the pile</span><button data-a=\"pop\">Pop out stream</button></div>";
 if(!pv)h+="<div class=\"box mut\">No card in preview. Draw one to read it before anyone else sees it.</div>";
 else h+="<div"+cardAttrs(pv.f,pv.k,pv.tilt,!showAv())+"><span class=\"tag\" style=\"color:#9a5b00\">Private preview: only you can see this</span><span class=\"ct\">"+esc(pv.display_body)+"</span>"+cardBadge(pv.avatar,pv.anon,pv.anon_av)+"</div><p class=\"mut\">From: "+(pv.anon&&!S.peek?"Anonymous":esc(pv.sender_name)+(pv.anon?" (sent anonymously)":""))+" &nbsp;<button data-a=\"peek\">"+(S.peek?"Hide sender":"Show sender")+"</button></p><div class=\"row\"><button data-a=\"reject\" data-id=\""+pv.id+"\">Reject</button><button class=\"pri\" data-a=\"reveal\" data-id=\""+pv.id+"\">Turn over for everyone</button></div>";
-if(live)h+="<div class=\"box\"><div class=\"row\"><span class=\"mut\">On stream now:</span> <span>"+esc(live.display_body)+"</span></div><button data-a=\"clear\">Clear from stream</button></div>";
+if(live)h+="<div class=\"box\"><div class=\"row\"><span class=\"mut\">On stream now:</span> <span>"+esc(live.display_body)+"</span></div><div class=\"row\"><button class=\"pri\" data-a=\"clap\" data-id=\""+live.id+"\">\uD83D\uDC4F Great question!</button><button data-a=\"clear\">Clear from stream</button></div><p class=\"mut\">Great question plays applause on stream and gives the asker bonus XP.</p></div>";
 return h+filterPanel()}
 var LBL={filtered:"Caught by banned words",rejected:"Rejected by host",removed:"Removed by moderator",revealed:"On stream now",done:"Shown on stream",previewing:"Host is previewing"};
 function sender(c){return S.rev[c.id]||!c.anon?"Sent by "+esc(c.sender_name):"Anonymous"}
@@ -251,13 +278,19 @@ h+="<h2>Caught by filter ("+f.length+")</h2><div class=\"box\">"+(f.length?f.map
 h+="<h2>Discard pile ("+d.length+")</h2><div class=\"box\">"+(d.length?"<div class=\"row\" style=\"justify-content:flex-end\"><button data-a=\"cleard\">Clear discard pile</button></div>":"")+(d.length?d.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+esc(c.sender_name)+(c.anon?" (anonymous)":"")+" · "+(LBL[c.status]||c.status)+"</div></div>"+(c.status==="rejected"||c.status==="removed"?"<button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button>":"")+"</div>"}).join(""):"<span class=\"mut\">Every card that is shown, rejected, removed, or caught will be listed here, uncensored.</span>")+"</div>";
 return h}
 function streamUrl(){return S.token?base()+"#stream-"+S.token:""}
-function overlay(){return "<h2>Stream overlay</h2><p class=\"mut\">This is what viewers see. Only cards you turn over appear here.</p><div class=\"row\"><button data-a=\"set\" data-id=\"obs\">Get your OBS link (Settings → OBS)</button></div><h2>Preview</h2><div class=\"row\"><button class=\"pri\" data-a=\"pop\">Pop out stream window</button></div>"+stage(S.cards.filter(function(c){return c.status==="revealed"})[0])}
+function overlay(){return player()+"<h2>Stream overlay</h2><p class=\"mut\">This is what viewers see. Only cards you turn over appear here.</p><div class=\"row\"><button data-a=\"set\" data-id=\"obs\">Get your OBS link (Settings → OBS)</button></div><h2>Preview</h2><div class=\"row\"><button class=\"pri\" data-a=\"pop\">Pop out stream window</button>"+(S.cards.some(function(c){return c.status==="revealed"})?"<button data-a=\"clap\" data-id=\""+S.cards.filter(function(c){return c.status==="revealed"})[0].id+"\">\uD83D\uDC4F Great question!</button>":"")+"</div>"+stage(S.cards.filter(function(c){return c.status==="revealed"})[0])}
 function obsSet(){var u=streamUrl();return "<div class=\"box\"><b>OBS link</b><p class=\"mut\">Add this as a Browser Source in OBS (try 600 × 380). It stays hidden here. Press the button to copy it.</p><div class=\"row\"><input type=\"password\" readonly autocomplete=\"off\" data-lpignore=\"true\" aria-label=\"OBS link, hidden\" style=\"background:#000;color:#fff;letter-spacing:.2em\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\""+(u?"":" disabled")+">Copy OBS link</button></div><p class=\"mut\">Keep this link private. Anyone who has it can see what is on stream.</p><div class=\"row\"><button data-a=\"gstart\" data-id=\"obs\">Start the OBS guide</button></div></div>"}
 function stage(c){return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.tilt,!showAv())+"><span class=\"ct\">"+esc(c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":esc(c.sender_name))+"</div>"+cardBadge(c.avatar,c.anon,c.anon_av)+"</div>":"<span>Waiting for the next card…</span>")+"</div>"}
-function streamView(){var c=S.shown;return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.r,!(c.av||c.aa!=null))+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div>"+cardBadge(c.av,c.aa!=null,c.aa)+"</div>":"")+"</div>"}
+function streamView(){var c=S.shown;return (S.needSound?"<button class=\"snd\" data-a=\"snd\">\uD83D\uDD0A Click once to turn sound on</button>":"")+"<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.r,!(c.av||c.aa!=null))+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div>"+cardBadge(c.av,c.aa!=null,c.aa)+"</div>":"")+"</div>"}
 function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\">"+t+" <input type=\"color\" data-t=\""+k+"\" value=\""+T[k]+"\" aria-label=\""+t+"\"></label>"}
 return "<h2>Theme</h2><div class=\"box\"><b>Presets</b><div class=\"row\">"+Object.keys(PRE).map(function(k){return "<button data-a=\"preset\" data-id=\""+k+"\" class=\""+(T.preset===k?"on":"")+"\">"+PRE[k].n+"</button>"}).join("")+"</div></div><div class=\"box\"><b>Colors</b><div class=\"row\">"+sw("ac","Accent")+sw("tl","Highlight")+sw("bg","Background")+sw("sf","Panels")+sw("ink","Text")+"<button data-a=\"reset\">Reset to preset</button></div></div><div class=\"box\"><b>Background</b><div class=\"row\">"+[["horror","Horror"],["hallow","Halloween"],["xmas","Christmas"],["newyear","Fireworks"],["bday","Party"],["anniv","Hearts"],["pond","Pond"],["snow","Snow"],["confetti","Confetti"],["stars","Stars"],["grid","Grid"],["dots","Dots"],["lines","Scanlines"],["none","Plain"]].map(function(p){return "<button data-a=\"pat\" data-id=\""+p[0]+"\" class=\""+(T.pat===p[0]?"on":"")+"\">"+p[1]+"</button>"}).join("")+"</div><div class=\"row\"><label class=\"chk\">Your own image <input type=\"file\" id=\"bgf\" accept=\"image/*\"></label>"+(T.img?"<button data-a=\"bgclear\">Remove image</button>":"")+"</div>"+(T.img?"<label class=\"chk\">Dim image <input type=\"range\" min=\"20\" max=\"95\" data-t=\"dim\" value=\""+T.dim+"\"></label>":"")+"<p class=\"mut\">Colors and backgrounds are shared with everyone in the room. A custom image stays on this device.</p></div>"}
 
+function volRow(k,t,d,dis){return "<div class=\"box\"><label class=\"vrow\"><b>"+t+"</b><span class=\"vval\" id=\"vv-"+k+"\">"+VOL[k]+"%</span><input type=\"range\" min=\"0\" max=\"100\" step=\"1\" value=\""+VOL[k]+"\" data-vol=\""+k+"\" aria-label=\""+t+" volume\"></label><p class=\"mut\">"+d+"</p></div>"}
+function soundView(){return "<h2>Sound</h2><p class=\"mut\">These sliders are saved on this device. The master slider scales the other two.</p>"+volRow("m","Master volume","Overall loudness for everything.")+volRow("u","Music","Volume for the music player on the Stream tab. It is the same slider as the one in the player.")+volRow("s","Sound effects","Applause and other effects.")+"<div class=\"row\"><button data-a=\"vtest\">Play test applause</button><button data-a=\"vreset\">Reset sliders</button></div>"}
+function inkView(){
+  var fb=[-1,0,1,2,3,4].map(function(i){return "<button data-a=\"pf\" data-id=\""+i+"\" class=\"inkb"+(PREF.f===i?" on":"")+(i>=0?" f"+i:"")+"\">"+(i<0?"Mix it up":FONTN[i])+"</button>"}).join("");
+  var kb=[-1,0,1,2,3,4,5].map(function(i){return "<button data-a=\"pk\" data-id=\""+i+"\" class=\"inkb"+(PREF.k===i?" on":"")+"\">"+(i<0?"Mix it up":"<i class=\"dot\" style=\"background:"+INK[i]+"\"></i>"+INKN[i])+"</button>"}).join("");
+  return "<h2>Card text</h2><p class=\"mut\">Pick the marker font and ink that are easiest for you to read. This only changes how cards look on your screen. Each new card is a random mix until you choose.</p><div class=\"box\"><b>Preview</b><div class=\"stage\" style=\"margin-top:8px\"><div"+cardAttrs(0,0,0,1)+"><span class=\"ct\">How did you get started streaming?</span></div></div></div><div class=\"box\"><b>Font</b><div class=\"row\">"+fb+"</div></div><div class=\"box\"><b>Ink color</b><div class=\"row\">"+kb+"</div></div>"}
 /* ---------- tutorials ---------- */
 var GUIDES={
  tour:{host:1,t:"Host tour",d:"The lobby, moderators, banned words, and the stream button.",steps:[
@@ -268,7 +301,7 @@ var GUIDES={
   {t:"Playing cards",go:{view:"host"},b:"<b>Draw a card</b> picks one at random. Only you see it in the private preview. Press <b>Reject</b> to drop it, or <b>Turn over for everyone</b> to put it on stream."},
   {t:"Banned vs censored words",go:{view:"mod"},b:"Open <b>Word filters</b>. A <b>banned word</b> keeps the whole card off the pile, and it waits under <b>Caught by filter</b> where you can restore it. A <b>censored word</b> lets the card through with the word masked, like b***h. Moderators still see the original."},
   {t:"Remove vs ban",go:{view:"mod"},b:"<b>Remove</b> only takes one card out. <b>Ban</b> also stops that person from rejoining while they use the same account. Guests can come back as a new guest, so turn on Require login if that happens."},
-  {t:"The Stream tab",go:{view:"overlay"},b:"This shows what viewers see. Only cards you turn over appear here. <b>Pop out stream window</b> opens a clean window you can capture. Your OBS link is in <b>Settings → OBS</b>, and the <b>OBS setup</b> guide walks you through it."},
+  {t:"The Stream tab",go:{view:"overlay"},b:"This shows what viewers see. Only cards you turn over appear here. When someone asks a really good question, press <b>Great question!</b> to play applause on stream and give them bonus XP. <b>Pop out stream window</b> opens a clean window you can capture. The music player at the top plays songs from this page. Pause it if you use your own music. Your OBS link is in <b>Settings → OBS</b>, and the <b>OBS setup</b> guide walks you through it."},
   {t:"You're set",go:{set:"tutorial"},b:"That's the tour. The <b>OBS setup</b> and <b>Twitch chat setup</b> guides walk you through those one step at a time."}]},
  obs:{host:1,t:"OBS setup",d:"Put the card on your stream as a Browser Source.",steps:[
   {t:"Copy your OBS link",go:{set:"obs"},b:"In <b>Settings → OBS</b>, press <b>Copy OBS link</b>. The link stays hidden on screen. Keep it private, because anyone with it can see what's on stream."},
@@ -302,16 +335,16 @@ function tutView(){var host=!S.room||isHost();
   return '<div class="box"><b>Tutorials</b><p class="mut">Step-by-step guides that take you to the real screens.'+(host&&!S.room?' Host a game first to follow along on them.':'')+'</p></div>'+Object.keys(GUIDES).filter(function(k){var g=GUIDES[k];return g.host?host:g.mod?isStaff():true}).map(function(k){var g=GUIDES[k];return '<div class="box"><div class="row"><div><b>'+g.t+'</b><div class="mut">'+g.d+' '+g.steps.length+' steps</div></div><button class="pri" data-a="gstart" data-id="'+k+'">Start</button></div></div>'}).join("")}
 
 /* ---------- settings ---------- */
-function stabs(){var t=[["account","Account"]];if(S.room&&isHost()){t.push(["look","Appearance"]);t.push(["room","Room"]);t.push(["obs","OBS"])}t.push(["tutorial","Tutorial"]);return t}
+function stabs(){var t=[["account","Account"]];if(S.room&&isHost()){t.push(["look","Appearance"]);t.push(["room","Room"]);t.push(["obs","OBS"])}t.push(["sound","Sound"]);t.push(["cards","Card text"]);t.push(["tutorial","Tutorial"]);return t}
 function acctInfo(){if(S.guest)return loginPanel()+"<div class=\"box\"><b>Character</b><p class=\"mut\">Guests can make a character too, but it only lasts until you close this page and community items are not included. Log in to keep yours.</p><div class=\"row\"><button data-a=\"setchar\">Edit character</button></div></div>";var u=S.user||{},pv=(u.app_metadata&&u.app_metadata.provider)||"",em=u.email||"";
-  return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account.</p><div class=\"row\"><button data-a=\"setchar\">Edit character</button><button data-a=\"logout\">Log out</button></div></div>"}
+  return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p>XP: <b>"+(S.xp|0)+"</b></p><p class=\"mut\">Your theme and character are saved to this account. Hosts can award bonus XP for great questions.</p><div class=\"row\"><button data-a=\"setchar\">Edit character</button><button data-a=\"logout\">Log out</button></div></div>"}
 function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"><div class=\"row\"><b>"+t+"</b><button data-a=\""+a+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+d+"</p></div>"}
   return tg("rl",!!r.require_login,"Require login to join and ask",r.require_login?"Guests are blocked. Everyone logs in with Twitch or email first, so a ban follows their account.":"Guests can play. Turn this on if you want everyone to log in, for example after harassment.")
   +tg("sa",r.show_avatars!==false,"Show avatars on cards",r.show_avatars!==false?"Each card shows the character of whoever sent it. Anonymous cards show a mystery stand-in.":"Cards show no characters.")
   +tg("cc",!!r.allow_creator_content,"Allow other creators' content","Lets cards, themes and other items made by community creators be used in this room. Saved now, and takes effect when creator content is added to the game.")
   +"<div class=\"box\"><b>Room lifetime</b><p class=\"mut\">Your room stays open while this page is open. If this page is closed for 30 minutes, the room closes and its cards are deleted. Being idle never closes it.</p></div>"+twBox()}
 function settingsView(){var t=stabs();if(!t.some(function(x){return x[0]===S.stab}))S.stab="account";
-  var body=S.stab==="account"?acctInfo():S.stab==="look"?themeView():S.stab==="tutorial"?tutView():S.stab==="obs"?obsSet():roomSet();
+  var body=S.stab==="account"?acctInfo():S.stab==="look"?themeView():S.stab==="tutorial"?tutView():S.stab==="obs"?obsSet():S.stab==="cards"?inkView():S.stab==="sound"?soundView():roomSet();
   return "<div class=\"row\"><button data-a=\"sdone\">← Back</button><h2 style=\"margin:0\">Settings</h2></div><div class=\"stabs\">"+t.map(function(x){return "<button data-a=\"stab\" data-id=\""+x[0]+"\" class=\""+(S.stab===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>"+body}
 
 /* ---------- navigation and rendering ---------- */
@@ -323,12 +356,12 @@ function render(force){
   S.dirty=false;
   if(STREAM){document.body.className="pop";$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=streamView();fit();if(document.fonts)document.fonts.ready.then(fit);return}
   if(S.screen==="loading"){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML="<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Connecting…</p></div>";return}
-  if(S.setOpen&&!S.charOpen){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=settingsView();return}
+  if(S.setOpen&&!S.charOpen){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=settingsView();fit();if(document.fonts)document.fonts.ready.then(fit);return}
   if(S.charOpen){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=acctBar()+charView();charBind();return}
   if(S.screen==="start"||!S.room){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=acctBar()+start();return}
   var al=allowed();if(al.indexOf(S.view)<0)S.view=al[0];
   $("#nav").className=S.room.submissions_open?"live":"paused";
-  $("#nav").innerHTML=VIEWS.filter(function(v){return al.indexOf(v[0])>-1}).map(function(v){var pn=v[0]==="mod"?S.cards.filter(function(c){return c.status==="pending"}).length:0;return "<button data-v=\""+v[0]+"\" class=\""+(S.view===v[0]?"on":"")+"\">"+v[1]+(pn?"<span class=\"n\" aria-label=\""+pn+" pending\">"+pn+"</span>":"")+"</button>"}).join("");
+  $("#nav").innerHTML=VIEWS.filter(function(v){return al.indexOf(v[0])>-1}).map(function(v){var pn=v[0]==="mod"?S.cards.filter(function(c){return c.status==="pending"}).length:0,fn=v[0]==="mod"?S.cards.filter(function(c){return c.status==="filtered"}).length:0;return "<button data-v=\""+v[0]+"\" class=\""+(S.view===v[0]?"on":"")+"\">"+v[1]+(pn?"<span class=\"n\" aria-label=\""+pn+" pending\">"+pn+"</span>":"")+(fn?"<span class=\"n fl\" aria-label=\""+fn+" caught by the filter\" title=\"Caught by filter\">"+fn+"</span>":"")+"</button>"}).join("");
   var fn={room:lobby,host:host,mod:mod,overlay:overlay,viewer:viewer}[S.view];
   $("#app").innerHTML=acctBar()+fn()+"<p class=\"mut\" style=\"margin-top:28px\">Room "+esc(S.room.code)+" · <button data-a=\"leave\">Leave room</button></p>";
   fit();if(document.fonts)document.fonts.ready.then(fit);
@@ -382,10 +415,69 @@ function hbStop(){clearInterval(S.hb);S.hb=null}
 function hbPing(){if(S.room&&isHost()&&sb)sb.rpc("host_ping",{p_room:S.room.id})}
 function hbStart(){hbStop();if(!isHost())return;hbPing();S.hb=setInterval(hbPing,60000)}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)hbPing()});
-function leaveRoom(msg){hbStop();twStop(true);S.setOpen=false;S.modLink="";ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.members=[];S.cards=[];S.filters=[];S.bans=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
+function leaveRoom(msg){hbStop();muStop();twStop(true);S.setOpen=false;S.modLink="";ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.members=[];S.cards=[];S.filters=[];S.bans=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
 
+/* ---------- applause ---------- */
+var AC=null,VOL={m:100,s:100,u:60};
+function loadVol(){try{var d=JSON.parse(ls("hs_vol")||"null");if(d)["m","s","u"].forEach(function(k){if(d[k]>=0&&d[k]<=100)VOL[k]=d[k]|0})}catch(e){}}
+function saveVol(){ls("hs_vol",JSON.stringify(VOL))}
+function sfxLevel(){return VOL.m/100*VOL.s/100}
+function musicLevel(){return VOL.m/100*VOL.u/100}
+function audioCtx(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch(e){}return AC}
+function applause(){var lv=sfxLevel();if(lv<=0)return false;var ac=audioCtx();if(!ac)return false;if(ac.state!=="running"){if(S.screen==="stream"){S.needSound=true;render(true)}return false}
+  var D=3,t0=ac.currentTime+.03,out=ac.createGain();
+  out.gain.setValueAtTime(.0001,t0);out.gain.linearRampToValueAtTime(.85*lv,t0+.15);out.gain.setValueAtTime(.85*lv,t0+.45);out.gain.linearRampToValueAtTime(0,t0+D);out.connect(ac.destination);
+  var len=Math.floor(ac.sampleRate*.065),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);
+  var t=0;while(t<D-.05){var k=1-t/D,rate=2+19*Math.pow(k,1.25);
+    var src=ac.createBufferSource();src.buffer=buf;
+    var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=900+Math.random()*2400;bp.Q.value=.8+Math.random()*.8;
+    var g=ac.createGain();g.gain.value=(.35+Math.random()*.65)*(.55+.45*k);
+    var node=src;src.connect(bp);bp.connect(g);
+    if(ac.createStereoPanner){var pn=ac.createStereoPanner();pn.pan.value=Math.random()*1.4-.7;g.connect(pn);pn.connect(out)}else g.connect(out);
+    src.start(t0+t);t+=(.45+Math.random()*1.1)/rate}
+  return true}
+function clapFx(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;var st=document.querySelector(".stage");if(!st)return;
+  for(var i=0;i<9;i++){var e=document.createElement("span");e.className="clapfx";e.textContent="\uD83D\uDC4F";e.style.left=(8+Math.random()*80)+"%";e.style.animationDelay=(Math.random()*1.1)+"s";e.style.fontSize=(1.3+Math.random()*1.1)+"rem";st.appendChild(e);(function(x){setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x)},4200)})(e)}}
+function clapNow(){S.needSound=false;applause();clapFx()}
+/* ---------- music player ---------- */
+var PL=[{id:"lovely-morning",name:"Lovely Morning",src:"music/lovely-morning.mp3",dur:115},{id:"lovely-night",name:"Lovely Night",src:"music/lovely-night.mp3",dur:135}];
+var MU={i:0,play:false,open:false,off:{},a:null};
+function loadPl(){try{(JSON.parse(ls("hs_pl")||"[]")||[]).forEach(function(id){MU.off[id]=1})}catch(e){}}
+function savePl(){ls("hs_pl",JSON.stringify(Object.keys(MU.off).filter(function(k){return MU.off[k]})))}
+function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+("0"+t%60).slice(-2)}
+function fmtD(t){return fmt(Math.round(t||0))}
+function muOn(i){return !MU.off[PL[i].id]}
+function muDur(){var a=MU.a;return a&&isFinite(a.duration)&&a.duration||PL[MU.i].dur||0}
+function muApply(){if(MU.a)MU.a.volume=Math.max(0,Math.min(1,musicLevel()))}
+function muRefresh(){if(S.view==="overlay"&&!S.setOpen&&!S.charOpen&&S.room)render(true)}
+function muA(){if(!MU.a){var a=new Audio();a.preload="metadata";
+  a.addEventListener("timeupdate",muTick);
+  a.addEventListener("loadedmetadata",function(){if(isFinite(a.duration)){PL[MU.i].dur=a.duration;muTick()}});
+  a.addEventListener("ended",function(){muStep(1,true)});
+  a.addEventListener("play",function(){MU.play=true;muRefresh()});
+  a.addEventListener("pause",function(){MU.play=false;muRefresh()});
+  MU.a=a;muApply()}return MU.a}
+function muTick(){var a=MU.a;if(!a)return;var d=muDur(),sk=$("#mu-seek");if(sk&&document.activeElement!==sk)sk.value=d?Math.round(a.currentTime/d*1000):0;var t=$("#mu-time");if(t)t.textContent=fmt(a.currentTime)+" / "+fmtD(d)}
+function muNext(dir){var n=PL.length;for(var k=1;k<=n;k++){var j=(((MU.i+dir*k)%n)+n)%n;if(muOn(j))return j}return -1}
+function muLoad(i){MU.i=i;var a=muA();a.src=PL[i].src;muApply();var pr=a.play();if(pr&&pr.catch)pr.catch(function(){toast("Couldn't play that song")})}
+function muToggle(){var a=muA();if(a.getAttribute("src")&&a.src&&muOn(MU.i)){if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}else a.pause();return}if(!a.paused)a.pause();
+  var j=muOn(MU.i)?MU.i:muNext(1);if(j<0)return toast("Tick at least one song in the playlist");muLoad(j)}
+function muStep(dir,ended){var a=muA(),j=muNext(dir);if(j<0){a.pause();return toast("Tick at least one song in the playlist")}
+  if(j===MU.i&&a.getAttribute("src")){a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});return}muLoad(j)}
+function muSong(id){var i=PL.map(function(x){return x.id}).indexOf(id);if(i<0)return;MU.off[id]=MU.off[id]?0:1;savePl();
+  if(MU.off[id]&&i===MU.i&&MU.a&&MU.play){var j=muNext(1);if(j<0||j===i){MU.a.pause()}else muLoad(j)}render(true)}
+function muStop(){if(MU.a){MU.a.pause()}MU.play=false}
+function player(){var t=PL[MU.i],d=muDur(),cur=MU.a?MU.a.currentTime:0;
+  var h="<div class=\"box mp\"><div class=\"mp-top\"><span class=\"mp-note\" aria-hidden=\"true\">\u266A</span><div class=\"mp-info\"><b id=\"mu-name\">"+esc(t.name)+"</b><span class=\"mut\" id=\"mu-time\">"+fmt(cur)+" / "+fmtD(d)+"</span></div></div>"
+  +"<input type=\"range\" min=\"0\" max=\"1000\" value=\""+(d?Math.round(cur/d*1000):0)+"\" id=\"mu-seek\" data-mseek=\"1\" aria-label=\"Song position\">"
+  +"<div class=\"row mp-ctl\"><button data-a=\"mpv\" aria-label=\"Previous song\">\u23EE</button><button class=\"pri\" data-a=\"mpp\" aria-label=\""+(MU.play?"Pause":"Play")+"\">"+(MU.play?"\u23F8":"\u25B6")+"</button><button data-a=\"mnx\" aria-label=\"Next song\">\u23ED</button>"
+  +"<label class=\"mp-vol\"><span aria-hidden=\"true\">\uD83D\uDD0A</span><input type=\"range\" min=\"0\" max=\"100\" value=\""+VOL.u+"\" data-vol=\"u\" aria-label=\"Music volume\"><span class=\"vval\" id=\"vv-u\">"+VOL.u+"%</span></label>"
+  +"<button data-a=\"mpl\" aria-expanded=\""+(!!MU.open)+"\">Playlist"+(MU.open?" \u25B4":" \u25BE")+"</button></div>";
+  if(MU.open)h+="<div class=\"plist\"><p class=\"mut\">Untick songs you don't want. Greyed songs are skipped.</p>"+PL.map(function(x,i){var on=muOn(i);return "<div class=\"pli"+(on?"":" off")+(i===MU.i&&MU.play?" now":"")+"\"><button data-a=\"mtog\" data-id=\""+x.id+"\" role=\"checkbox\" aria-checked=\""+on+"\" class=\"chkb\">"+(on?"\u2611":"\u2610")+" "+esc(x.name)+"<span class=\"mut\"> "+fmtD(x.dur)+"</span></button>"+(on?"<button data-a=\"mpick\" data-id=\""+x.id+"\" aria-label=\"Play "+esc(x.name)+"\">\u25B6</button>":"")+"</div>"}).join("")+"</div>";
+  return h+"<p class=\"mut\">Music plays from this page. Use your own music instead? Just pause it here. Its volume is the Music slider in Settings → Sound.</p></div>"}
 /* ---------- stream window ---------- */
-async function pollStream(){var r=await sb.rpc("get_stream",{p_token:STREAM});if(r.error)return;var d=r.data&&r.data.text?r.data:null,sig=JSON.stringify(d);if(sig!==S.ssig){S.ssig=sig;S.shown=d;render(true)}}
+async function pollStream(){var r=await sb.rpc("get_stream",{p_token:STREAM});if(r.error)return;var d=r.data&&r.data.text?r.data:null,cl=d&&d.clap||0,first=S.ssig==="";if(d){var d2=Object.assign({},d);delete d2.clap;var sig=JSON.stringify(d2)}else var sig=JSON.stringify(d);if(sig!==S.ssig){S.ssig=sig;S.shown=d;render(true)}if(first)S.lastClap=cl;else if(cl&&cl!==S.lastClap){S.lastClap=cl;clapNow()}}
 
 /* ---------- actions ---------- */
 async function act(a,id,b){
@@ -406,6 +498,8 @@ async function act(a,id,b){
   case "gprev":if(!S.guide||!S.guide.i)return;S.guide.i--;guideGo(S.guide);guideRender();return;
   case "gclose":S.guide=null;return guideRender();
   case "stab":S.stab=id;return render(true);
+  case "pf":PREF.f=+id;savePref();return render(true);
+  case "pk":PREF.k=+id;savePref();return render(true);
   case "setchar":S.fromSet=true;S.setOpen=false;S.charOpen=true;S.showLogin=false;return render(true);
   case "char":S.charOpen=true;S.showLogin=false;return render(true);
   case "cdone":S.charOpen=false;if(S.fromSet){S.fromSet=false;S.setOpen=true}return render(true);
@@ -444,6 +538,16 @@ async function act(a,id,b){
   case "peek":S.peek=!S.peek;return render(true);
   case "reject":await rpc("reject_card",{p_card:+id});S.peek=false;break;
   case "reveal":r=await rpc("reveal_card",{p_card:+id});if(r.ok)toast("Card is on stream");S.peek=false;break;
+  case "clap":{audioCtx();var cc=S.cards.filter(function(c){return c.id===+id})[0];r=await rpc("applaud_card",{p_card:+id});if(!r.ok)return;clapNow();var q=r.data||{};toast(q.xp?"Applause! +"+q.xp+" XP"+(cc&&!cc.anon&&cc.sender_name?" for "+cc.sender_name:""):q.first?"Applause!":"Applause! (bonus XP already given)");return}
+  case "mpp":muToggle();return;
+  case "mnx":muStep(1);return;
+  case "mpv":muStep(-1);return;
+  case "mpl":MU.open=!MU.open;return render(true);
+  case "mtog":muSong(id);return;
+  case "mpick":{var pi=PL.map(function(x){return x.id}).indexOf(id);if(pi>-1&&muOn(pi))muLoad(pi);return}
+  case "vtest":clapNow();return;
+  case "vreset":VOL={m:100,s:100,u:60};saveVol();muApply();return render(true);
+  case "snd":clapNow();S.needSound=false;return render(true);
   case "clear":await rpc("clear_stream",{p_room:rm});break;
   case "who":S.rev[id]=true;return render(true);
   case "rm":await rpc("remove_card",{p_card:+id});break;
@@ -465,6 +569,8 @@ document.addEventListener("click",async function(e){var b=e.target.closest("butt
   b.disabled=true;try{await act(a,b.dataset.id,b)}catch(err){toast("Something went wrong. Try again.")}finally{b.disabled=false}});
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.dataset&&d.dataset.keep)S[d.dataset.keep]=d.open},true);
 document.addEventListener("input",function(e){var t=e.target,k=t.dataset&&t.dataset.t;
+  if(t.dataset&&t.dataset.mseek){var ma=MU.a,md=muDur();if(ma&&md)ma.currentTime=+t.value/1000*md;return}
+  if(t.dataset&&t.dataset.vol){VOL[t.dataset.vol]=+t.value;saveVol();muApply();var vv=$("#vv-"+t.dataset.vol);if(vv)vv.textContent=t.value+"%";return}
   if(k){S.theme[k]=k==="dim"?+t.value:t.value;if(k!=="dim")S.theme.preset="custom";applyTheme();localTheme();shareTheme();return}
   if(t.id==="q"){S.draft.text=t.value;var c=$("#cc");if(c)c.textContent=t.value.length+" / 300 characters"}
   if(t.id==="nm")S.draft.name=t.value;
@@ -828,7 +934,7 @@ function setAuth(s){var u=s&&s.user;if(!u)return false;var was=S.uid;S.uid=u.id;
   if(!S.guest){var md=u.user_metadata||{};S.acctName=String(md.preferred_username||md.name||md.full_name||md.user_name||(u.email?u.email.split("@")[0]:"")||"").slice(0,40)}else S.acctName="";
   return !!was&&was!==u.id}
 async function loadProfile(){if(S.guest)return;
-  var r=await sb.from("profiles").select("*").eq("user_id",S.uid).maybeSingle();
+  var r=await sb.from("profiles").select("*").eq("user_id",S.uid).maybeSingle();S.xp=(r.data&&r.data.xp)|0;
   if(r.error)return;
   if(r.data&&r.data.theme){S.theme=Object.assign(S.theme,r.data.theme,{img:S.theme.img||""});applyTheme();try{ls("hs_theme",JSON.stringify(Object.assign({},S.theme,{img:""})))}catch(e){}}
   else{var t=Object.assign({},S.theme);delete t.img;await sb.rpc("save_profile",{p_name:S.acctName||null,p_theme:t})}
@@ -859,7 +965,7 @@ async function logout(){
 /* ---------- start ---------- */
 async function boot(){
   if(STREAM){S.screen="stream";render(true);if(sb){pollStream();setInterval(function(){if(!document.hidden)pollStream()},2000)}return}
-  loadTheme();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
+  loadTheme();loadPref();loadVol();loadPl();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
   if(!sb){S.screen="start";S.err="Could not load the game. Check your connection and refresh.";render(true);return}
   try{
     var g=await sb.auth.getSession(),s=g.data&&g.data.session;
