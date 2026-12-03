@@ -83,13 +83,26 @@ label.chk input[type=file]{max-width:100%;min-width:0}
 .vrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
 .vrow input{grid-column:1/-1;width:100%;accent-color:var(--ac);height:28px}
 .vval{font-variant-numeric:tabular-nums;color:var(--tl);font-weight:700}
-.mp-top{display:flex;align-items:center;gap:10px}
-.mp-note{font-size:1.5rem;color:var(--tl)}
-.mp-info{display:flex;flex-direction:column;min-width:0}
-.mp input[type=range]{width:100%;accent-color:var(--ac)}
-.mp-ctl{align-items:center}
-.mp-vol{display:flex;align-items:center;gap:6px;flex:1 1 140px}
-.mp-vol input{flex:1;min-width:60px}
+.mp{text-align:center;padding:16px 16px 12px;max-width:380px;margin-left:auto;margin-right:auto;background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 40%),var(--sf)}
+.mp-now{font-size:.68rem;letter-spacing:.18em;color:var(--tl);font-weight:700}
+.mp-art{position:relative;width:min(58vw,190px);aspect-ratio:1;margin:12px auto 14px;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.18);overflow:hidden;transition:transform .4s}
+.mp-art i{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 55%)}
+.mp-art.on{transform:scale(1.03);animation:mpPulse 2.4s ease-in-out infinite}
+@keyframes mpPulse{50%{transform:scale(1.06)}}
+.mp-title{font-size:1.25rem;font-weight:700;line-height:1.2}
+.mp-sub{font-size:.85rem;margin-top:2px}
+.mp input[type=range]{width:100%;accent-color:var(--tl);margin:12px 0 0}
+.mp-times{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mut,#9aa0b8);font-variant-numeric:tabular-nums;margin-top:-2px}
+.mp-ctl{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:8px 4px 4px}
+.mp-b{background:none!important;border:0!important;box-shadow:none!important;color:inherit;padding:8px;border-radius:50%;display:inline-flex;position:relative;min-width:44px;min-height:44px;align-items:center;justify-content:center}
+.mp-b.act{color:var(--tl)}
+.mp-b.act::after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--tl)}
+.mp-play{width:66px;height:66px;border-radius:50%!important;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--tl)!important;color:#1a1200!important;border:0!important;box-shadow:0 6px 16px rgba(0,0,0,.45)!important}
+.mp-foot{display:flex;align-items:center;gap:8px;margin-top:6px}
+.mp-vol{display:flex;align-items:center;gap:6px;flex:1}
+.mp-vol input{flex:1;min-width:60px;margin:0}
+.mp-note2{font-size:.78rem;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.mp-art.on{animation:none}}
 .plist{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .pli{display:flex;gap:6px;align-items:stretch}
 .pli .chkb{flex:1;text-align:left}
@@ -286,7 +299,7 @@ function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\"
 return "<h2>Theme</h2><div class=\"box\"><b>Presets</b><div class=\"row\">"+Object.keys(PRE).map(function(k){return "<button data-a=\"preset\" data-id=\""+k+"\" class=\""+(T.preset===k?"on":"")+"\">"+PRE[k].n+"</button>"}).join("")+"</div></div><div class=\"box\"><b>Colors</b><div class=\"row\">"+sw("ac","Accent")+sw("tl","Highlight")+sw("bg","Background")+sw("sf","Panels")+sw("ink","Text")+"<button data-a=\"reset\">Reset to preset</button></div></div><div class=\"box\"><b>Background</b><div class=\"row\">"+[["horror","Horror"],["hallow","Halloween"],["xmas","Christmas"],["newyear","Fireworks"],["bday","Party"],["anniv","Hearts"],["pond","Pond"],["snow","Snow"],["confetti","Confetti"],["stars","Stars"],["grid","Grid"],["dots","Dots"],["lines","Scanlines"],["none","Plain"]].map(function(p){return "<button data-a=\"pat\" data-id=\""+p[0]+"\" class=\""+(T.pat===p[0]?"on":"")+"\">"+p[1]+"</button>"}).join("")+"</div><div class=\"row\"><label class=\"chk\">Your own image <input type=\"file\" id=\"bgf\" accept=\"image/*\"></label>"+(T.img?"<button data-a=\"bgclear\">Remove image</button>":"")+"</div>"+(T.img?"<label class=\"chk\">Dim image <input type=\"range\" min=\"20\" max=\"95\" data-t=\"dim\" value=\""+T.dim+"\"></label>":"")+"<p class=\"mut\">Colors and backgrounds are shared with everyone in the room. A custom image stays on this device.</p></div>"}
 
 function volRow(k,t,d,dis){return "<div class=\"box\"><label class=\"vrow\"><b>"+t+"</b><span class=\"vval\" id=\"vv-"+k+"\">"+VOL[k]+"%</span><input type=\"range\" min=\"0\" max=\"100\" step=\"1\" value=\""+VOL[k]+"\" data-vol=\""+k+"\" aria-label=\""+t+" volume\"></label><p class=\"mut\">"+d+"</p></div>"}
-function soundView(){return "<h2>Sound</h2><p class=\"mut\">These sliders are saved on this device. The master slider scales the other two.</p>"+volRow("m","Master volume","Overall loudness for everything.")+volRow("u","Music","Volume for the music player on the Stream tab. It is the same slider as the one in the player.")+volRow("s","Sound effects","Applause and other effects.")+"<div class=\"row\"><button data-a=\"vtest\">Play test applause</button><button data-a=\"vreset\">Reset sliders</button></div>"}
+function soundView(){return "<h2>Sound</h2><p class=\"mut\">These sliders are saved on this device. The master slider scales the other two.</p>"+volRow("m","Master volume","Overall loudness for everything.")+volRow("u","Music","Volume for the music player on the Stream tab. It is the same slider as the one in the player.")+volRow("s","Sound effects","Applause and other effects.")+"<div class=\"box\"><div class=\"row\"><b>Start music automatically</b><button data-a=\"mauto\" aria-pressed=\""+MU.auto+"\" class=\""+(MU.auto?"on":"")+"\">"+(MU.auto?"On":"Off")+"</button></div><p class=\"mut\">Hosts only. Music starts when you open your room. Some browsers wait for your first click or tap before they allow sound.</p></div>"+"<div class=\"row\"><button data-a=\"vtest\">Play test applause</button><button data-a=\"vreset\">Reset sliders</button></div>"}
 function inkView(){
   var fb=[-1,0,1,2,3,4].map(function(i){return "<button data-a=\"pf\" data-id=\""+i+"\" class=\"inkb"+(PREF.f===i?" on":"")+(i>=0?" f"+i:"")+"\">"+(i<0?"Mix it up":FONTN[i])+"</button>"}).join("");
   var kb=[-1,0,1,2,3,4,5].map(function(i){return "<button data-a=\"pk\" data-id=\""+i+"\" class=\"inkb"+(PREF.k===i?" on":"")+"\">"+(i<0?"Mix it up":"<i class=\"dot\" style=\"background:"+INK[i]+"\"></i>"+INKN[i])+"</button>"}).join("");
@@ -406,7 +419,7 @@ async function enter(roomId){
   if(m.error){S.room=null;S.err="Couldn't load the room: "+m.error.message;render(true);return false}
   S.members=m.data||[];
   if(!me()){S.room=null;ls("hs_room",null);S.err="Couldn't find you in that room.";render(true);return false}
-  S.err="";S.screen="game";S.view=isHost()?"room":"viewer";hbStart();S.draft.name=S.draft.name||(me().name||"");
+  S.err="";S.screen="game";S.view=isHost()?"room":"viewer";hbStart();muAuto();S.draft.name=S.draft.name||(me().name||"");
   ls("hs_room",roomId);
   if(isHost()&&ls("hs_twauto")==="1"&&twChan(TW.ch)&&!TW.want)twStart(TW.ch);
   if(isHost()){var th=ls("hs_theme");if(!r.data.theme&&th)shareTheme()}
@@ -442,43 +455,82 @@ function clapFx(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion:redu
 function clapNow(){S.needSound=false;applause();clapFx()}
 /* ---------- music player ---------- */
 var PL=[{id:"lovely-morning",name:"Lovely Morning",src:"music/lovely-morning.mp3",alt:["music/Lovely_Morning.mp3","music/lovely_morning.mp3","music/Lovely-Morning.mp3","Lovely_Morning.mp3","lovely-morning.mp3"],dur:115},{id:"lovely-night",name:"Lovely Night",src:"music/lovely-night.mp3",alt:["music/Lovely_Night.mp3","music/lovely_night.mp3","music/Lovely-Night.mp3","Lovely_Night.mp3","lovely-night.mp3"],dur:135}];
-var MU={i:0,play:false,open:false,off:{},a:null};
-function loadPl(){try{(JSON.parse(ls("hs_pl")||"[]")||[]).forEach(function(id){MU.off[id]=1})}catch(e){}}
+var MU={i:0,play:false,open:false,off:{},a:null,sh:false,rp:"off",hist:[],played:[],auto:true,armed:false,did:false,k:0};
+var IC={
+ shuf:"M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z",
+ rep:"M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z",
+ rep1:"M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z",
+ play:"M8 5v14l11-7z",pause:"M6 19h4V5H6v14zm8-14v14h4V5h-4z",
+ next:"M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z",prev:"M6 6h2v12H6zm3.5 6l8.5 6V6z",
+ vol:"M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z",
+ list:"M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"};
+function ico(k,sz){return "<svg viewBox=\"0 0 24 24\" width=\""+(sz||24)+"\" height=\""+(sz||24)+"\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\""+IC[k]+"\"/></svg>"}
+function loadPl(){try{(JSON.parse(ls("hs_pl")||"[]")||[]).forEach(function(id){MU.off[id]=1})}catch(e){}
+  try{var m=JSON.parse(ls("hs_mu")||"null");if(m){MU.sh=!!m.sh;MU.rp=["off","all","one"].indexOf(m.rp)>-1?m.rp:"off";MU.auto=m.au!==false}}catch(e){}}
 function savePl(){ls("hs_pl",JSON.stringify(Object.keys(MU.off).filter(function(k){return MU.off[k]})))}
+function saveMu(){ls("hs_mu",JSON.stringify({sh:MU.sh,rp:MU.rp,au:MU.auto}))}
 function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+("0"+t%60).slice(-2)}
 function fmtD(t){return fmt(Math.round(t||0))}
 function muOn(i){return !MU.off[PL[i].id]}
 function muDur(){var a=MU.a;return a&&isFinite(a.duration)&&a.duration||PL[MU.i].dur||0}
 function muApply(){if(MU.a)MU.a.volume=Math.max(0,Math.min(1,musicLevel()))}
 function muRefresh(){if(S.view==="overlay"&&!S.setOpen&&!S.charOpen&&S.room)render(true)}
+function muCands(t){var w=t.name.split(" "),lo=w.join(" ").toLowerCase(),names=[t.id,w.join("_"),w.join("_").toLowerCase(),w.join("-"),t.name,lo,w.join(""),w.join("").toLowerCase()],o=[];
+  ["music/","Music/",""].forEach(function(d){names.forEach(function(n){["mp3","MP3"].forEach(function(e){var u=d+encodeURIComponent(n)+"."+e;if(o.indexOf(u)<0)o.push(u)})})});return o}
+function muPlay(){var a=muA(),pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==="NotAllowedError")muArm()})}
 function muA(){if(!MU.a){var a=new Audio();a.preload="metadata";
   a.addEventListener("timeupdate",muTick);
   a.addEventListener("loadedmetadata",function(){if(isFinite(a.duration)){PL[MU.i].dur=a.duration;muTick()}});
-  a.addEventListener("error",function(){var t=PL[MU.i],c=muCands(t);if(MU.k<c.length-1){MU.k++;a.src=c[MU.k];var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}else{MU.play=false;toast("Couldn't find "+t.name+". Check the music folder in GitHub.");muRefresh()}});
+  a.addEventListener("error",function(){var t=PL[MU.i],c=muCands(t);if(MU.k<c.length-1){MU.k++;a.src=c[MU.k];muPlay()}else{MU.play=false;toast("Couldn't find "+t.name+". Check the music folder in GitHub.");muRefresh()}});
   a.addEventListener("ended",function(){muStep(1,true)});
   a.addEventListener("play",function(){MU.play=true;muRefresh()});
   a.addEventListener("pause",function(){MU.play=false;muRefresh()});
   MU.a=a;muApply()}return MU.a}
-function muTick(){var a=MU.a;if(!a)return;var d=muDur(),sk=$("#mu-seek");if(sk&&document.activeElement!==sk)sk.value=d?Math.round(a.currentTime/d*1000):0;var t=$("#mu-time");if(t)t.textContent=fmt(a.currentTime)+" / "+fmtD(d)}
-function muNext(dir){var n=PL.length;for(var k=1;k<=n;k++){var j=(((MU.i+dir*k)%n)+n)%n;if(muOn(j))return j}return -1}
-function muCands(t){var w=t.name.split(" "),lo=w.join(" ").toLowerCase(),names=[t.id,w.join("_"),w.join("_").toLowerCase(),w.join("-"),t.name,lo,w.join(""),w.join("").toLowerCase()],o=[];
-  ["music/","Music/",""].forEach(function(d){names.forEach(function(n){["mp3","MP3"].forEach(function(e){var u=d+encodeURIComponent(n)+"."+e;if(o.indexOf(u)<0)o.push(u)})})});return o}
-function muLoad(i){MU.i=i;var a=muA();MU.k=0;a.src=muCands(PL[i])[0];muApply();var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==="NotAllowedError")toast("Press play again to start the music")})}
-function muToggle(){var a=muA();if(a.getAttribute("src")&&a.src&&muOn(MU.i)){if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}else a.pause();return}if(!a.paused)a.pause();
-  var j=muOn(MU.i)?MU.i:muNext(1);if(j<0)return toast("Tick at least one song in the playlist");muLoad(j)}
-function muStep(dir,ended){var a=muA(),j=muNext(dir);if(j<0){a.pause();return toast("Tick at least one song in the playlist")}
-  if(j===MU.i&&a.getAttribute("src")){a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});return}muLoad(j)}
+function muTick(){var a=MU.a;if(!a)return;var d=muDur(),sk=$("#mu-seek");if(sk&&document.activeElement!==sk)sk.value=d?Math.round(a.currentTime/d*1000):0;var c=$("#mu-cur");if(c)c.textContent=fmt(a.currentTime);var t=$("#mu-dur");if(t)t.textContent=fmtD(d)}
+function muEnabled(){return PL.map(function(x,i){return i}).filter(muOn)}
+function muLoad(i,back){MU.i=i;var a=muA();MU.k=0;a.src=muCands(PL[i])[0];muApply();
+  if(!back){if(MU.hist[MU.hist.length-1]!==i)MU.hist.push(i);if(MU.hist.length>50)MU.hist.shift();if(MU.played.indexOf(i)<0)MU.played.push(i)}muPlay()}
+function muFirst(){var e=muEnabled();if(!e.length)return -1;if(MU.sh)return e[Math.floor(Math.random()*e.length)];return muOn(MU.i)?MU.i:e[0]}
+function muToggle(){var a=muA();if(a.getAttribute("src")&&a.src&&muOn(MU.i)){if(a.paused)muPlay();else a.pause();return}
+  if(!a.paused)a.pause();var j=muFirst();if(j<0)return toast("Tick at least one song in the playlist");muLoad(j)}
+function muForward(ended){var e=muEnabled();if(!e.length)return -1;
+  if(MU.sh){var bag=e.filter(function(i){return MU.played.indexOf(i)<0});
+    if(!bag.length){if(ended&&MU.rp==="off")return -1;MU.played=[MU.i];bag=e.filter(function(i){return i!==MU.i});if(!bag.length)bag=[MU.i]}
+    return bag[Math.floor(Math.random()*bag.length)]}
+  var n=PL.length;for(var k=1;k<=n;k++){var j=(MU.i+k)%n;if(muOn(j)){if(ended&&MU.rp==="off"&&j<=MU.i)return -1;return j}}return -1}
+function muStep(dir,ended){var a=muA();
+  if(ended&&MU.rp==="one"){a.currentTime=0;return muPlay()}
+  if(dir<0){if(a.currentTime>3){a.currentTime=0;return}
+    if(MU.hist.length>1){MU.hist.pop();var pj=MU.hist[MU.hist.length-1];if(pj!==undefined&&muOn(pj))return muLoad(pj,true)}
+    var n=PL.length;for(var k=1;k<=n;k++){var q=(((MU.i-k)%n)+n)%n;if(muOn(q))return muLoad(q,true)}
+    return toast("Tick at least one song in the playlist")}
+  var j=muForward(ended);
+  if(j<0){if(ended){a.pause();a.currentTime=0;return}if(!muEnabled().length){a.pause();return toast("Tick at least one song in the playlist")}j=MU.i}
+  if(j===MU.i&&a.getAttribute("src")){a.currentTime=0;return muPlay()}muLoad(j)}
 function muSong(id){var i=PL.map(function(x){return x.id}).indexOf(id);if(i<0)return;MU.off[id]=MU.off[id]?0:1;savePl();
-  if(MU.off[id]&&i===MU.i&&MU.a&&MU.play){var j=muNext(1);if(j<0||j===i){MU.a.pause()}else muLoad(j)}render(true)}
-function muStop(){if(MU.a){MU.a.pause()}MU.play=false}
-function player(){var t=PL[MU.i],d=muDur(),cur=MU.a?MU.a.currentTime:0;
-  var h="<div class=\"box mp\"><div class=\"mp-top\"><span class=\"mp-note\" aria-hidden=\"true\">\u266A</span><div class=\"mp-info\"><b id=\"mu-name\">"+esc(t.name)+"</b><span class=\"mut\" id=\"mu-time\">"+fmt(cur)+" / "+fmtD(d)+"</span></div></div>"
-  +"<input type=\"range\" min=\"0\" max=\"1000\" value=\""+(d?Math.round(cur/d*1000):0)+"\" id=\"mu-seek\" data-mseek=\"1\" aria-label=\"Song position\">"
-  +"<div class=\"row mp-ctl\"><button data-a=\"mpv\" aria-label=\"Previous song\">\u23EE</button><button class=\"pri\" data-a=\"mpp\" aria-label=\""+(MU.play?"Pause":"Play")+"\">"+(MU.play?"\u23F8":"\u25B6")+"</button><button data-a=\"mnx\" aria-label=\"Next song\">\u23ED</button>"
-  +"<label class=\"mp-vol\"><span aria-hidden=\"true\">\uD83D\uDD0A</span><input type=\"range\" min=\"0\" max=\"100\" value=\""+VOL.u+"\" data-vol=\"u\" aria-label=\"Music volume\"><span class=\"vval\" id=\"vv-u\">"+VOL.u+"%</span></label>"
-  +"<button data-a=\"mpl\" aria-expanded=\""+(!!MU.open)+"\">Playlist"+(MU.open?" \u25B4":" \u25BE")+"</button></div>";
-  if(MU.open)h+="<div class=\"plist\"><p class=\"mut\">Untick songs you don't want. Greyed songs are skipped.</p>"+PL.map(function(x,i){var on=muOn(i);return "<div class=\"pli"+(on?"":" off")+(i===MU.i&&MU.play?" now":"")+"\"><button data-a=\"mtog\" data-id=\""+x.id+"\" role=\"checkbox\" aria-checked=\""+on+"\" class=\"chkb\">"+(on?"\u2611":"\u2610")+" "+esc(x.name)+"<span class=\"mut\"> "+fmtD(x.dur)+"</span></button>"+(on?"<button data-a=\"mpick\" data-id=\""+x.id+"\" aria-label=\"Play "+esc(x.name)+"\">\u25B6</button>":"")+"</div>"}).join("")+"</div>";
-  return h+"<p class=\"mut\">Music plays from this page. Use your own music instead? Just pause it here. Its volume is the Music slider in Settings → Sound.</p></div>"}
+  if(MU.off[id]&&i===MU.i&&MU.a&&MU.play){var j=muForward(false);if(j<0||j===i)MU.a.pause();else muLoad(j)}render(true)}
+function muStop(){if(MU.a)MU.a.pause();MU.play=false}
+/* start music automatically when the host opens the app */
+function muArm(){if(MU.armed)return;MU.armed=true;
+  var go=function(e){if(e&&e.target&&e.target.closest&&e.target.closest(".mp"))return;["pointerdown","keydown","touchstart"].forEach(function(t){document.removeEventListener(t,go,true)});MU.armed=false;muAutoStart()};
+  ["pointerdown","keydown","touchstart"].forEach(function(t){document.addEventListener(t,go,true)})}
+function muAutoStart(){if(MU.did&&!MU.armed&&MU.a&&MU.a.getAttribute("src"))return;if(!MU.auto||!isHost()||!S.room||(MU.a&&MU.a.getAttribute("src")&&!MU.a.paused))return;MU.did=true;var j=muFirst();if(j<0)return;muLoad(j)}
+function muAuto(){if(MU.did||!MU.auto||!isHost())return;muAutoStart()}
+function player(){var t=PL[MU.i],d=muDur(),cur=MU.a?MU.a.currentTime:0,hue=(MU.i*70+150)%360;
+  var cover="<div class=\"mp-art"+(MU.play?" on":"")+"\" style=\"background:linear-gradient(135deg,hsl("+hue+",60%,42%),hsl("+((hue+55)%360)+",65%,24%))\" aria-hidden=\"true\">"+"<svg viewBox=\"0 0 24 24\" width=\"64\" height=\"64\" fill=\"rgba(255,255,255,.88)\"><path d=\"M12 3v10.55A4 4 0 1014 17V7h4V3h-6z\"/></svg><i></i></div>";
+  var rpK=MU.rp==="one"?"rep1":"rep",rpL="Repeat: "+(MU.rp==="off"?"off":MU.rp==="all"?"all songs":"one song");
+  var h="<div class=\"box mp\"><div class=\"mp-now\">NOW PLAYING</div>"+cover
+  +"<div class=\"mp-title\" id=\"mu-name\">"+esc(t.name)+"</div><div class=\"mp-sub mut\">Hot Seat \u00B7 Song "+(MU.i+1)+" of "+PL.length+"</div>"
+  +"<input type=\"range\" min=\"0\" max=\"1000\" value=\""+(d?Math.round(cur/d*1000):0)+"\" id=\"mu-seek\" data-mseek=\"1\" aria-label=\"Song position\"><div class=\"mp-times\"><span id=\"mu-cur\">"+fmt(cur)+"</span><span id=\"mu-dur\">"+fmtD(d)+"</span></div>"
+  +"<div class=\"mp-ctl\"><button class=\"mp-b"+(MU.sh?" act":"")+"\" data-a=\"msh\" aria-pressed=\""+MU.sh+"\" aria-label=\"Shuffle: "+(MU.sh?"on":"off")+"\" title=\"Shuffle\">"+ico("shuf",24)+"</button>"
+  +"<button class=\"mp-b\" data-a=\"mpv\" aria-label=\"Previous song\">"+ico("prev",32)+"</button>"
+  +"<button class=\"mp-play\" data-a=\"mpp\" aria-label=\""+(MU.play?"Pause":"Play")+"\">"+ico(MU.play?"pause":"play",34)+"</button>"
+  +"<button class=\"mp-b\" data-a=\"mnx\" aria-label=\"Next song\">"+ico("next",32)+"</button>"
+  +"<button class=\"mp-b"+(MU.rp!=="off"?" act":"")+"\" data-a=\"mrp\" aria-label=\""+rpL+"\" title=\""+rpL+"\">"+ico(rpK,24)+"</button></div>"
+  +"<div class=\"mp-foot\"><label class=\"mp-vol\"><span aria-hidden=\"true\">"+ico("vol",20)+"</span><input type=\"range\" min=\"0\" max=\"100\" value=\""+VOL.u+"\" data-vol=\"u\" aria-label=\"Music volume\"><span class=\"vval\" id=\"vv-u\">"+VOL.u+"%</span></label>"
+  +"<button class=\"mp-b"+(MU.open?" act":"")+"\" data-a=\"mpl\" aria-expanded=\""+(!!MU.open)+"\" aria-label=\"Playlist\" title=\"Playlist\">"+ico("list",24)+"</button></div>";
+  if(MU.open)h+="<div class=\"plist\"><p class=\"mut\">Untick songs you don't want. Greyed songs are skipped.</p>"+PL.map(function(x,i){var on=muOn(i);return "<div class=\"pli"+(on?"":" off")+(i===MU.i&&MU.play?" now":"")+"\"><button data-a=\"mtog\" data-id=\""+x.id+"\" role=\"checkbox\" aria-checked=\""+on+"\" class=\"chkb\">"+(on?"\u2611":"\u2610")+" "+esc(x.name)+"<span class=\"mut\"> "+fmtD(x.dur)+"</span></button>"+(on?"<button data-a=\"mpick\" data-id=\""+x.id+"\" aria-label=\"Play "+esc(x.name)+"\">"+ico("play",18)+"</button>":"")+"</div>"}).join("")+"</div>";
+  return h+"<p class=\"mut mp-note2\">Plays from this page. Using your own music? Just pause it. Volume is the Music slider in Settings \u2192 Sound.</p></div>"}
 /* ---------- stream window ---------- */
 async function pollStream(){var r=await sb.rpc("get_stream",{p_token:STREAM});if(r.error)return;var d=r.data&&r.data.text?r.data:null,cl=d&&d.clap||0,first=S.ssig==="";if(d){var d2=Object.assign({},d);delete d2.clap;var sig=JSON.stringify(d2)}else var sig=JSON.stringify(d);if(sig!==S.ssig){S.ssig=sig;S.shown=d;render(true)}if(first)S.lastClap=cl;else if(cl&&cl!==S.lastClap){S.lastClap=cl;clapNow()}}
 
@@ -542,6 +594,9 @@ async function act(a,id,b){
   case "reject":await rpc("reject_card",{p_card:+id});S.peek=false;break;
   case "reveal":r=await rpc("reveal_card",{p_card:+id});if(r.ok)toast("Card is on stream");S.peek=false;break;
   case "clap":{audioCtx();var cc=S.cards.filter(function(c){return c.id===+id})[0];r=await rpc("applaud_card",{p_card:+id});if(!r.ok)return;clapNow();var q=r.data||{};toast(q.xp?"Applause! +"+q.xp+" XP"+(cc&&!cc.anon&&cc.sender_name?" for "+cc.sender_name:""):q.first?"Applause!":"Applause! (bonus XP already given)");return}
+  case "msh":MU.sh=!MU.sh;MU.played=MU.sh?[MU.i]:[];saveMu();return render(true);
+  case "mrp":MU.rp=MU.rp==="off"?"all":MU.rp==="all"?"one":"off";saveMu();return render(true);
+  case "mauto":MU.auto=!MU.auto;saveMu();return render(true);
   case "mpp":muToggle();return;
   case "mnx":muStep(1);return;
   case "mpv":muStep(-1);return;
