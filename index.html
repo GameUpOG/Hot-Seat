@@ -441,7 +441,7 @@ function clapFx(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion:redu
   for(var i=0;i<9;i++){var e=document.createElement("span");e.className="clapfx";e.textContent="\uD83D\uDC4F";e.style.left=(8+Math.random()*80)+"%";e.style.animationDelay=(Math.random()*1.1)+"s";e.style.fontSize=(1.3+Math.random()*1.1)+"rem";st.appendChild(e);(function(x){setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x)},4200)})(e)}}
 function clapNow(){S.needSound=false;applause();clapFx()}
 /* ---------- music player ---------- */
-var PL=[{id:"lovely-morning",name:"Lovely Morning",src:"music/lovely-morning.mp3",dur:115},{id:"lovely-night",name:"Lovely Night",src:"music/lovely-night.mp3",dur:135}];
+var PL=[{id:"lovely-morning",name:"Lovely Morning",src:"music/lovely-morning.mp3",alt:["music/Lovely_Morning.mp3","music/lovely_morning.mp3","music/Lovely-Morning.mp3","Lovely_Morning.mp3","lovely-morning.mp3"],dur:115},{id:"lovely-night",name:"Lovely Night",src:"music/lovely-night.mp3",alt:["music/Lovely_Night.mp3","music/lovely_night.mp3","music/Lovely-Night.mp3","Lovely_Night.mp3","lovely-night.mp3"],dur:135}];
 var MU={i:0,play:false,open:false,off:{},a:null};
 function loadPl(){try{(JSON.parse(ls("hs_pl")||"[]")||[]).forEach(function(id){MU.off[id]=1})}catch(e){}}
 function savePl(){ls("hs_pl",JSON.stringify(Object.keys(MU.off).filter(function(k){return MU.off[k]})))}
@@ -454,13 +454,15 @@ function muRefresh(){if(S.view==="overlay"&&!S.setOpen&&!S.charOpen&&S.room)rend
 function muA(){if(!MU.a){var a=new Audio();a.preload="metadata";
   a.addEventListener("timeupdate",muTick);
   a.addEventListener("loadedmetadata",function(){if(isFinite(a.duration)){PL[MU.i].dur=a.duration;muTick()}});
+  a.addEventListener("error",function(){var t=PL[MU.i],c=muCands(t);if(MU.k<c.length-1){MU.k++;a.src=c[MU.k];var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}else{MU.play=false;toast("Couldn't find "+t.name+". Check the music folder in GitHub.");muRefresh()}});
   a.addEventListener("ended",function(){muStep(1,true)});
   a.addEventListener("play",function(){MU.play=true;muRefresh()});
   a.addEventListener("pause",function(){MU.play=false;muRefresh()});
   MU.a=a;muApply()}return MU.a}
 function muTick(){var a=MU.a;if(!a)return;var d=muDur(),sk=$("#mu-seek");if(sk&&document.activeElement!==sk)sk.value=d?Math.round(a.currentTime/d*1000):0;var t=$("#mu-time");if(t)t.textContent=fmt(a.currentTime)+" / "+fmtD(d)}
 function muNext(dir){var n=PL.length;for(var k=1;k<=n;k++){var j=(((MU.i+dir*k)%n)+n)%n;if(muOn(j))return j}return -1}
-function muLoad(i){MU.i=i;var a=muA();a.src=PL[i].src;muApply();var pr=a.play();if(pr&&pr.catch)pr.catch(function(){toast("Couldn't play that song")})}
+function muCands(t){var o=[t.src].concat(t.alt||[]),r=[];o.forEach(function(u){r.push(u);if(u.indexOf("music/")===0)r.push("Music/"+u.slice(6))});return r}
+function muLoad(i){MU.i=i;var a=muA();MU.k=0;a.src=muCands(PL[i])[0];muApply();var pr=a.play();if(pr&&pr.catch)pr.catch(function(){toast("Couldn't play that song")})}
 function muToggle(){var a=muA();if(a.getAttribute("src")&&a.src&&muOn(MU.i)){if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}else a.pause();return}if(!a.paused)a.pause();
   var j=muOn(MU.i)?MU.i:muNext(1);if(j<0)return toast("Tick at least one song in the playlist");muLoad(j)}
 function muStep(dir,ended){var a=muA(),j=muNext(dir);if(j<0){a.pause();return toast("Tick at least one song in the playlist")}
