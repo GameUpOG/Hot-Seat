@@ -12,13 +12,18 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav{display:flex;gap:6px;padding:10px;position:sticky;top:0;background:var(--bg);z-index:5;overflow-x:auto;border-bottom:1px solid rgba(232,185,74,.3)}
 nav button{flex:1;white-space:nowrap;font-family:"Pixelify Sans",system-ui,sans-serif;font-size:.95rem}
-@media(max-width:440px){nav{gap:5px;padding:8px}nav::before{content:"●"!important;padding:7px 9px!important}nav button{padding:8px 9px;font-size:.88rem}}
+@media(max-width:440px){nav{gap:5px;padding:8px}nav button{padding:8px 9px;font-size:.88rem}}
 .mut button{color:var(--ink,#fff)}
 details.fl>summary{cursor:pointer;font-weight:700;padding:6px 0}
 nav .n{display:inline-block;min-width:1.2em;margin-left:5px;padding:0 5px;border-radius:99px;background:var(--ac);color:#fff;font-size:.78rem;line-height:1.5}
-nav::before{content:"● LIVE";align-self:center;background:var(--ac);color:#fff;font:700 .8rem "Pixelify Sans",system-ui,sans-serif;letter-spacing:.06em;padding:7px 10px;border-radius:99px;animation:pulse 1.8s infinite}
+nav::before,nav::after{display:none}
+nav.live::before,nav.paused::before{display:block;content:"";flex:none;order:-2;align-self:center;width:13px;height:13px;margin:0 2px 0 5px;border-radius:50%}
+nav.live::before{background:#ff2a2a;box-shadow:0 0 5px 2px #ff2a2acc,0 0 14px 5px #ff2a2a66;animation:breathe 2s ease-in-out infinite}
+nav.paused::before{background:#5d6270;box-shadow:none;animation:none}
+nav.live::after{display:block;content:"LIVE";order:-1;align-self:center;margin-right:4px;color:var(--ink,#fff);font:700 .85rem "Pixelify Sans",system-ui,sans-serif;letter-spacing:.08em}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.88)}}
 @keyframes pulse{50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){nav::before{animation:none}}
+@media (prefers-reduced-motion:reduce){nav.live::before{animation:none}}
 main{max-width:640px;margin:0 auto;padding:6px 14px 40px}
 h2{font:700 1.15rem "Pixelify Sans",system-ui,sans-serif;letter-spacing:.04em;margin:18px 0 8px;color:var(--tl)}
 h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--ac);margin-right:10px;box-shadow:0 0 8px var(--ac)}
@@ -74,6 +79,9 @@ body.pop .stage::before{display:none}
 #acct{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 0}
 #acct .mut{margin-right:auto}
 #acct .cog{padding:7px 9px;line-height:0}#acct .cog svg{width:22px;height:22px;fill:currentColor}
+#guide .gs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);box-sizing:border-box;background:var(--sf,#161a2e);color:var(--ink,#fff);border:1px solid var(--tl,#e8b94a);border-bottom:0;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.5);z-index:30}
+#guide h3{margin:6px 0 4px;font-size:1.05rem}#guide p{margin:0 0 10px;line-height:1.45}#guide .gdots{display:flex;gap:5px;margin:0 0 4px}#guide .gdots i{width:7px;height:7px;border-radius:50%;background:var(--mut,#888);opacity:.5}#guide .gdots i.on{background:var(--tl,#e8b94a);opacity:1}
+body.guiding #app{padding-bottom:280px}
 .stabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stabs button.on{outline:2px solid var(--ac,currentColor)}
 .lg{border-left-color:var(--tl)}
 #cstage{position:relative;height:350px;overflow:hidden;border:2px solid var(--tl);border-radius:20px;margin:10px 0;background:radial-gradient(circle at 50% 30%,#1c2557,#07070d)}
@@ -95,16 +103,17 @@ body.pop .stage::before{display:none}
 <body>
 <nav id="nav"></nav>
 <main id="app"></main>
+<div id="guide"></div>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ---------- settings ---------- */
 var CFG={url:"https://ixijtxuclptamlyvquoa.supabase.co",key:"sb_publishable_AzneRyiauirBy_liSSMZnw_8EtTVM6L"};
 var $=function(s){return document.querySelector(s)};
-var H=location.hash,STREAM=(H.match(/^#stream-([0-9a-fA-F-]{36})/)||[])[1],JC=(H.match(/^#join-([A-Za-z]{5})/)||[])[1]||"";
+var H=location.hash,STREAM=(H.match(/^#stream-([0-9a-fA-F-]{36})/)||[])[1],JC=(H.match(/^#join-([A-Za-z]{5})/)||[])[1]||"",MJ=(H.match(/^#mod-([0-9a-f]{20,64})/i)||[])[1]||"";
 var sb=window.supabase?window.supabase.createClient(CFG.url,CFG.key):null;
 var S={screen:"loading",view:"room",uid:null,room:null,members:[],cards:[],filters:[],token:null,peek:false,rev:{},err:"",
-  draft:{text:"",name:"",anon:false},user:null,guest:true,av:null,charOpen:false,cmot:"walk",cfacing:1,ctab:"look",acctName:"",fopen:false,setOpen:false,stab:"account",fromSet:false,showLogin:false,sent:"",bans:[],start:{code:JC.toUpperCase(),name:""},shown:null,sig:"",ssig:"",dirty:false,ch:null,rtFor:null,busy:false,
+  draft:{text:"",name:"",anon:false},user:null,guest:true,av:null,charOpen:false,cmot:"walk",cfacing:1,ctab:"look",acctName:"",guide:null,modLink:"",fopen:false,setOpen:false,stab:"account",fromSet:false,showLogin:false,sent:"",bans:[],start:{code:JC.toUpperCase(),name:"",mod:MJ},shown:null,sig:"",ssig:"",dirty:false,ch:null,rtFor:null,busy:false,
   theme:{preset:"stage",base:"stage",bg:"#0b0b14",sf:"#151a36",ac:"#d4152e",tl:"#e8b94a",pat:"stars",ink:"#f3ece0",img:"",dim:65}};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
@@ -168,10 +177,11 @@ function loginPanel(){
   return "<div class=\"box lg\"><b>Log in to save your progress</b><p class=\"mut\">Guests can always play. Logging in keeps your theme and settings on every device"+(S.room?" and lets hosts who require login let you in":"")+".</p><button class=\"pri\" data-a=\"twitch\">Log in with Twitch</button><div class=\"row\"><input id=\"em\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"Or use your email\" value=\""+esc(S.sent)+"\"><button data-a=\"email\">Email me a link</button></div>"+(S.sent?"<p class=\"mut\">Check "+esc(S.sent)+" for your login link. It can take a minute.</p>":"")+"</div>"}
 var COG="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z\"/></svg>";
 function acctBar(){if(STREAM)return "";return "<div id=\"acct\"><span class=\"mut\">"+(S.guest?"Playing as a guest":"Logged in as "+esc(S.acctName||"you"))+"</span><button class=\"cog\" data-a=\"set\" aria-label=\"Settings\" title=\"Settings\">"+COG+"</button></div>"+(S.showLogin?loginPanel():"")}
-function start(){return "<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Write the questions. The streamer picks what goes on stream.</p>"+(S.err?"<div class=\"err\">"+esc(S.err)+"</div>":"")+"<button class=\"pri big\" data-a=\"host\">Host a game</button><div class=\"box\"><b>Join a game</b><input id=\"jc\" placeholder=\"Room code\" maxlength=\"5\" autocapitalize=\"characters\" autocomplete=\"off\" value=\""+esc(S.start.code)+"\"><input id=\"jn\" placeholder=\"Your name\" maxlength=\"20\" autocomplete=\"nickname\" value=\""+esc(S.start.name)+"\"><button class=\"pri\" data-a=\"join\">Join</button></div></div>"}
+function start(){if(S.start.mod)return "<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">You've been invited to moderate a room.</p>"+(S.err?"<div class=\"err\">"+esc(S.err)+"</div>":"")+"<div class=\"box\"><b>Join as moderator</b><input id=\"jn\" placeholder=\"Your name\" maxlength=\"20\" autocomplete=\"nickname\" value=\""+esc(S.start.name)+"\"><button class=\"pri\" data-a=\"acceptmod\">Accept invite</button><button data-a=\"declinemod\">Not now</button></div></div>";return "<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Write the questions. The streamer picks what goes on stream.</p>"+(S.err?"<div class=\"err\">"+esc(S.err)+"</div>":"")+"<button class=\"pri big\" data-a=\"host\">Host a game</button><div class=\"box\"><b>Join a game</b><input id=\"jc\" placeholder=\"Room code\" maxlength=\"5\" autocapitalize=\"characters\" autocomplete=\"off\" value=\""+esc(S.start.code)+"\"><input id=\"jn\" placeholder=\"Your name\" maxlength=\"20\" autocomplete=\"nickname\" value=\""+esc(S.start.name)+"\"><button class=\"pri\" data-a=\"join\">Join</button></div></div>"}
 function people(){var o=S.members.filter(function(m){return m.role!=="host"});return o.length?o.map(function(p){var isMod=p.role==="mod";return "<div class=\"item\"><div><b>"+esc(p.name)+"</b><div class=\"mut\">"+(isMod?(p.plays?"Moderator + player":"Moderator only"):"Player")+"</div></div><div class=\"row\"><button data-a=\"pm\" data-id=\""+p.user_id+"\" aria-pressed=\""+isMod+"\" class=\""+(isMod?"on":"")+"\">Moderator</button>"+(isMod?"<button data-a=\"pp\" data-id=\""+p.user_id+"\" aria-pressed=\""+p.plays+"\" class=\""+(p.plays?"on":"")+"\">Also plays</button>":"")+"<button data-a=\"pr\" data-id=\""+p.user_id+"\" aria-label=\"Remove "+esc(p.name)+"\">×</button><button data-a=\"ban\" data-id=\""+p.user_id+"\" aria-label=\"Ban "+esc(p.name)+"\">Ban</button></div></div>"}).join(""):"<span class=\"mut\">Waiting for players. Share the code or link above.</span>"}
 function banBox(){var b=S.bans||[];if(!b.length)return "";return "<div class=\"box\"><b>Banned ("+b.length+")</b>"+b.map(function(x){return "<div class=\"item\"><div>"+esc(x.name)+"</div><button data-a=\"unban\" data-id=\""+x.user_id+"\">Unban</button></div>"}).join("")+"</div>"}
-function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"code\">"+r.code+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div><div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div><div class=\"box\"><div class=\"row\"><span>Login rules, Twitch chat and look of the room are in Settings.</span><button data-a=\"set\" data-id=\"room\">Open settings</button></div></div>"+banBox()+"<h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
+function modBox(){return '<div class="box"><b>Invite a moderator</b><p class="mut">Makes a private link that works once and expires in 24 hours. Whoever opens it joins as a moderator.</p>'+(S.modLink?'<div class="row"><input readonly aria-label="Moderator invite link" value="'+esc(S.modLink)+'"><button class="pri" data-a="copy">Copy link</button></div>':'')+'<div class="row"><button data-a="mkmod" class="'+(S.modLink?'':'pri')+'">'+(S.modLink?'Make another link':'Create moderator invite link')+'</button><button data-a="rvmod">Cancel unused links</button></div></div>'}
+function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"code\">"+r.code+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div>"+modBox()+"<div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div><div class=\"box\"><div class=\"row\"><span>Login rules, Twitch chat and look of the room are in Settings.</span><button data-a=\"set\" data-id=\"room\">Open settings</button></div></div>"+banBox()+"<h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
 function viewer(){var d=S.draft,open=S.room.submissions_open;if(S.room.require_login&&S.guest)return "<h2>Log in to send a card</h2><div class=\"box\"><p>The host asks everyone to log in before sending questions.</p></div>"+(S.showLogin?"":loginPanel());return "<h2>Send a card</h2><div class=\"box\">"+(open?"":"<div class=\"err\">The host has paused new questions.</div>")+"<textarea id=\"q\" rows=\"4\" maxlength=\"300\" placeholder=\"Ask the streamer anything\">"+esc(d.text)+"</textarea><div class=\"mut\" id=\"cc\">"+d.text.length+" / 300</div><div class=\"row\"><input id=\"nm\" maxlength=\"20\" placeholder=\"Your name\" value=\""+esc(d.name)+"\"><label class=\"chk\"><input type=\"checkbox\" id=\"an\""+(d.anon?" checked":"")+"> Send anonymously</label></div><button class=\"pri\" data-a=\"submit\""+(open?"":" disabled")+">Send card</button></div>"}
 function filterPanel(){var r=S.room;function sec(k,title,desc,on){var list=S.filters.filter(function(f){return f.kind===k}).map(function(f){return f.word}).sort();return "<div class=\"box\"><div class=\"row\"><b>"+title+"</b><button data-a=\"tgl\" data-id=\""+k+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+desc+"</p><div class=\"row\"><input id=\"fw-"+k+"\" maxlength=\"40\" placeholder=\"Add a word or phrase\"><button data-a=\"addw\" data-id=\""+k+"\">Add</button></div>"+list.map(function(w){return "<span class=\"chip\">"+esc(w)+"<button data-a=\"delw\" data-id=\""+k+"\" data-w=\""+esc(w)+"\" aria-label=\"Remove "+esc(w)+"\">×</button></span>"}).join("")+"</div>"}
 return "<details class=\"fl\" data-keep=\"fopen\""+(S.fopen?" open":"")+"><summary>Word filters ("+S.filters.length+")</summary>"+sec("ban","Banned words","Cards with these words are discarded and sent to the moderator.",r.ban_on)+sec("censor","Censored words","Cards go through with the word masked, like b***h. Moderators still see the original.",r.censor_on)+"</details>"}
@@ -196,8 +206,51 @@ function streamView(){var c=S.shown;return "<div class=\"stage\">"+(c?"<div"+car
 function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\">"+t+" <input type=\"color\" data-t=\""+k+"\" value=\""+T[k]+"\" aria-label=\""+t+"\"></label>"}
 return "<h2>Theme</h2><div class=\"box\"><b>Presets</b><div class=\"row\">"+Object.keys(PRE).map(function(k){return "<button data-a=\"preset\" data-id=\""+k+"\" class=\""+(T.preset===k?"on":"")+"\">"+PRE[k].n+"</button>"}).join("")+"</div></div><div class=\"box\"><b>Colors</b><div class=\"row\">"+sw("ac","Accent")+sw("tl","Highlight")+sw("bg","Background")+sw("sf","Panels")+sw("ink","Text")+"<button data-a=\"reset\">Reset to preset</button></div></div><div class=\"box\"><b>Background</b><div class=\"row\">"+[["horror","Horror"],["hallow","Halloween"],["xmas","Christmas"],["newyear","Fireworks"],["bday","Party"],["anniv","Hearts"],["pond","Pond"],["snow","Snow"],["confetti","Confetti"],["stars","Stars"],["grid","Grid"],["dots","Dots"],["lines","Scanlines"],["none","Plain"]].map(function(p){return "<button data-a=\"pat\" data-id=\""+p[0]+"\" class=\""+(T.pat===p[0]?"on":"")+"\">"+p[1]+"</button>"}).join("")+"</div><div class=\"row\"><label class=\"chk\">Your own image <input type=\"file\" id=\"bgf\" accept=\"image/*\"></label>"+(T.img?"<button data-a=\"bgclear\">Remove image</button>":"")+"</div>"+(T.img?"<label class=\"chk\">Dim image <input type=\"range\" min=\"20\" max=\"95\" data-t=\"dim\" value=\""+T.dim+"\"></label>":"")+"<p class=\"mut\">Colors and backgrounds are shared with everyone in the room. A custom image stays on this device.</p></div>"}
 
+/* ---------- tutorials ---------- */
+var GUIDES={
+ tour:{host:1,t:"Host tour",d:"The lobby, moderators, banned words, and the stream button.",steps:[
+  {t:"Room code and invites",go:{view:"room"},b:"Your room has a <b>5-letter code</b> and an <b>invite link</b>. Anyone can join with either one. Press <b>Copy invite link</b> and drop it in your chat or Discord."},
+  {t:"Accepting questions",go:{view:"room"},b:"The <b>Accepting questions</b> switch stops new cards when you turn it off. The red <b>LIVE</b> light at the top means cards are being accepted. A grey dot means paused."},
+  {t:"Who can join",go:{set:"room"},b:"<b>Require login</b> keeps guests out, so everyone has to log in first. Turn it on after harassment, because a ban follows an account but not a guest."},
+  {t:"Promote a moderator",go:{view:"room"},b:"Scroll to <b>In the room</b> and press <b>Moderator</b> beside someone's name. <b>Also plays</b> lets them send cards too. Or press <b>Create moderator invite link</b> to send a private link that makes whoever opens it a moderator."},
+  {t:"Playing cards",go:{view:"host"},b:"<b>Draw a card</b> picks one at random. Only you see it in the private preview. Press <b>Reject</b> to drop it, or <b>Turn over for everyone</b> to put it on stream."},
+  {t:"Banned vs censored words",go:{view:"mod"},b:"Open <b>Word filters</b>. A <b>banned word</b> keeps the whole card off the pile, and it waits under <b>Caught by filter</b> where you can restore it. A <b>censored word</b> lets the card through with the word masked, like b***h. Moderators still see the original."},
+  {t:"Remove vs ban",go:{view:"mod"},b:"<b>Remove</b> only takes one card out. <b>Ban</b> also stops that person from rejoining while they use the same account. Guests can come back as a new guest, so turn on Require login if that happens."},
+  {t:"The Stream tab",go:{view:"overlay"},b:"This shows what viewers see. Only cards you turn over appear here. <b>Pop out stream window</b> opens a clean window you can capture. For OBS, run the <b>OBS setup</b> guide."},
+  {t:"You're set",go:{set:"tutorial"},b:"That's the tour. The <b>OBS setup</b> and <b>Twitch chat setup</b> guides walk you through those one step at a time."}]},
+ obs:{host:1,t:"OBS setup",d:"Put the card on your stream as a Browser Source.",steps:[
+  {t:"Copy your OBS link",go:{view:"overlay"},b:"On the <b>Stream</b> tab, press <b>Copy OBS link</b>. Keep it private, because anyone with it can see what's on stream."},
+  {t:"Add a Browser Source",go:{view:"overlay"},b:"In OBS, press <b>+</b> under <b>Sources</b>, choose <b>Browser</b>, and name it Hot Seat. Paste the link into <b>URL</b>."},
+  {t:"Set the size",go:{view:"overlay"},b:"Set <b>Width 470</b> and <b>Height 620</b>, press OK, then drag it where you want it in your scene. A card shows only when you turn one over."},
+  {t:"Test it",go:{view:"host"},b:"Press <b>Draw a card</b>, then <b>Turn over for everyone</b>. It should appear in OBS. <b>Clear from stream</b> removes it."},
+  {t:"No Browser Source?",go:{view:"overlay"},b:"Press <b>Pop out stream window</b> and use <b>Window Capture</b> in OBS on that window instead."}]},
+ twitch:{host:1,t:"Twitch chat setup",d:"Let chat send cards with a command like !ask.",steps:[
+  {t:"Connect your channel",go:{set:"room"},b:"In <b>Settings → Room → Twitch chat</b>, type your channel name or its link and press <b>Connect</b>. It says <b>Listening</b> when it's working."},
+  {t:"Pick your commands",go:{set:"room"},b:"Open <b>Chat commands</b> to change the words chat types. By default they are <b>!ask</b>, <b>!askanon</b> and <b>!askhelp</b>. Press <b>Save commands</b> after changing them."},
+  {t:"Keep the page open",go:{set:"room"},b:"Chat cards only come in while this page is open and connected. They go through the same word filters as other cards."},
+  {t:"Add the help command",go:{set:"room"},b:"Twitch only lets bots post in chat. Open <b>Help message for your chat</b>, copy it, and add it as a custom command in Nightbot or StreamElements, using your help word."},
+  {t:"Try it",go:{view:"mod"},b:"Type your question command in your own chat. The card shows up under <b>Pending cards</b> here."}]},
+ mods:{mod:1,t:"Moderator guide",d:"Keeping the pile clean.",steps:[
+  {t:"Pending cards",go:{view:"mod"},b:"New cards land under <b>Pending cards</b>. <b>Remove</b> takes one out. <b>Reveal sender</b> shows who sent an anonymous card."},
+  {t:"Banned vs censored words",go:{view:"mod"},b:"A <b>banned word</b> keeps the whole card out and it waits under <b>Caught by filter</b>, where you can restore it. A <b>censored word</b> lets the card through with the word masked, like b***h."},
+  {t:"Banning someone",go:{view:"mod"},b:"<b>Ban sender</b> stops that person from rejoining while they use the same account. Only the host can ban other moderators."}]},
+ play:{t:"How to play",d:"Sending cards to a streamer.",steps:[
+  {t:"Join",b:"Open the streamer's invite link, or type their 5-letter room code on the start screen with your name."},
+  {t:"Send a card",b:"Write your question (up to 300 characters). Tick <b>Send anonymously</b> to hide your name on stream."},
+  {t:"What happens next",b:"The streamer draws cards at random and chooses what goes on stream. Not every card gets shown."},
+  {t:"Optional: log in",b:"Open the cog and log in with Twitch to keep your character and settings on every device. Some rooms ask everyone to log in."}]}
+};
+function guideGo(g){var st=GUIDES[g.id].steps[g.i];if(!st||!st.go||!S.room)return;if(st.go.set?!isHost():allowed().indexOf(st.go.view)<0)return;S.charOpen=false;
+  if(st.go.set){S.setOpen=true;S.stab=st.go.set}else{S.setOpen=false;S.view=st.go.view}render(true)}
+function guideRender(){var e=$("#guide");if(!e)return;document.body.classList.toggle("guiding",!!S.guide);
+  if(!S.guide){e.innerHTML="";return}
+  var G=GUIDES[S.guide.id],n=G.steps.length,i=S.guide.i,st=G.steps[i],last=i===n-1;
+  e.innerHTML='<div class="gs" role="dialog" aria-label="'+esc(G.t)+'"><div class="row"><b>'+esc(G.t)+'</b><span class="mut">Step '+(i+1)+' of '+n+'</span><button data-a="gclose" aria-label="Close tutorial" style="margin-left:auto">✕</button></div><div class="gdots">'+G.steps.map(function(x,k){return '<i'+(k===i?' class="on"':'')+'></i>'}).join("")+'</div><h3>'+esc(st.t)+'</h3><p>'+st.b+'</p><div class="row"><button data-a="gprev"'+(i?'':' disabled')+'>Back</button><button class="pri" data-a="gnext">'+(last?'Done':'Next')+'</button></div></div>'}
+function tutView(){var host=!S.room||isHost();
+  return '<div class="box"><b>Tutorials</b><p class="mut">Step-by-step guides that take you to the real screens.'+(host&&!S.room?' Host a game first to follow along on them.':'')+'</p></div>'+Object.keys(GUIDES).filter(function(k){var g=GUIDES[k];return g.host?host:g.mod?isStaff():true}).map(function(k){var g=GUIDES[k];return '<div class="box"><div class="row"><div><b>'+g.t+'</b><div class="mut">'+g.d+' '+g.steps.length+' steps</div></div><button class="pri" data-a="gstart" data-id="'+k+'">Start</button></div></div>'}).join("")}
+
 /* ---------- settings ---------- */
-function stabs(){var t=[["account","Account"]];if(S.room&&isHost()){t.push(["look","Appearance"]);t.push(["room","Room"])}return t}
+function stabs(){var t=[["account","Account"]];if(S.room&&isHost()){t.push(["look","Appearance"]);t.push(["room","Room"])}t.push(["tutorial","Tutorial"]);return t}
 function acctInfo(){if(S.guest)return loginPanel();var u=S.user||{},pv=(u.app_metadata&&u.app_metadata.provider)||"",em=u.email||"";
   return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account.</p><div class=\"row\"><button data-a=\"setchar\">Edit character</button><button data-a=\"logout\">Log out</button></div></div>"}
 function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"><div class=\"row\"><b>"+t+"</b><button data-a=\""+a+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+d+"</p></div>"}
@@ -205,7 +258,7 @@ function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"
   +tg("cc",!!r.allow_creator_content,"Allow other creators' content","Lets cards, themes and other items made by community creators be used in this room. Saved now, and takes effect when creator content is added to the game.")
   +twBox()}
 function settingsView(){var t=stabs();if(!t.some(function(x){return x[0]===S.stab}))S.stab="account";
-  var body=S.stab==="account"?acctInfo():S.stab==="look"?themeView():roomSet();
+  var body=S.stab==="account"?acctInfo():S.stab==="look"?themeView():S.stab==="tutorial"?tutView():roomSet();
   return "<div class=\"row\"><button data-a=\"sdone\">← Back</button><h2 style=\"margin:0\">Settings</h2></div><div class=\"stabs\">"+t.map(function(x){return "<button data-a=\"stab\" data-id=\""+x[0]+"\" class=\""+(S.stab===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>"+body}
 
 /* ---------- navigation and rendering ---------- */
@@ -215,12 +268,13 @@ function render(force){
   var ae=document.activeElement;
   if(!force&&ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")&&!ae.readOnly&&["color","range","file","checkbox"].indexOf(ae.type)<0){S.dirty=true;return}
   S.dirty=false;
-  if(STREAM){document.body.className="pop";$("#nav").innerHTML="";$("#app").innerHTML=streamView();fit();if(document.fonts)document.fonts.ready.then(fit);return}
-  if(S.screen==="loading"){$("#nav").innerHTML="";$("#app").innerHTML="<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Connecting…</p></div>";return}
-  if(S.setOpen&&!S.charOpen){$("#nav").innerHTML="";$("#app").innerHTML=settingsView();return}
-  if(S.charOpen){$("#nav").innerHTML="";$("#app").innerHTML=acctBar()+charView();charBind();return}
-  if(S.screen==="start"||!S.room){$("#nav").innerHTML="";$("#app").innerHTML=acctBar()+start();return}
+  if(STREAM){document.body.className="pop";$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=streamView();fit();if(document.fonts)document.fonts.ready.then(fit);return}
+  if(S.screen==="loading"){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML="<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Connecting…</p></div>";return}
+  if(S.setOpen&&!S.charOpen){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=settingsView();return}
+  if(S.charOpen){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=acctBar()+charView();charBind();return}
+  if(S.screen==="start"||!S.room){$("#nav").innerHTML="";$("#nav").className="";$("#app").innerHTML=acctBar()+start();return}
   var al=allowed();if(al.indexOf(S.view)<0)S.view=al[0];
+  $("#nav").className=S.room.submissions_open?"live":"paused";
   $("#nav").innerHTML=VIEWS.filter(function(v){return al.indexOf(v[0])>-1}).map(function(v){var pn=v[0]==="mod"?S.cards.filter(function(c){return c.status==="pending"}).length:0;return "<button data-v=\""+v[0]+"\" class=\""+(S.view===v[0]?"on":"")+"\">"+v[1]+(pn?"<span class=\"n\" aria-label=\""+pn+" pending\">"+pn+"</span>":"")+"</button>"}).join("");
   var fn={room:lobby,host:host,mod:mod,overlay:overlay,viewer:viewer}[S.view];
   $("#app").innerHTML=acctBar()+fn()+"<p class=\"mut\" style=\"margin-top:28px\">Room "+esc(S.room.code)+" · <button data-a=\"leave\">Leave room</button></p>";
@@ -270,7 +324,7 @@ async function enter(roomId){
   if(isHost()&&ls("hs_twauto")==="1"&&twChan(TW.ch)&&!TW.want)twStart(TW.ch);
   if(isHost()){var th=ls("hs_theme");if(!r.data.theme&&th)shareTheme()}
   await loadAll();render(true);return true}
-function leaveRoom(msg){twStop(true);S.setOpen=false;ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.members=[];S.cards=[];S.filters=[];S.bans=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
+function leaveRoom(msg){twStop(true);S.setOpen=false;S.modLink="";ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.members=[];S.cards=[];S.filters=[];S.bans=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
 
 /* ---------- stream window ---------- */
 async function pollStream(){var r=await sb.rpc("get_stream",{p_token:STREAM});if(r.error)return;var d=r.data&&r.data.text?r.data:null,sig=JSON.stringify(d);if(sig!==S.ssig){S.ssig=sig;S.shown=d;render(true)}}
@@ -281,10 +335,18 @@ async function act(a,id,b){
   switch(a){
   case "host":r=await rpc("create_room",{p_name:S.acctName||"Streamer"});if(r.ok){await enter(r.data.room_id)}else{S.err="Couldn't start a game: "+r.error.message;render(true)}return;
   case "join":{var code=($("#jc").value||"").trim().toUpperCase(),nm=($("#jn").value||"").trim();S.start.code=code;S.start.name=nm;if(code.length!==5)return toast("Enter the 5-letter room code");if(!nm)return toast("Enter your name");r=await rpc("join_room",{p_code:code,p_name:nm});if(r.ok){S.err="";S.draft.name=nm;await enter(r.data.room_id)}else{S.err=r.error.message;render(true)}return}
+  case "mkmod":{var rr=await rpc("create_mod_invite",{p_room:rm});if(rr.ok){S.modLink=base()+"#mod-"+rr.data;render(true)}return}
+  case "rvmod":{var rv=await rpc("revoke_mod_invites",{p_room:rm});if(rv.ok){S.modLink="";render(true);toast("Unused links cancelled")}return}
+  case "acceptmod":{var mn=($("#jn").value||"").trim();S.start.name=mn;if(!mn)return toast("Enter your name");var ar=await rpc("accept_mod_invite",{p_token:S.start.mod,p_name:mn});if(ar.ok){S.err="";S.start.mod="";S.draft.name=mn;try{history.replaceState(null,"",base())}catch(x){}await enter(ar.data.room_id)}else{S.err=ar.error.message;render(true)}return}
+  case "declinemod":S.start.mod="";try{history.replaceState(null,"",base())}catch(x){}return render(true);
   case "leave":return leaveRoom("");
   case "acct":S.showLogin=!S.showLogin;return render(true);
   case "set":S.setOpen=true;S.showLogin=false;if(id&&stabs().some(function(x){return x[0]===id}))S.stab=id;return render(true);
   case "sdone":S.setOpen=false;return render(true);
+  case "gstart":S.guide={id:id,i:0};guideGo(S.guide);guideRender();return;
+  case "gnext":if(!S.guide)return;if(S.guide.i>=GUIDES[S.guide.id].steps.length-1){S.guide=null;guideRender();return}S.guide.i++;guideGo(S.guide);guideRender();return;
+  case "gprev":if(!S.guide||!S.guide.i)return;S.guide.i--;guideGo(S.guide);guideRender();return;
+  case "gclose":S.guide=null;return guideRender();
   case "stab":S.stab=id;return render(true);
   case "setchar":S.fromSet=true;S.setOpen=false;S.charOpen=true;S.showLogin=false;return render(true);
   case "char":S.charOpen=true;S.showLogin=false;return render(true);
@@ -648,14 +710,14 @@ async function loadProfile(){if(S.guest)return;
   if(!S.draft.name)S.draft.name=(r.data&&r.data.name)||S.acctName}
 async function loginTwitch(){
   try{sessionStorage.removeItem("hs_twretry")}catch(e){}
-  ls("hs_pending_code",S.start.code||"");
+  ls("hs_pending_code",S.start.code||"");ls("hs_pending_mod",S.start.mod||"");
   var o={provider:"twitch",options:{redirectTo:base()}},r;
   if(S.guest){r=await sb.auth.linkIdentity(o);if(r.error)r=await sb.auth.signInWithOAuth(o)}
   else r=await sb.auth.signInWithOAuth(o);
   if(r&&r.error)toast(r.error.message||"Could not start Twitch login")}
 async function loginEmail(){
   var em=(($("#em")||{}).value||"").trim();if(!/^\S+@\S+\.\S+$/.test(em))return toast("Enter a valid email address");
-  ls("hs_pending_code",S.start.code||"");
+  ls("hs_pending_code",S.start.code||"");ls("hs_pending_mod",S.start.mod||"");
   var eo={emailRedirectTo:base()},r;
   if(S.guest){r=await sb.auth.updateUser({email:em},eo);if(r.error&&/already|registered|exists/i.test(r.error.message))r=await sb.auth.signInWithOtp({email:em,options:Object.assign({shouldCreateUser:false},eo)})}
   else r=await sb.auth.signInWithOtp({email:em,options:eo});
@@ -684,11 +746,12 @@ async function boot(){
       if(!r2.error)return;
       S.showLogin=true;S.err="Login didn't finish: "+r2.error.message;ec=null}
     if(ec){history.replaceState(null,"",base());S.showLogin=true;S.err="Login didn't finish: "+(q.get("error_description")||ec).replace(/\+/g," ")}
+    var pm=ls("hs_pending_mod");if(pm){if(!S.start.mod)S.start.mod=pm;ls("hs_pending_mod",null)}
     var pc=ls("hs_pending_code");if(pc){if(!S.start.code)S.start.code=pc.toUpperCase();ls("hs_pending_code",null)}
     sb.auth.onAuthStateChange(function(ev,ns){setTimeout(function(){if(!ns)return;var wasG=S.guest,changed=setAuth(ns);if(changed){S.room&&leaveRoom("");loadProfile().then(function(){render(true)})}else if(wasG!==S.guest){loadProfile().then(function(){render(true)})}},0)});
     await loadProfile();
   }catch(e){S.screen="start";S.err="Could not connect: "+(e.message||e);render(true);return}
-  var rid=ls("hs_room");if(rid)await enter(rid);
+  var rid=ls("hs_room");if(rid&&!S.start.mod)await enter(rid);
   if(!S.room){S.screen="start"}
   pollLoop();render(true);
 }
