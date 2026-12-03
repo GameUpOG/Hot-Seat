@@ -200,7 +200,8 @@ h+="<h2>Caught by filter ("+f.length+")</h2><div class=\"box\">"+(f.length?f.map
 h+="<h2>Discard pile ("+d.length+")</h2><div class=\"box\">"+(d.length?d.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+esc(c.sender_name)+(c.anon?" (anonymous)":"")+" · "+(LBL[c.status]||c.status)+"</div></div>"+(c.status==="rejected"||c.status==="removed"?"<button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button>":"")+"</div>"}).join(""):"<span class=\"mut\">Every card that is shown, rejected, removed, or caught will be listed here, uncensored.</span>")+"</div>";
 return h}
 function streamUrl(){return S.token?base()+"#stream-"+S.token:""}
-function overlay(){return "<h2>Stream overlay</h2><p class=\"mut\">Add this link as a Browser Source in OBS (try 470 × 620), or pop it out and capture the window. Only cards you turn over appear here.</p><div class=\"box\"><div class=\"row\"><input readonly aria-label=\"OBS link\" value=\""+esc(streamUrl())+"\"><button class=\"pri\" data-a=\"copy\">Copy OBS link</button></div><div class=\"row\"><button data-a=\"pop\">Pop out stream window</button></div><p class=\"mut\">Keep this link private. Anyone who has it can see what is on stream.</p></div><h2>Preview</h2>"+stage(S.cards.filter(function(c){return c.status==="revealed"})[0])}
+function overlay(){return "<h2>Stream overlay</h2><p class=\"mut\">This is what viewers see. Only cards you turn over appear here.</p><div class=\"row\"><button data-a=\"set\" data-id=\"obs\">Get your OBS link (Settings → OBS)</button></div><h2>Preview</h2><div class=\"row\"><button class=\"pri\" data-a=\"pop\">Pop out stream window</button></div>"+stage(S.cards.filter(function(c){return c.status==="revealed"})[0])}
+function obsSet(){var u=streamUrl();return "<div class=\"box\"><b>OBS link</b><p class=\"mut\">Add this as a Browser Source in OBS (try 470 × 620). It stays hidden here. Press the button to copy it.</p><div class=\"row\"><input type=\"password\" readonly autocomplete=\"off\" data-lpignore=\"true\" aria-label=\"OBS link, hidden\" style=\"background:#000;color:#fff;letter-spacing:.2em\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\""+(u?"":" disabled")+">Copy OBS link</button></div><p class=\"mut\">Keep this link private. Anyone who has it can see what is on stream.</p><div class=\"row\"><button data-a=\"gstart\" data-id=\"obs\">Start the OBS guide</button></div></div>"}
 function stage(c){return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.tilt)+"><span class=\"ct\">"+esc(c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":esc(c.sender_name))+"</div>"+(c.anon?"":avBadge(c.avatar))+"</div>":"<span>Waiting for the next card…</span>")+"</div>"}
 function streamView(){var c=S.shown;return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.r)+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div>"+avBadge(c.av)+"</div>":"")+"</div>"}
 function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\">"+t+" <input type=\"color\" data-t=\""+k+"\" value=\""+T[k]+"\" aria-label=\""+t+"\"></label>"}
@@ -216,12 +217,12 @@ var GUIDES={
   {t:"Playing cards",go:{view:"host"},b:"<b>Draw a card</b> picks one at random. Only you see it in the private preview. Press <b>Reject</b> to drop it, or <b>Turn over for everyone</b> to put it on stream."},
   {t:"Banned vs censored words",go:{view:"mod"},b:"Open <b>Word filters</b>. A <b>banned word</b> keeps the whole card off the pile, and it waits under <b>Caught by filter</b> where you can restore it. A <b>censored word</b> lets the card through with the word masked, like b***h. Moderators still see the original."},
   {t:"Remove vs ban",go:{view:"mod"},b:"<b>Remove</b> only takes one card out. <b>Ban</b> also stops that person from rejoining while they use the same account. Guests can come back as a new guest, so turn on Require login if that happens."},
-  {t:"The Stream tab",go:{view:"overlay"},b:"This shows what viewers see. Only cards you turn over appear here. <b>Pop out stream window</b> opens a clean window you can capture. For OBS, run the <b>OBS setup</b> guide."},
+  {t:"The Stream tab",go:{view:"overlay"},b:"This shows what viewers see. Only cards you turn over appear here. <b>Pop out stream window</b> opens a clean window you can capture. Your OBS link is in <b>Settings → OBS</b>, and the <b>OBS setup</b> guide walks you through it."},
   {t:"You're set",go:{set:"tutorial"},b:"That's the tour. The <b>OBS setup</b> and <b>Twitch chat setup</b> guides walk you through those one step at a time."}]},
  obs:{host:1,t:"OBS setup",d:"Put the card on your stream as a Browser Source.",steps:[
-  {t:"Copy your OBS link",go:{view:"overlay"},b:"On the <b>Stream</b> tab, press <b>Copy OBS link</b>. Keep it private, because anyone with it can see what's on stream."},
-  {t:"Add a Browser Source",go:{view:"overlay"},b:"In OBS, press <b>+</b> under <b>Sources</b>, choose <b>Browser</b>, and name it Hot Seat. Paste the link into <b>URL</b>."},
-  {t:"Set the size",go:{view:"overlay"},b:"Set <b>Width 470</b> and <b>Height 620</b>, press OK, then drag it where you want it in your scene. A card shows only when you turn one over."},
+  {t:"Copy your OBS link",go:{set:"obs"},b:"In <b>Settings → OBS</b>, press <b>Copy OBS link</b>. The link stays hidden on screen. Keep it private, because anyone with it can see what's on stream."},
+  {t:"Add a Browser Source",go:{set:"obs"},b:"In OBS, press <b>+</b> under <b>Sources</b>, choose <b>Browser</b>, and name it Hot Seat. Paste the link into <b>URL</b>."},
+  {t:"Set the size",go:{set:"obs"},b:"Set <b>Width 470</b> and <b>Height 620</b>, press OK, then drag it where you want it in your scene. A card shows only when you turn one over."},
   {t:"Test it",go:{view:"host"},b:"Press <b>Draw a card</b>, then <b>Turn over for everyone</b>. It should appear in OBS. <b>Clear from stream</b> removes it."},
   {t:"No Browser Source?",go:{view:"overlay"},b:"Press <b>Pop out stream window</b> and use <b>Window Capture</b> in OBS on that window instead."}]},
  twitch:{host:1,t:"Twitch chat setup",d:"Let chat send cards with a command like !ask.",steps:[
@@ -250,7 +251,7 @@ function tutView(){var host=!S.room||isHost();
   return '<div class="box"><b>Tutorials</b><p class="mut">Step-by-step guides that take you to the real screens.'+(host&&!S.room?' Host a game first to follow along on them.':'')+'</p></div>'+Object.keys(GUIDES).filter(function(k){var g=GUIDES[k];return g.host?host:g.mod?isStaff():true}).map(function(k){var g=GUIDES[k];return '<div class="box"><div class="row"><div><b>'+g.t+'</b><div class="mut">'+g.d+' '+g.steps.length+' steps</div></div><button class="pri" data-a="gstart" data-id="'+k+'">Start</button></div></div>'}).join("")}
 
 /* ---------- settings ---------- */
-function stabs(){var t=[["account","Account"]];if(S.room&&isHost()){t.push(["look","Appearance"]);t.push(["room","Room"])}t.push(["tutorial","Tutorial"]);return t}
+function stabs(){var t=[["account","Account"]];if(S.room&&isHost()){t.push(["look","Appearance"]);t.push(["room","Room"]);t.push(["obs","OBS"])}t.push(["tutorial","Tutorial"]);return t}
 function acctInfo(){if(S.guest)return loginPanel();var u=S.user||{},pv=(u.app_metadata&&u.app_metadata.provider)||"",em=u.email||"";
   return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account.</p><div class=\"row\"><button data-a=\"setchar\">Edit character</button><button data-a=\"logout\">Log out</button></div></div>"}
 function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"><div class=\"row\"><b>"+t+"</b><button data-a=\""+a+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+d+"</p></div>"}
@@ -258,7 +259,7 @@ function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"
   +tg("cc",!!r.allow_creator_content,"Allow other creators' content","Lets cards, themes and other items made by community creators be used in this room. Saved now, and takes effect when creator content is added to the game.")
   +twBox()}
 function settingsView(){var t=stabs();if(!t.some(function(x){return x[0]===S.stab}))S.stab="account";
-  var body=S.stab==="account"?acctInfo():S.stab==="look"?themeView():S.stab==="tutorial"?tutView():roomSet();
+  var body=S.stab==="account"?acctInfo():S.stab==="look"?themeView():S.stab==="tutorial"?tutView():S.stab==="obs"?obsSet():roomSet();
   return "<div class=\"row\"><button data-a=\"sdone\">← Back</button><h2 style=\"margin:0\">Settings</h2></div><div class=\"stabs\">"+t.map(function(x){return "<button data-a=\"stab\" data-id=\""+x[0]+"\" class=\""+(S.stab===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>"+body}
 
 /* ---------- navigation and rendering ---------- */
@@ -372,7 +373,7 @@ async function act(a,id,b){
     for(var k in TWDEF){n[k]=twWord(d[k]);if(!n[k])return toast("Use 2 to 25 letters, numbers or underscores for each command")}
     if(n.ask===n.anon||n.ask===n.help||n.anon===n.help)return toast("Each command needs to be different");
     TW.cmd=n;TW.d=null;ls("hs_twcmd",b.dataset.a==="twdef"?null:JSON.stringify(n));toast("Commands saved");return render(true)}
-  case "copy":{var i=b.previousElementSibling||b.parentNode.previousElementSibling;i.select();try{await navigator.clipboard.writeText(i.value)}catch(x){try{document.execCommand("copy")}catch(y){}}return toast("Copied")}
+  case "copy":{var i=b.previousElementSibling||b.parentNode.previousElementSibling;i.select();try{await navigator.clipboard.writeText(i.value)}catch(x){try{document.execCommand("copy")}catch(y){}}try{i.setSelectionRange(0,0);i.blur()}catch(z){}return toast("Copied")}
   case "pop":{if(!S.token)return toast("Stream link is not ready yet");var w=null;try{w=window.open(streamUrl(),"hs_stream","width=470,height=620")}catch(e){}if(!w)toast("Pop-up blocked. Allow pop-ups for this page.");return}
   case "subs":await rpc("set_submissions",{p_room:rm,p_open:!S.room.submissions_open});break;
   case "pm":{var m=S.members.filter(function(x){return x.user_id===id})[0];if(!m)return;await rpc("set_member",{p_room:rm,p_user:id,p_mod:m.role!=="mod",p_plays:false});break}
