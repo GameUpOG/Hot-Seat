@@ -48,7 +48,9 @@ label.chk input[type=file]{max-width:100%;min-width:0}
 .hero input{margin:6px 0}
 .big{width:100%;padding:16px;font-size:1.25rem;margin:14px 0}
 /* cards */
-.play{background:linear-gradient(#e4574a,#e4574a) 0 26px/100% 2px no-repeat,repeating-linear-gradient(to bottom,transparent 0 28px,#c5d8ea 28px 29px),#fffdf5;border-radius:6px;padding:29px 16px;text-align:center;line-height:29px;height:406px;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.65);overflow-wrap:anywhere}
+.play .av{position:absolute;left:14px;bottom:3px;width:56px;height:66px}
+.play .av svg{width:100%;height:100%;display:block}
+.play{background:linear-gradient(#e4574a,#e4574a) 0 26px/100% 2px no-repeat,repeating-linear-gradient(to bottom,transparent 0 28px,#c5d8ea 28px 29px),#fffdf5;border-radius:6px;padding:29px 16px 69px;text-align:center;line-height:29px;height:446px;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.65);overflow-wrap:anywhere}
 .play::before{content:"";position:absolute;top:-8px;left:50%;width:56px;height:16px;margin-left:-28px;background:rgba(240,214,120,.75);transform:rotate(-2deg)}
 .play .ct{display:block}
 .play .tag{position:absolute;top:7px;left:18px;font:600 .8rem/1.2 system-ui,sans-serif;color:#9a5b00}
@@ -65,6 +67,21 @@ body.pop{background:#0b0b10;overflow:hidden}
 body.pop main{padding:12px}
 body.pop .stage{background:none;border:0;box-shadow:none;padding:0}
 body.pop .stage::before{display:none}
+#acct{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 0}
+#acct .mut{margin-right:auto}
+.lg{border-left-color:var(--tl)}
+#cstage{position:relative;height:350px;overflow:hidden;border:2px solid var(--tl);border-radius:20px;margin:10px 0;background:radial-gradient(circle at 50% 30%,#1c2557,#07070d)}
+#cstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#10142b,#0a0c1c);border-top:2px solid rgba(232,185,74,.35)}
+#cwrap{position:absolute;bottom:14px;left:0;width:290px;z-index:1}
+#cwrap svg{width:100%;display:block;overflow:visible}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:12px 0 0 12px}.seg button:last-child{border-radius:0 12px 12px 0}
+.sw{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid var(--ln)}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
+.ctabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.ctabs button{white-space:nowrap;flex:none}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cchip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;font-size:.8rem}
+.cchip svg{width:100%;height:78px;background:#0d1020;border-radius:8px}
+.cchip.none{justify-content:center;min-height:106px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tl);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 </style>
@@ -81,7 +98,7 @@ var $=function(s){return document.querySelector(s)};
 var H=location.hash,STREAM=(H.match(/^#stream-([0-9a-fA-F-]{36})/)||[])[1],JC=(H.match(/^#join-([A-Za-z]{5})/)||[])[1]||"";
 var sb=window.supabase?window.supabase.createClient(CFG.url,CFG.key):null;
 var S={screen:"loading",view:"room",uid:null,room:null,members:[],cards:[],filters:[],token:null,peek:false,rev:{},err:"",
-  draft:{text:"",name:"",anon:false},start:{code:JC.toUpperCase(),name:""},shown:null,sig:"",ssig:"",dirty:false,ch:null,rtFor:null,busy:false,
+  draft:{text:"",name:"",anon:false},user:null,guest:true,av:null,charOpen:false,cmot:"walk",cfacing:1,ctab:"look",acctName:"",showLogin:false,sent:"",bans:[],start:{code:JC.toUpperCase(),name:""},shown:null,sig:"",ssig:"",dirty:false,ch:null,rtFor:null,busy:false,
   theme:{preset:"stage",base:"stage",bg:"#0b0b14",sf:"#151a36",ac:"#d4152e",tl:"#e8b94a",pat:"stars",ink:"#f3ece0",img:"",dim:65}};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
@@ -90,7 +107,7 @@ function base(){return location.origin+location.pathname}
 function me(){return S.members.filter(function(m){return m.user_id===S.uid})[0]}
 function isHost(){var m=me();return !!m&&m.role==="host"}
 function isStaff(){var m=me();return !!m&&(m.role==="host"||m.role==="mod")}
-async function rpc(name,args){var r=await sb.rpc(name,args||{});if(r.error){toast(r.error.message||"Something went wrong");return {ok:false,error:r.error}}return {ok:true,data:r.data}}
+async function rpc(name,args){var r=await sb.rpc(name,args||{});if(r.error){var m=r.error.message||"Something went wrong";if(/^LOGIN_REQUIRED:/.test(m)){m=m.replace(/^LOGIN_REQUIRED:\s*/,"");S.showLogin=true;r.error.message=m;r.error.login=true;render(true)}toast(m);return {ok:false,error:r.error}}return {ok:true,data:r.data}}
 
 /* ---------- theme ---------- */
 var PRE={stage:{n:"Stage Night",bg:"#0b0b14",sf:"#151a36",ac:"#d4152e",tl:"#e8b94a",pat:"stars"},lofi:{n:"Lo-fi Lamp",bg:"#1a120d",sf:"#2c1f17",ac:"#e0703a",tl:"#f2c14e"},neon:{n:"Neon Arcade",bg:"#0a0618",sf:"#1a1038",ac:"#ff2e88",tl:"#3de7ff"},forest:{n:"Midnight Forest",bg:"#0a1512",sf:"#12261f",ac:"#3ecf8e",tl:"#f2d16b"},pond:{n:"Rayney Pond",bg:"#35565f",sf:"#436b78",ac:"#2a7f4e",tl:"#fbe98a",ink:"#f4f8f2",pat:"pond"},horror:{n:"Horror",bg:"#0a0607",sf:"#1e1214",ac:"#b3121f",tl:"#a9c7a0",ink:"#ebe5d8",pat:"horror"},hallow:{n:"Halloween",bg:"#1a0f2e",sf:"#2e1a4c",ac:"#ff7a1a",tl:"#a7e84f",ink:"#f8f0e4",pat:"hallow"},xmas:{n:"Christmas",bg:"#0b1f16",sf:"#17462f",ac:"#d1202f",tl:"#f5d776",ink:"#fffaf0",pat:"xmas"},newyear:{n:"New Year",bg:"#07070e",sf:"#131328",ac:"#c99a2e",tl:"#7fd0ff",ink:"#f7f3e8",pat:"newyear"},bday:{n:"Birthday",bg:"#231046",sf:"#3a1d6e",ac:"#ff3d8b",tl:"#ffd23f",ink:"#ffffff",pat:"bday"},anniv:{n:"Anniversary",bg:"#2b0f1a",sf:"#481a2c",ac:"#d4506e",tl:"#f3cf9b",ink:"#fff3ec",pat:"anniv"}};
@@ -127,7 +144,9 @@ TH.textContent=":root{--bg:"+bg+";--sf:"+sf+";--ac:"+ac+";--tl:"+tl+";--ln:"+ln+
 }
 var saveT=null;
 function shareTheme(){if(!isHost()||!S.room)return;clearTimeout(saveT);saveT=setTimeout(function(){var t=Object.assign({},S.theme);delete t.img;rpc("set_theme",{p_room:S.room.id,p_theme:t})},700)}
-function localTheme(){try{ls("hs_theme",JSON.stringify(Object.assign({},S.theme,{img:""})))}catch(e){}}
+var profT=null;
+function saveProfileSoon(){if(S.guest||!sb)return;clearTimeout(profT);profT=setTimeout(function(){var t=Object.assign({},S.theme);delete t.img;sb.rpc("save_profile",{p_name:S.acctName||null,p_theme:t})},1200)}
+function localTheme(){try{ls("hs_theme",JSON.stringify(Object.assign({},S.theme,{img:""})))}catch(e){}saveProfileSoon()}
 function loadTheme(){try{var d=JSON.parse(ls("hs_theme")||"null");if(d)S.theme=Object.assign(S.theme,d)}catch(e){}}
 var lastShared="";
 function syncTheme(){var t=S.room&&S.room.theme;if(!t||isHost())return;var j=JSON.stringify(t);if(j!==lastShared){lastShared=j;S.theme=Object.assign({},S.theme,t);applyTheme()}}
@@ -138,30 +157,35 @@ function cardAttrs(f,k,r){return " class=\"play f"+(f|0)+"\" style=\"color:"+INK
 function fit(){document.querySelectorAll(".play .ct").forEach(function(ct){ct.style.fontSize="";ct.style.marginTop="0";var fs=parseFloat(getComputedStyle(ct).fontSize),n=0;while(ct.offsetHeight>348&&n<14){fs-=1;ct.style.fontSize=fs+"px";n++}var l=Math.round(ct.offsetHeight/29);ct.style.marginTop=Math.max(0,Math.floor((12-l)/2))*29+"px"})}
 
 /* ---------- screens ---------- */
+function loginPanel(){
+  if(!S.guest)return "<div class=\"box lg\"><b>Logged in as "+esc(S.acctName||"your account")+"</b><p class=\"mut\">Your theme and settings are saved to this account.</p><button data-a=\"logout\">Log out</button></div>";
+  return "<div class=\"box lg\"><b>Log in to save your progress</b><p class=\"mut\">Guests can always play. Logging in keeps your theme and settings on every device"+(S.room?" and lets hosts who require login let you in":"")+".</p><button class=\"pri\" data-a=\"twitch\">Log in with Twitch</button><div class=\"row\"><input id=\"em\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"Or use your email\" value=\""+esc(S.sent)+"\"><button data-a=\"email\">Email me a link</button></div>"+(S.sent?"<p class=\"mut\">Check "+esc(S.sent)+" for your login link. It can take a minute.</p>":"")+"</div>"}
+function acctBar(){if(STREAM)return "";return "<div id=\"acct\"><span class=\"mut\">"+(S.guest?"Playing as a guest":"Logged in as "+esc(S.acctName||"you"))+"</span><button data-a=\"char\">Character</button><button data-a=\"acct\">"+(S.guest?"Log in":"Account")+"</button></div>"+(S.showLogin?loginPanel():"")}
 function start(){return "<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Write the questions. The streamer picks what goes on stream.</p>"+(S.err?"<div class=\"err\">"+esc(S.err)+"</div>":"")+"<button class=\"pri big\" data-a=\"host\">Host a game</button><div class=\"box\"><b>Join a game</b><input id=\"jc\" placeholder=\"Room code\" maxlength=\"5\" autocapitalize=\"characters\" autocomplete=\"off\" value=\""+esc(S.start.code)+"\"><input id=\"jn\" placeholder=\"Your name\" maxlength=\"20\" autocomplete=\"nickname\" value=\""+esc(S.start.name)+"\"><button class=\"pri\" data-a=\"join\">Join</button></div></div>"}
-function people(){var o=S.members.filter(function(m){return m.role!=="host"});return o.length?o.map(function(p){var isMod=p.role==="mod";return "<div class=\"item\"><div><b>"+esc(p.name)+"</b><div class=\"mut\">"+(isMod?(p.plays?"Moderator + player":"Moderator only"):"Player")+"</div></div><div class=\"row\"><button data-a=\"pm\" data-id=\""+p.user_id+"\" aria-pressed=\""+isMod+"\" class=\""+(isMod?"on":"")+"\">Moderator</button>"+(isMod?"<button data-a=\"pp\" data-id=\""+p.user_id+"\" aria-pressed=\""+p.plays+"\" class=\""+(p.plays?"on":"")+"\">Also plays</button>":"")+"<button data-a=\"pr\" data-id=\""+p.user_id+"\" aria-label=\"Remove "+esc(p.name)+"\">×</button></div></div>"}).join(""):"<span class=\"mut\">Waiting for players. Share the code or link above.</span>"}
-function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"code\">"+r.code+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div><div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div><h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
-function viewer(){var d=S.draft,open=S.room.submissions_open;return "<h2>Send a card</h2><div class=\"box\">"+(open?"":"<div class=\"err\">The host has paused new questions.</div>")+"<textarea id=\"q\" rows=\"4\" maxlength=\"300\" placeholder=\"Ask the streamer anything\">"+esc(d.text)+"</textarea><div class=\"mut\" id=\"cc\">"+d.text.length+" / 300</div><div class=\"row\"><input id=\"nm\" maxlength=\"20\" placeholder=\"Your name\" value=\""+esc(d.name)+"\"><label class=\"chk\"><input type=\"checkbox\" id=\"an\""+(d.anon?" checked":"")+"> Send anonymously</label></div><button class=\"pri\" data-a=\"submit\""+(open?"":" disabled")+">Send card</button></div>"}
+function people(){var o=S.members.filter(function(m){return m.role!=="host"});return o.length?o.map(function(p){var isMod=p.role==="mod";return "<div class=\"item\"><div><b>"+esc(p.name)+"</b><div class=\"mut\">"+(isMod?(p.plays?"Moderator + player":"Moderator only"):"Player")+"</div></div><div class=\"row\"><button data-a=\"pm\" data-id=\""+p.user_id+"\" aria-pressed=\""+isMod+"\" class=\""+(isMod?"on":"")+"\">Moderator</button>"+(isMod?"<button data-a=\"pp\" data-id=\""+p.user_id+"\" aria-pressed=\""+p.plays+"\" class=\""+(p.plays?"on":"")+"\">Also plays</button>":"")+"<button data-a=\"pr\" data-id=\""+p.user_id+"\" aria-label=\"Remove "+esc(p.name)+"\">×</button><button data-a=\"ban\" data-id=\""+p.user_id+"\" aria-label=\"Ban "+esc(p.name)+"\">Ban</button></div></div>"}).join(""):"<span class=\"mut\">Waiting for players. Share the code or link above.</span>"}
+function banBox(){var b=S.bans||[];if(!b.length)return "";return "<div class=\"box\"><b>Banned ("+b.length+")</b>"+b.map(function(x){return "<div class=\"item\"><div>"+esc(x.name)+"</div><button data-a=\"unban\" data-id=\""+x.user_id+"\">Unban</button></div>"}).join("")+"</div>"}
+function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"code\">"+r.code+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div><div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div><div class=\"box\"><div class=\"row\"><b>Require login to join and ask</b><button data-a=\"rl\" aria-pressed=\""+!!r.require_login+"\" class=\""+(r.require_login?"on":"")+"\">"+(r.require_login?"On":"Off")+"</button></div><p class=\"mut\">"+(r.require_login?"Guests are blocked. Everyone logs in with Twitch or email first, so a ban follows their account.":"Guests can play. Turn this on if you want everyone to log in, for example after harassment.")+"</p></div>"+banBox()+twBox()+"<h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
+function viewer(){var d=S.draft,open=S.room.submissions_open;if(S.room.require_login&&S.guest)return "<h2>Log in to send a card</h2><div class=\"box\"><p>The host asks everyone to log in before sending questions.</p></div>"+(S.showLogin?"":loginPanel());return "<h2>Send a card</h2><div class=\"box\">"+(open?"":"<div class=\"err\">The host has paused new questions.</div>")+"<textarea id=\"q\" rows=\"4\" maxlength=\"300\" placeholder=\"Ask the streamer anything\">"+esc(d.text)+"</textarea><div class=\"mut\" id=\"cc\">"+d.text.length+" / 300</div><div class=\"row\"><input id=\"nm\" maxlength=\"20\" placeholder=\"Your name\" value=\""+esc(d.name)+"\"><label class=\"chk\"><input type=\"checkbox\" id=\"an\""+(d.anon?" checked":"")+"> Send anonymously</label></div><button class=\"pri\" data-a=\"submit\""+(open?"":" disabled")+">Send card</button></div>"}
 function filterPanel(){var r=S.room;function sec(k,title,desc,on){var list=S.filters.filter(function(f){return f.kind===k}).map(function(f){return f.word}).sort();return "<div class=\"box\"><div class=\"row\"><b>"+title+"</b><button data-a=\"tgl\" data-id=\""+k+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+desc+"</p><div class=\"row\"><input id=\"fw-"+k+"\" maxlength=\"40\" placeholder=\"Add a word or phrase\"><button data-a=\"addw\" data-id=\""+k+"\">Add</button></div>"+list.map(function(w){return "<span class=\"chip\">"+esc(w)+"<button data-a=\"delw\" data-id=\""+k+"\" data-w=\""+esc(w)+"\" aria-label=\"Remove "+esc(w)+"\">×</button></span>"}).join("")+"</div>"}
 return "<h2>Filters</h2>"+sec("ban","Banned words","Cards with these words are discarded and sent to the moderator.",r.ban_on)+sec("censor","Censored words","Cards go through with the word masked, like b***h. Moderators still see the original.",r.censor_on)}
 function host(){var pv=S.cards.filter(function(c){return c.status==="previewing"})[0],live=S.cards.filter(function(c){return c.status==="revealed"})[0],n=S.cards.filter(function(c){return c.status==="pending"}).length;
 var h="<h2>Host view</h2><div class=\"row\"><button class=\"pri\" data-a=\"draw\""+(pv?" disabled":"")+">Draw a card</button><span class=\"mut\">"+n+" cards in the pile</span><button data-a=\"pop\">Pop out stream</button></div>";
 if(!pv)h+="<div class=\"box mut\">No card in preview. Draw one to read it before anyone else sees it.</div>";
-else h+="<div"+cardAttrs(pv.f,pv.k,pv.tilt)+"><span class=\"tag\" style=\"color:#9a5b00\">Private preview: only you can see this</span><span class=\"ct\">"+esc(pv.display_body)+"</span></div><p class=\"mut\">From: "+(pv.anon&&!S.peek?"Anonymous":esc(pv.sender_name)+(pv.anon?" (sent anonymously)":""))+" &nbsp;<button data-a=\"peek\">"+(S.peek?"Hide sender":"Show sender")+"</button></p><div class=\"row\"><button data-a=\"reject\" data-id=\""+pv.id+"\">Reject</button><button class=\"pri\" data-a=\"reveal\" data-id=\""+pv.id+"\">Turn over for everyone</button></div>";
+else h+="<div"+cardAttrs(pv.f,pv.k,pv.tilt)+"><span class=\"tag\" style=\"color:#9a5b00\">Private preview: only you can see this</span><span class=\"ct\">"+esc(pv.display_body)+"</span>"+(pv.anon?"":avBadge(pv.avatar))+"</div><p class=\"mut\">From: "+(pv.anon&&!S.peek?"Anonymous":esc(pv.sender_name)+(pv.anon?" (sent anonymously)":""))+" &nbsp;<button data-a=\"peek\">"+(S.peek?"Hide sender":"Show sender")+"</button></p><div class=\"row\"><button data-a=\"reject\" data-id=\""+pv.id+"\">Reject</button><button class=\"pri\" data-a=\"reveal\" data-id=\""+pv.id+"\">Turn over for everyone</button></div>";
 if(live)h+="<div class=\"box\"><div class=\"row\"><span class=\"mut\">On stream now:</span> <span>"+esc(live.display_body)+"</span></div><button data-a=\"clear\">Clear from stream</button></div>";
 return h+filterPanel()}
 var LBL={filtered:"Caught by banned words",rejected:"Rejected by host",removed:"Removed by moderator",revealed:"On stream now",done:"Shown on stream",previewing:"Host is previewing"};
 function sender(c){return S.rev[c.id]||!c.anon?"Sent by "+esc(c.sender_name):"Anonymous"}
 function mod(){var p=S.cards.filter(function(c){return c.status==="pending"}),f=S.cards.filter(function(c){return c.status==="filtered"}),d=S.cards.filter(function(c){return c.status!=="pending"});
-var h="<h2>Pending cards ("+p.length+")</h2><div class=\"box\">"+(p.length?p.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+sender(c)+" · "+esc(c.src)+(c.anon&&!S.rev[c.id]?" · <button data-a=\"who\" data-id=\""+c.id+"\">Reveal sender</button>":"")+"</div></div><button data-a=\"rm\" data-id=\""+c.id+"\">Remove</button></div>"}).join(""):"<span class=\"mut\">The pile is empty. New cards show up here as they arrive.</span>")+"</div>";
+var h="<h2>Pending cards ("+p.length+")</h2><div class=\"box\">"+(p.length?p.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+sender(c)+" · "+esc(c.src)+(c.anon&&!S.rev[c.id]?" · <button data-a=\"who\" data-id=\""+c.id+"\">Reveal sender</button>":"")+"</div></div><div class=\"row\"><button data-a=\"rm\" data-id=\""+c.id+"\">Remove</button>"+(c.src==="twitch"?"":"<button data-a=\"ban\" data-id=\""+c.sender_user+"\">Ban sender</button>")+"</div></div>"}).join(""):"<span class=\"mut\">The pile is empty. New cards show up here as they arrive.</span>")+"</div>";
 h+=filterPanel();
 h+="<h2>Caught by filter ("+f.length+")</h2><div class=\"box\">"+(f.length?f.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">Matched “"+esc(c.hit)+"” · "+esc(c.sender_name)+"</div></div><button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button></div>"}).join(""):"<span class=\"mut\">Nothing caught yet.</span>")+"</div>";
 h+="<h2>Discard pile ("+d.length+")</h2><div class=\"box\">"+(d.length?d.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+esc(c.sender_name)+(c.anon?" (anonymous)":"")+" · "+(LBL[c.status]||c.status)+"</div></div>"+(c.status==="rejected"||c.status==="removed"?"<button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button>":"")+"</div>"}).join(""):"<span class=\"mut\">Every card that is shown, rejected, removed, or caught will be listed here, uncensored.</span>")+"</div>";
 return h}
 function streamUrl(){return S.token?base()+"#stream-"+S.token:""}
 function overlay(){return "<h2>Stream overlay</h2><p class=\"mut\">Add this link as a Browser Source in OBS (try 470 × 620), or pop it out and capture the window. Only cards you turn over appear here.</p><div class=\"box\"><div class=\"row\"><input readonly aria-label=\"OBS link\" value=\""+esc(streamUrl())+"\"><button class=\"pri\" data-a=\"copy\">Copy OBS link</button></div><div class=\"row\"><button data-a=\"pop\">Pop out stream window</button></div><p class=\"mut\">Keep this link private. Anyone who has it can see what is on stream.</p></div><h2>Preview</h2>"+stage(S.cards.filter(function(c){return c.status==="revealed"})[0])}
-function stage(c){return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.tilt)+"><span class=\"ct\">"+esc(c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":esc(c.sender_name))+"</div></div>":"<span>Waiting for the next card…</span>")+"</div>"}
-function streamView(){var c=S.shown;return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.r)+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div></div>":"")+"</div>"}
+function stage(c){return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.tilt)+"><span class=\"ct\">"+esc(c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":esc(c.sender_name))+"</div>"+(c.anon?"":avBadge(c.avatar))+"</div>":"<span>Waiting for the next card…</span>")+"</div>"}
+function streamView(){var c=S.shown;return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.r)+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div>"+avBadge(c.av)+"</div>":"")+"</div>"}
 function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\">"+t+" <input type=\"color\" data-t=\""+k+"\" value=\""+T[k]+"\" aria-label=\""+t+"\"></label>"}
 return "<h2>Theme</h2><div class=\"box\"><b>Presets</b><div class=\"row\">"+Object.keys(PRE).map(function(k){return "<button data-a=\"preset\" data-id=\""+k+"\" class=\""+(T.preset===k?"on":"")+"\">"+PRE[k].n+"</button>"}).join("")+"</div></div><div class=\"box\"><b>Colors</b><div class=\"row\">"+sw("ac","Accent")+sw("tl","Highlight")+sw("bg","Background")+sw("sf","Panels")+sw("ink","Text")+"<button data-a=\"reset\">Reset to preset</button></div></div><div class=\"box\"><b>Background</b><div class=\"row\">"+[["horror","Horror"],["hallow","Halloween"],["xmas","Christmas"],["newyear","Fireworks"],["bday","Party"],["anniv","Hearts"],["pond","Pond"],["snow","Snow"],["confetti","Confetti"],["stars","Stars"],["grid","Grid"],["dots","Dots"],["lines","Scanlines"],["none","Plain"]].map(function(p){return "<button data-a=\"pat\" data-id=\""+p[0]+"\" class=\""+(T.pat===p[0]?"on":"")+"\">"+p[1]+"</button>"}).join("")+"</div><div class=\"row\"><label class=\"chk\">Your own image <input type=\"file\" id=\"bgf\" accept=\"image/*\"></label>"+(T.img?"<button data-a=\"bgclear\">Remove image</button>":"")+"</div>"+(T.img?"<label class=\"chk\">Dim image <input type=\"range\" min=\"20\" max=\"95\" data-t=\"dim\" value=\""+T.dim+"\"></label>":"")+"<p class=\"mut\">Colors and backgrounds are shared with everyone in the room. A custom image stays on this device.</p></div>"}
 
@@ -174,11 +198,12 @@ function render(force){
   S.dirty=false;
   if(STREAM){document.body.className="pop";$("#nav").innerHTML="";$("#app").innerHTML=streamView();fit();if(document.fonts)document.fonts.ready.then(fit);return}
   if(S.screen==="loading"){$("#nav").innerHTML="";$("#app").innerHTML="<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Connecting…</p></div>";return}
-  if(S.screen==="start"||!S.room){$("#nav").innerHTML="";$("#app").innerHTML=start();return}
+  if(S.charOpen){$("#nav").innerHTML="";$("#app").innerHTML=acctBar()+charView();charBind();return}
+  if(S.screen==="start"||!S.room){$("#nav").innerHTML="";$("#app").innerHTML=acctBar()+start();return}
   var al=allowed();if(al.indexOf(S.view)<0)S.view=al[0];
   $("#nav").innerHTML=VIEWS.filter(function(v){return al.indexOf(v[0])>-1}).map(function(v){return "<button data-v=\""+v[0]+"\" class=\""+(S.view===v[0]?"on":"")+"\">"+v[1]+"</button>"}).join("");
   var fn={room:lobby,host:host,mod:mod,overlay:overlay,viewer:viewer,theme:themeView}[S.view];
-  $("#app").innerHTML=fn()+"<p class=\"mut\" style=\"margin-top:28px\">Room "+esc(S.room.code)+" · <button data-a=\"leave\">Leave room</button></p>";
+  $("#app").innerHTML=acctBar()+fn()+"<p class=\"mut\" style=\"margin-top:28px\">Room "+esc(S.room.code)+" · <button data-a=\"leave\">Leave room</button></p>";
   fit();if(document.fonts)document.fonts.ready.then(fit);
 }
 
@@ -187,41 +212,45 @@ async function loadAll(){
   if(!S.room||S.busy)return;
   var id=S.room.id;
   var r=await Promise.all([sb.from("rooms").select("*").eq("id",id).maybeSingle(),sb.from("members").select("*").eq("room_id",id).order("joined_at")]);
-  if(r[0].error||r[1].error)return;
-  if(!r[0].data){leaveRoom("This room no longer exists.");return}
+  if(r[0].error||r[1].error){toast("Connection problem. Retrying…");return}
+  if(!r[0].data){leaveRoom("You are no longer in that room, or it was closed.");return}
   S.room=r[0].data;S.members=r[1].data||[];
   if(!me()){leaveRoom("You are no longer in that room.");return}
   if(isStaff()){
-    var q=[sb.from("cards").select("*").eq("room_id",id).order("created_at",{ascending:false}).limit(400),sb.from("filters").select("*").eq("room_id",id)];
+    var q=[sb.from("cards").select("*").eq("room_id",id).order("created_at",{ascending:false}).limit(400),sb.from("filters").select("*").eq("room_id",id),sb.from("bans").select("*").eq("room_id",id)];
     if(isHost()&&!S.token)q.push(sb.from("stream").select("token").eq("room_id",id).maybeSingle());
     var a=await Promise.all(q);
     if(!a[0].error)S.cards=a[0].data||[];
     if(!a[1].error)S.filters=a[1].data||[];
-    if(a[2]&&a[2].data)S.token=a[2].data.token;
-  }else{S.cards=[];S.filters=[]}
+    if(!a[2].error)S.bans=a[2].data||[];
+    if(a[3]&&a[3].data)S.token=a[3].data.token;
+  }else{S.cards=[];S.filters=[];S.bans=[]}
   syncTheme();ensureRealtime();
-  var sig=JSON.stringify([S.room,S.members,S.cards,S.filters,S.token]);
-  if(sig!==S.sig){S.sig=sig;render()}
+  var sig=JSON.stringify([S.room,S.members,S.cards,S.filters,S.token,S.bans,S.guest,S.showLogin]);
+  if(sig!==S.sig){S.sig=sig;if(!S.charOpen)render()}
 }
 var rt=null;function sched(){clearTimeout(rt);rt=setTimeout(loadAll,250)}
 function ensureRealtime(){var want=isStaff()?S.room.id:null;if(S.rtFor===want)return;if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=want;if(!want)return;
   var ch=sb.channel("room-"+want);
-  ["cards","members","filters"].forEach(function(t){ch.on("postgres_changes",{event:"*",schema:"public",table:t,filter:"room_id=eq."+want},sched)});
+  ["cards","members","filters","bans"].forEach(function(t){ch.on("postgres_changes",{event:"*",schema:"public",table:t,filter:"room_id=eq."+want},sched)});
   ch.on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"id=eq."+want},sched);
   ch.subscribe();S.ch=ch}
 function pollLoop(){setTimeout(function(){if(!document.hidden&&S.room)loadAll();pollLoop()},isStaff()?8000:10000)}
 async function enter(roomId){
   var r=await sb.from("rooms").select("*").eq("id",roomId).maybeSingle();
-  if(!r.data){ls("hs_room",null);return false}
+  if(r.error){S.err="Couldn't open the room: "+r.error.message;render(true);return false}
+  if(!r.data){ls("hs_room",null);S.err="Couldn't open the room (no access). The database may be missing read permissions.";render(true);return false}
   S.room=r.data;S.members=[];S.cards=[];S.filters=[];S.token=null;S.sig="";S.rtFor=null;
   var m=await sb.from("members").select("*").eq("room_id",roomId);
+  if(m.error){S.room=null;S.err="Couldn't load the room: "+m.error.message;render(true);return false}
   S.members=m.data||[];
-  if(!me()){S.room=null;ls("hs_room",null);return false}
-  S.screen="game";S.view=isHost()?"room":"viewer";S.draft.name=S.draft.name||(me().name||"");
+  if(!me()){S.room=null;ls("hs_room",null);S.err="Couldn't find you in that room.";render(true);return false}
+  S.err="";S.screen="game";S.view=isHost()?"room":"viewer";S.draft.name=S.draft.name||(me().name||"");
   ls("hs_room",roomId);
+  if(isHost()&&ls("hs_twauto")==="1"&&twChan(TW.ch)&&!TW.want)twStart(TW.ch);
   if(isHost()){var th=ls("hs_theme");if(!r.data.theme&&th)shareTheme()}
   await loadAll();render(true);return true}
-function leaveRoom(msg){ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.members=[];S.cards=[];S.filters=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
+function leaveRoom(msg){twStop(true);ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.members=[];S.cards=[];S.filters=[];S.bans=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
 
 /* ---------- stream window ---------- */
 async function pollStream(){var r=await sb.rpc("get_stream",{p_token:STREAM});if(r.error)return;var d=r.data&&r.data.text?r.data:null,sig=JSON.stringify(d);if(sig!==S.ssig){S.ssig=sig;S.shown=d;render(true)}}
@@ -230,16 +259,39 @@ async function pollStream(){var r=await sb.rpc("get_stream",{p_token:STREAM});if
 async function act(a,id,b){
   var rm=S.room&&S.room.id,r;
   switch(a){
-  case "host":r=await rpc("create_room",{p_name:"Streamer"});if(r.ok){await enter(r.data.room_id)}return;
-  case "join":{var code=($("#jc").value||"").trim().toUpperCase(),nm=($("#jn").value||"").trim();S.start.code=code;S.start.name=nm;if(code.length!==5)return toast("Enter the 5-letter room code");if(!nm)return toast("Enter your name");r=await rpc("join_room",{p_code:code,p_name:nm});if(r.ok){S.err="";S.draft.name=nm;await enter(r.data.room_id)}return}
+  case "host":r=await rpc("create_room",{p_name:S.acctName||"Streamer"});if(r.ok){await enter(r.data.room_id)}else{S.err="Couldn't start a game: "+r.error.message;render(true)}return;
+  case "join":{var code=($("#jc").value||"").trim().toUpperCase(),nm=($("#jn").value||"").trim();S.start.code=code;S.start.name=nm;if(code.length!==5)return toast("Enter the 5-letter room code");if(!nm)return toast("Enter your name");r=await rpc("join_room",{p_code:code,p_name:nm});if(r.ok){S.err="";S.draft.name=nm;await enter(r.data.room_id)}else{S.err=r.error.message;render(true)}return}
   case "leave":return leaveRoom("");
-  case "copy":{var i=b.previousElementSibling;i.select();try{await navigator.clipboard.writeText(i.value)}catch(x){try{document.execCommand("copy")}catch(y){}}return toast("Link copied")}
+  case "acct":S.showLogin=!S.showLogin;return render(true);
+  case "char":S.charOpen=true;S.showLogin=false;return render(true);
+  case "cdone":S.charOpen=false;return render(true);
+  case "cb":S.av.b=id==="f"?"f":"m";return avChanged();
+  case "cs":S.av.s=clampI(id,7);return avChanged();
+  case "chc":S.av.h=clampI(id,7);return avChanged();
+  case "ctab":S.ctab=id;return render(true);
+  case "cslot":{var sl=b.dataset.slot;if(id)S.av.e[sl]=id;else delete S.av.e[sl];return avChanged()}
+  case "cmount":S.av.m=id||null;return avChanged();
+  case "cface":S.av.f=clampI(id,3);return avChanged();
+  case "cmot":S.cmot=id;if(id!=="roam")cCenter();return render(true);
+  case "cturn":S.cfacing*=-1;if(CREF.flip)CREF.flip.setAttribute("transform",S.cfacing<0?"translate(244 0) scale(-1 1)":"");return;
+  case "twitch":return loginTwitch();
+  case "email":return loginEmail();
+  case "logout":return logout();
+  case "rl":await rpc("set_require_login",{p_room:rm,p_on:!S.room.require_login});break;
+  case "ban":{var bm=S.members.filter(function(x){return x.user_id===id})[0],bc=S.cards.filter(function(x){return x.sender_user===id})[0],bn=(bm&&bm.name)||(bc&&bc.sender_name)||"this person";if(!confirm("Ban "+bn+"? They can't rejoin this room while logged in to the same account."))return;await rpc("ban_member",{p_room:rm,p_user:id});break}
+  case "unban":await rpc("unban_member",{p_room:rm,p_user:id});break;
+  case "twgo":{if(TW.want){twStop()}else{var tc=twChan(($("#twch")||{}).value);if(!tc)return toast("Enter your Twitch channel name");twStart(tc)}return render(true)}
+  case "twcmd":case "twdef":{var d=b.dataset.a==="twdef"?{ask:TWDEF.ask,anon:TWDEF.anon,help:TWDEF.help}:(TW.d||TW.cmd),n={};
+    for(var k in TWDEF){n[k]=twWord(d[k]);if(!n[k])return toast("Use 2 to 25 letters, numbers or underscores for each command")}
+    if(n.ask===n.anon||n.ask===n.help||n.anon===n.help)return toast("Each command needs to be different");
+    TW.cmd=n;TW.d=null;ls("hs_twcmd",b.dataset.a==="twdef"?null:JSON.stringify(n));toast("Commands saved");return render(true)}
+  case "copy":{var i=b.previousElementSibling||b.parentNode.previousElementSibling;i.select();try{await navigator.clipboard.writeText(i.value)}catch(x){try{document.execCommand("copy")}catch(y){}}return toast("Copied")}
   case "pop":{if(!S.token)return toast("Stream link is not ready yet");var w=null;try{w=window.open(streamUrl(),"hs_stream","width=470,height=620")}catch(e){}if(!w)toast("Pop-up blocked. Allow pop-ups for this page.");return}
   case "subs":await rpc("set_submissions",{p_room:rm,p_open:!S.room.submissions_open});break;
   case "pm":{var m=S.members.filter(function(x){return x.user_id===id})[0];if(!m)return;await rpc("set_member",{p_room:rm,p_user:id,p_mod:m.role!=="mod",p_plays:false});break}
   case "pp":{var m2=S.members.filter(function(x){return x.user_id===id})[0];if(!m2)return;await rpc("set_member",{p_room:rm,p_user:id,p_mod:true,p_plays:!m2.plays});break}
   case "pr":await rpc("remove_member",{p_room:rm,p_user:id});break;
-  case "submit":{var t=($("#q").value||"").trim();if(!t)return toast("Write a question first");r=await rpc("submit_card",{p_code:S.room.code,p_body:t,p_name:($("#nm").value||"").trim(),p_anon:$("#an").checked});if(!r.ok)return;S.draft.text="";toast(r.data&&r.data.caught?"Your card couldn't be added. Try rewording it.":"Card sent!");break}
+  case "submit":{var t=($("#q").value||"").trim();if(!t)return toast("Write a question first");r=await rpc("submit_card",{p_code:S.room.code,p_body:t,p_name:($("#nm").value||"").trim(),p_anon:$("#an").checked,p_avatar:ls("hs_av")?S.av:null});if(!r.ok)return;S.draft.text="";toast(r.data&&r.data.caught?"Your card couldn't be added. Try rewording it.":"Card sent!");break}
   case "draw":r=await rpc("draw_card",{p_room:rm});if(r.ok&&!r.data)toast("No cards waiting yet");S.peek=false;break;
   case "peek":S.peek=!S.peek;return render(true);
   case "reject":await rpc("reject_card",{p_card:+id});S.peek=false;break;
@@ -266,22 +318,341 @@ document.addEventListener("input",function(e){var t=e.target,k=t.dataset&&t.data
   if(t.id==="q"){S.draft.text=t.value;var c=$("#cc");if(c)c.textContent=t.value.length+" / 300"}
   if(t.id==="nm")S.draft.name=t.value;
   if(t.id==="jc")S.start.code=t.value.toUpperCase();
-  if(t.id==="jn")S.start.name=t.value});
+  if(t.id==="jn")S.start.name=t.value;
+  if(t.dataset&&t.dataset.twc){TW.d=TW.d||{ask:TW.cmd.ask,anon:TW.cmd.anon,help:TW.cmd.help};TW.d[t.dataset.twc]=t.value}});
 document.addEventListener("change",function(e){var t=e.target;
   if(t.id==="an")S.draft.anon=t.checked;
   if(t.id==="bgf"&&t.files[0]){var f=t.files[0];if(f.size>1500000)return toast("Image too large (max 1.5 MB)");var r=new FileReader();r.onload=function(){S.theme.img=r.result;applyTheme();render(true)};r.readAsDataURL(f)}});
 document.addEventListener("focusout",function(){if(S.dirty)setTimeout(function(){if(S.dirty)render()},120)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.room)loadAll()});
 
+/* ---------- characters ---------- */
+var HSA=(function(){
+var OL="#2a1d17",GOLD="#f2c230";
+function SA(x2){x2=x2||"";return (x2.indexOf("stroke=")<0?' stroke="'+OL+'"':"")+(x2.indexOf("stroke-width")<0?' stroke-width="3.5"':"")+" "+x2}
+function R(x,y,w,h,r,f,x2){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'" stroke-linejoin="round"'+SA(x2)+'/>'}
+function E(cx,cy,rx,ry,f,x2){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"'+SA(x2)+'/>'}
+function P(d,f,x2){return '<path d="'+d+'" fill="'+f+'" stroke-linejoin="round" stroke-linecap="round"'+SA(x2)+'/>'}
+function Ln(d,s,w){return '<path d="'+d+'" fill="none" stroke="'+s+'" stroke-width="'+(w||3)+'" stroke-linecap="round"/>'}
+function Dot(cx,cy,r,f){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+f+'" stroke="'+OL+'" stroke-width="2"/>'}
+function blob(pts,r,c){var a="",b="";pts.forEach(function(q){a+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(r+2)+'" fill="'+OL+'"/>';b+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+r+'" fill="'+c+'"/>'});return a+b}
+
+/* ---------- body shapes (3/4 view, facing right). Female shapes include the bust and hips ---------- */
+function chestD(f){return f?"M106 106H138Q146 106 146 114Q157 124 155 136Q153 146 145 148L145 156H106Q98 156 98 146V116Q98 106 106 106Z":"M106 106H138Q146 106 146 116V146Q146 156 138 156H106Q98 156 98 146V116Q98 106 106 106Z"}
+function bustLines(f){return f?Ln("M108 140Q126 152 148 146","rgba(0,0,0,.25)",2.5)+Ln("M114 126Q122 136 136 138","rgba(0,0,0,.18)",2):""}
+function waistD(f){return f?"M103 150H141V172Q141 178 135 178H109Q103 178 103 172Z":"M100 150H144V172Q144 178 138 178H106Q100 178 100 172Z"}
+function hemD(f){return f?"M103 148H141V162H103Z":"M100 148H144V162H100Z"}
+var SX={armN:100,armF:134};
+
+/* ---------- clothing (each item draws one body part; chests use the body's own shape so a chest always shows) ---------- */
+function tee(c,stripes){return function(p,k){switch(p){
+  case "chest":return P(chestD(k.fem),c)+(stripes?Ln("M100 120H142M100 134H142M100 148H142","#fff",4):"")+bustLines(k.fem);
+  case "waist":return P(hemD(k.fem),c);
+  case "armN":case "armF":return R(SX[p],112,18,22,8,c);
+  default:return ""}}}
+function hoodie(c,dk){return function(p,k){switch(p){
+  case "chest":return P(chestD(k.fem),c)+P("M100 108Q124 130 146 110L146 116Q124 138 100 114Z",dk)+R(108,138,30,13,5,dk)+bustLines(k.fem);
+  case "waist":return P(hemD(k.fem),c);
+  case "armN":case "armF":return R(SX[p],112,18,38,8,c)+R(SX[p]-1,146,20,7,3,dk);
+  default:return ""}}}
+function jacket(c,dk){return function(p,k){switch(p){
+  case "chest":return P(chestD(k.fem),c)+Ln("M122 108V156","#b8b8c8",2.5)+P("M104 107L122 126L110 140Z",dk)+bustLines(k.fem);
+  case "waist":return P(hemD(k.fem),c);
+  case "armN":case "armF":return R(SX[p]-1,112,20,38,8,c);
+  default:return ""}}}
+function lab(p,k){switch(p){
+  case "chest":return P(chestD(k.fem),"#f4f6fa")+Ln("M122 108V156","#c9d0de",2.5)+bustLines(k.fem);
+  case "waist":return P(k.fem?"M103 148H141L146 198H98Z":"M100 148H144L148 198H96Z","#f4f6fa")+Ln("M122 156V196","#c9d0de",2.5)+R(106,166,16,14,3,"#e1e6ef");
+  case "armN":case "armF":return R(SX[p]-1,112,20,38,8,"#f4f6fa");
+  default:return ""}}
+function cape(p){switch(p){
+  case "back":return P("M104 108L78 216Q124 234 170 216L144 108Z","#7b2cbf")+Ln("M124 112V228","#5b1d94",3);
+  case "chest":return E(106,112,5,5,GOLD,'stroke-width="2.5"')+E(142,112,5,5,GOLD,'stroke-width="2.5"')+Ln("M110 113Q124 121 138 113",GOLD,2.5);
+  default:return ""}}
+function pearls(){var s="";for(var i=0;i<=6;i++){var t=i/6,u=1-t,x=u*u*104+2*u*t*124+t*t*144,y=u*u*110+2*u*t*140+t*t*112;s+=Dot(x.toFixed(1),y.toFixed(1),4.2,"#f8f4ee")}return s}
+function pants(c,short,stripe){return function(p,k){var h=short?28:52;switch(p){
+  case "waist":return P(waistD(k.fem),c)+Ln(k.fem?"M104 158H142":"M102 158H142","rgba(0,0,0,.3)",3);
+  case "legN":return R(101,170,22,h,9,c)+(stripe&&!short?Ln("M105 186V216","#fff",3):"");
+  case "legF":return R(119,170,22,h,9,c)+(stripe&&!short?Ln("M123 186V216","#fff",3):"");
+  default:return ""}}}
+function shoes(kind){return function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;
+  if(kind==="sneak")return E(cx,226,17,10,"#fff")+Ln("M"+(cx-10)+" 223Q"+cx+" 217 "+(cx+10)+" 223","#d1202f",3)+Ln("M"+(cx-14)+" 232H"+(cx+16),"#c8ccd6",2.5);
+  if(kind==="boot")return R(cx-12,208,22,18,4,"#7a4a24")+E(cx,226,17,10,"#7a4a24")+Ln("M"+(cx-11)+" 214H"+(cx+9),"#4a2c14",3);
+  return E(cx,226,17,10,GOLD)+Ln("M"+(cx-9)+" 222Q"+cx+" 217 "+(cx+9)+" 222","#fff3b0",3)}}
+
+/* ---------- hair (works for either body) ---------- */
+var CAPD="M81 68Q76 26 124 26Q172 26 167 64Q158 44 138 40Q112 52 90 52Q84 58 81 68Z";
+function hair(id,name,o){return {id:id,name:name,d:function(p,k){var f=o[p];return f?f(k.hair):""}}}
+function hat(fn){return function(p){return p==="head"?'<g transform="translate(4 -2)">'+fn()+'</g>':""}}
+var ITEMS={
+ hair:[
+  hair("short","Short",{head:function(c){return P(CAPD,c)}}),
+  hair("spiky","Spiky",{head:function(c){return P("M81 66L82 36L98 46L104 20L118 38L130 16L142 38L156 24L158 46L168 40L167 64Q158 44 138 42Q112 52 90 52Q84 58 81 66Z",c)}}),
+  hair("curly","Curly",{head:function(c){return blob([[92,48],[106,34],[124,28],[142,32],[156,44],[88,64],[162,60]],13,c)}}),
+  hair("mohawk","Mohawk",{head:function(c){return P("M106 38L110 4L122 24L134 0L140 36Q124 44 106 38Z",c)}}),
+  hair("buzz","Buzz cut",{head:function(c){return P(CAPD,c,'opacity=".55"')}}),
+  hair("long","Long",{back:function(c){return P("M78 58Q76 22 124 22Q172 22 170 58L178 158Q152 172 124 164Q96 172 70 158Z",c)},head:function(c){return P(CAPD,c)}}),
+  hair("bob","Bob",{headBack:function(c){return P("M76 62Q74 24 124 24Q174 24 172 62L172 106Q160 116 150 106H98Q88 116 76 106Z",c)},head:function(c){return P(CAPD,c)}}),
+  hair("pony","Ponytail",{headBack:function(c){return P("M88 50Q56 46 50 84Q48 112 66 128Q62 100 90 84Z",c)},head:function(c){return P(CAPD,c)+Dot(88,54,6,"#e5484d")}}),
+  hair("pigtails","Pigtails",{headBack:function(c){return P("M88 56Q58 56 56 90Q56 114 70 122Q70 96 92 80Z",c)+P("M160 56Q190 56 192 90Q192 114 178 122Q178 96 156 80Z",c)},head:function(c){return P(CAPD,c)+Dot(86,58,5,"#e5484d")+Dot(162,58,5,"#e5484d")}}),
+  hair("bun","Bun",{head:function(c){return E(112,18,16,14,c)+P(CAPD,c)}})],
+ hat:[
+  {id:"crown",name:"Crown",d:hat(function(){return P("M86 40L90 10L106 26L120 4L134 26L150 10L154 40Z",GOLD)+Dot(120,26,3.5,"#e5484d")+Dot(98,30,3,"#3b82f6")+Dot(142,30,3,"#22c55e")})},
+  {id:"duck",name:"Duck hat",d:hat(function(){return E(118,28,27,15,"#ffd23f")+E(140,10,12,11,"#ffd23f")+P("M149 11L162 15L149 19Z","#ff8a1f")+Dot(142,8,2.2,OL)})},
+  {id:"wizard",name:"Wizard hat",d:hat(function(){return E(120,38,52,10,"#4b3fa8")+P("M90 38L128 -26Q134 12 150 38Z","#5b4fd0")+Dot(122,14,3,GOLD)+Dot(112,28,2.5,GOLD)})},
+  {id:"beanie",name:"Beanie",d:hat(function(){return P("M80 46Q80 12 120 12Q160 12 160 46Z","#d1202f")+R(78,38,84,13,5,"#9d1423")+Dot(120,8,7,"#fff")})},
+  {id:"cap",name:"Cap",d:hat(function(){return P("M82 46Q82 18 120 18Q158 18 158 46Z","#22a35a")+P("M118 43L174 43Q178 53 166 53L118 53Z","#177a42")})}],
+ face:[
+  {id:"glasses",name:"Glasses",d:function(p){return p==="head"?E(130,66,11,11,"rgba(160,210,255,.25)",'stroke-width="3"')+E(151,66,9,10,"rgba(160,210,255,.25)",'stroke-width="3"')+Ln("M141 66H142",OL,3)+Ln("M119 64L90 68",OL,3):""}},
+  {id:"shades",name:"Shades",d:function(p){return p==="head"?P("M117 58H143V70Q143 78 130 78Q117 78 117 70Z","#15151c")+P("M146 58H164V70Q164 78 155 78Q146 78 146 70Z","#15151c")+Ln("M143 61H146",OL,3)+Ln("M118 62L90 66",OL,3):""}},
+  {id:"stache",name:"Mustache",d:function(p){return p==="head"?P("M131 81Q138 74 144 79Q150 74 157 81Q151 89 144 83Q137 89 131 81Z","#3b2415"):""}}],
+ shirt:[
+  {id:"redtee",name:"Red tee",d:tee("#d1202f")},
+  {id:"stripe",name:"Striped tee",d:tee("#2f6fd6",true)},
+  {id:"hoodie",name:"Green hoodie",d:hoodie("#22a35a","#177a42")}],
+ coat:[
+  {id:"cape",name:"Cape",d:cape},
+  {id:"jacket",name:"Jacket",d:jacket("#3a3a46","#2a2a34")},
+  {id:"lab",name:"Lab coat",d:lab}],
+ necklace:[
+  {id:"chain",name:"Gold chain",d:function(p){return p==="chest"?Ln("M104 110Q124 140 144 112",GOLD,3.5)+Dot(124,131,5,"#e5484d"):""}},
+  {id:"pearls",name:"Pearls",d:function(p){return p==="chest"?pearls():""}},
+  {id:"medal",name:"Medal",d:function(p){return p==="chest"?Ln("M108 108L124 136M140 108L124 136","#d1202f",4)+Dot(124,142,9,GOLD)+Dot(124,142,4,"#fff3b0"):""}}],
+ watch:[
+  {id:"gold",name:"Gold watch",d:function(p){return p==="armN"?R(99,144,20,10,3,GOLD)+E(109,149,4.5,4.5,"#fff",'stroke-width="2"'):""}},
+  {id:"band",name:"Smart band",d:function(p){return p==="armN"?R(99,144,20,10,3,"#22d3ee")+R(105,146,8,6,2,"#0e3a44",'stroke-width="1.5"'):""}}],
+ pants:[
+  {id:"jeans",name:"Jeans",d:pants("#2f5fa8")},
+  {id:"shorts",name:"Shorts",d:pants("#c28a2b",true)},
+  {id:"joggers",name:"Joggers",d:pants("#d1202f",false,true)}],
+ shoes:[
+  {id:"sneak",name:"Sneakers",d:shoes("sneak")},
+  {id:"boot",name:"Boots",d:shoes("boot")},
+  {id:"gold",name:"Gold shoes",d:shoes("gold")}]
+};
+var SLOTS=[["look","Faces"],["hair","Hair"],["hat","Hats"],["face","Face"],["shirt","Shirts"],["coat","Coats"],["necklace","Necklaces"],["watch","Watches"],["pants","Pants"],["shoes","Shoes"],["mount","Mounts"]];
+var ORDER=["pants","shirt","coat","necklace","watch","shoes","hair","face","hat"];
+var MOUNTS=[{id:"board",name:"Surfboard"},{id:"pad",name:"Lily pad"},{id:"horse",name:"Horse"}];
+var SKINS=["#ffe0c7","#f7cba4","#e8b48a","#cf9568","#b07548","#8d5a36","#6b4025","#45281a"];
+var HAIRC=["#4a2c17","#16120f","#e2b857","#b5441f","#2f6fd6","#f2f2f2","#e07ab0","#7b2cbf"];
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- mounts ---------- */
+var HB="#8a5a33",HD="#6e4527",MANE="#3b2415";
+function mountBack(id){
+  if(id==="board")return '<g transform="translate(0 -32)">'+P("M26 272Q122 250 218 272Q122 292 26 272Z","#1ec9c9")+Ln("M44 272Q122 262 200 272","#fff",4)+Ln("M20 292Q50 282 80 292T140 292T200 292T260 292","rgba(120,200,255,.7)",4)+'</g>';
+  if(id==="pad")return '<g transform="translate(0 -30)">'+E(122,270,76,15,"#3fae5a")+E(122,268,54,9,"#2f8f47",'stroke="none"')+Ln("M122 268L190 262M122 268L64 262M122 268L152 282M122 268L94 282","#2a7a3e",2.5)+E(64,260,9,6,"#ff8fb0",'stroke-width="2.5"')+'</g>';
+  if(id==="horse"){
+    var leg=function(k,x,c){return '<g data-p="'+k+'">'+R(x,232,14,60,6,c)+R(x-1,286,16,12,3,MANE)+'</g>'};
+    return '<g transform="translate(0 -12)">'+P("M48 206Q16 212 12 256Q30 240 46 236Z",MANE)+leg("h1",58,HD)+leg("h4",178,HD)
+      +E(122,222,78,30,HB)
+      +P("M178 208Q190 162 214 138L242 150Q228 178 210 230Z",HB)
+      +E(238,148,27,14,HB,'transform="rotate(38 238 148)"')+P("M216 134L210 112L228 126Z",HD)+Dot(233,140,3,OL)+Ln("M192 178Q198 154 212 138",MANE,6)
+      +leg("h2",76,HB)+leg("h3",160,HB)+R(94,190,56,14,5,"#c0392b")+'</g>';
+  }
+  return "";
+}
+function mountFront(id){
+  if(id==="horse")return '<g transform="translate(0 -12)">'+R(98,196,22,26,6,"#a86a2d")+R(124,196,22,26,6,"#a86a2d")+'</g>';
+  return "";
+}
+var VBM={none:"-40 -34 320 284",board:"-40 -34 320 306",pad:"-40 -34 320 306",horse:"-40 -34 320 330"};
+
+
+/* ---------- faces: each returns [eyes+brows, mouth] ---------- */
+function eyeDots(a,b,hl){return E(130,66,a[0],a[1],OL,'stroke="none"')+E(151,66,b[0],b[1],OL,'stroke="none"')+'<circle cx="'+(130+a[0]*.35)+'" cy="'+(66-a[1]*.4)+'" r="'+hl+'" fill="#fff"/><circle cx="'+(151+b[0]*.35)+'" cy="'+(66-b[1]*.4)+'" r="'+(hl*.78)+'" fill="#fff"/>'}
+function lidded(w){return E(130,67,5,4.4,OL,'stroke="none"')+E(151,67,4,3.8,OL,'stroke="none"')+Ln("M123 63H137",OL,w)+Ln("M146 63.5H156",OL,w-.4)}
+var FACES={
+ m:[
+  {name:"Friendly",d:function(){return [eyeDots([5.4,7.4],[4.2,6.4],2.1)+Ln("M122 56Q130 50 139 54",OL,4)+Ln("M146 54Q152 50 159 54",OL,3.6),Ln("M133 84Q142 94 152 84",OL,3.4)]}},
+  {name:"Cheerful",d:function(){return [eyeDots([4.8,5.4],[3.8,4.8],2)+Ln("M122 54Q130 48 139 52",OL,3.4)+Ln("M146 52Q152 48 159 52",OL,3),P("M133 81Q143 80 153 81Q151 94 143 94Q135 94 133 81Z","#7a1f2b",'stroke-width="3"')+P("M135.5 82.2Q143 81.6 150.5 82.2Q149.5 86.5 143 86.5Q136.5 86.5 135.5 82.2Z","#fff",'stroke="none"')]}},
+  {name:"Cool",d:function(){return [lidded(3.6)+Ln("M121 56L139 55",OL,4.4)+Ln("M146 55L159 56",OL,3.8),Ln("M135 86Q144 89 153 82",OL,3.2)]}},
+  {name:"Rugged",d:function(){var st="";[[116,96],[124,101],[134,103],[144,102],[152,98],[158,92],[120,90],[140,96],[150,92]].forEach(function(q){st+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.3" fill="#2a1d17" opacity=".45"/>'});return [eyeDots([4.6,5.8],[3.7,5.2],1.9)+Ln("M121 55L139 52.5",OL,5.4)+Ln("M146 52.5L160 55",OL,4.8)+st,Ln("M135 85Q144 90 153 85",OL,3.2)]}}],
+ f:[
+  {name:"Sweet",d:function(){return [eyeDots([4.6,6],[3.6,5.2],2)+Ln("M124 61Q130 57 136 59",OL,2.8)+Ln("M124 61L120.5 59",OL,2.4)+Ln("M147 59Q151 57 155 59",OL,2.4)+Ln("M155 59L158 57",OL,2)+Ln("M123 53Q130 48 138 51",OL,2.2)+Ln("M146 51Q152 48 158 51",OL,2),P("M137 84Q141 81 144.5 83Q148 81 152 84Q144.5 91 137 84Z","#e0507a",'stroke-width="2.2"')]}},
+  {name:"Bright",d:function(){var fr="";[[122,78],[127,81],[133,78],[150,79],[155,77]].forEach(function(q){fr+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.1" fill="#b4684a" opacity=".6"/>'});return [eyeDots([5.4,5.6],[4.2,4.6],2.1)+Ln("M123 54Q130 49 138 52",OL,2.2)+Ln("M146 52Q152 49 158 52",OL,2)+fr,Ln("M135 85Q144 93 153 85",OL,2.8)]}},
+  {name:"Cool",d:function(){return [lidded(3)+Ln("M122 56L139 54",OL,2.2)+Ln("M146 54L159 56",OL,2),P("M137 85Q143 83 151 82Q148 90 142 89Q138 88 137 85Z","#e0507a",'stroke-width="2.2"')]}},
+  {name:"Winged",d:function(){return [eyeDots([4.6,5.2],[3.6,4.6],1.9)+Ln("M123 62Q130 57 138 60",OL,3.4)+Ln("M123 62L116 57.5",OL,3)+Ln("M146 60Q151 57 156 59",OL,3)+Ln("M156 59L161 55",OL,2.6)+Ln("M122 51Q130 45 139 49",OL,2.2)+Ln("M146 49Q152 45 159 49",OL,2),P("M137 85Q141 80 144.5 83Q148 80 152 85Q144.5 90 137 85Z","#d1202f",'stroke-width="2.2"')]}}]
+};
+
+/* ---------- build the character ---------- */
+function charSVG(eq,o){
+  var k={hair:o.hair,skin:o.skin,fem:!!o.fem},sk=o.skin;
+  function g(p){var s="";for(var i=0;i<ORDER.length;i++){var sl=ORDER[i],id=eq[sl];if(!id)continue;var it=ITEMS[sl].filter(function(x){return x.id===id})[0];if(it)s+=it.d(p,k)}return s}
+  var FAR=' style="filter:brightness(.8)"';
+  var armF='<g data-p="armF"'+FAR+'>'+R(134,112,18,40,8,sk)+E(143,156,9,9,sk)+g("armF")+'</g>';
+  var legF='<g data-p="legF"'+FAR+'>'+R(119,172,22,50,9,sk)+g("legF")+'<g data-p="footF">'+E(136,226,17,10,sk)+g("footF")+'</g></g>';
+  var legN='<g data-p="legN">'+R(101,172,22,50,9,sk)+g("legN")+'<g data-p="footN">'+E(118,226,17,10,sk)+g("footN")+'</g></g>';
+  var waist=P(waistD(k.fem),sk)+g("waist");
+  var chest=P(chestD(k.fem),sk)+bustLines(k.fem)+g("chest");
+  var armN='<g data-p="armN">'+R(100,112,18,40,8,sk)+E(109,156,9,9,sk)+g("armN")+'</g>';
+  var f=k.fem,pink='stroke="none" opacity=".35"';
+  var fc=FACES[f?"f":"m"][o.face||0].d(),eyes=fc[0];
+  var nose=f?Ln("M145 73Q149 77 146 79",OL,2.4):Ln("M144 71Q150 77 145 80",OL,3);
+  var mouth=fc[1];
+  var shape=f?P("M82 62Q82 30 124 30Q166 30 166 62Q167 88 146 103Q136 109 124 109Q112 109 102 103Q81 88 82 62Z",sk):P("M84 62Q84 30 124 30Q166 30 166 62V74Q166 106 134 106H114Q84 106 84 74Z",sk);
+  var head='<g data-p="head">'+g("headBack")+E(166,77,4,6,sk)+E(85,78,6.5,8,sk)+shape+E(127,80,8,5,"#ff7a8a",pink)+E(153,80,6,4.5,"#ff7a8a",pink)+eyes+nose+mouth+g("head")+'</g>';
+  var tr=o.facing<0?' transform="translate(244 0) scale(-1 1)"':"";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(o.vb||VBM[o.mount||"none"])+'"><g data-p="flip"'+tr+'><g data-p="all"><g data-p="mountB">'+mountBack(o.mount)+'</g><g data-p="body"><g data-p="back">'+g("back")+'</g>'+armF+legF+legN+waist+chest+armN+head+'</g><g data-p="mountF">'+mountFront(o.mount)+'</g></g></g></svg>';
+}
+
+
+return {charSVG:charSVG,ITEMS:ITEMS,MOUNTS:MOUNTS,SKINS:SKINS,HAIRC:HAIRC,FACES:FACES,RM:RM};
+})();
+
+var AVD={b:"m",s:3,h:0,f:0,e:{hair:"short",shirt:"redtee",pants:"jeans",shoes:"sneak"},m:null};
+function clampI(v,max){v=parseInt(v,10);return isNaN(v)?0:Math.max(0,Math.min(max,v))}
+function cleanAv(a){if(!a||typeof a!=="object")return null;
+  var o={b:a.b==="f"?"f":"m",s:clampI(a.s,7),h:clampI(a.h,7),f:clampI(a.f,3),e:{},m:null},e=a.e&&typeof a.e==="object"?a.e:{};
+  Object.keys(HSA.ITEMS).forEach(function(sl){var id=e[sl];if(id&&HSA.ITEMS[sl].some(function(i){return i.id===id}))o.e[sl]=id});
+  if(["board","pad","horse"].indexOf(a.m)>-1)o.m=a.m;return o}
+function avSVG(a,extra){a=cleanAv(a)||cleanAv(AVD);var o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:a.f,mount:a.m,facing:1};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
+function avBadge(a){a=cleanAv(a);if(!a)return "";return "<span class=\"av\">"+avSVG(a,{mount:null,vb:"56 -30 136 160"})+"</span>"}
+var saveAvT=null;
+function avChanged(){ls("hs_av",JSON.stringify(S.av));clearTimeout(saveAvT);if(!S.guest&&sb)saveAvT=setTimeout(function(){sb.rpc("save_avatar",{p_avatar:S.av})},1000);render(true)}
+var CSLOTS=[["look","Faces"],["hair","Hair"],["hat","Hats"],["face","Face gear"],["shirt","Shirts"],["coat","Coats"],["necklace","Necklaces"],["watch","Watches"],["pants","Pants"],["shoes","Shoes"],["mount","Mounts"]];
+var CVB={look:"66 16 118 118",hair:"40 -34 170 150",hat:"40 -34 170 150",face:"60 -10 130 130",shirt:"70 92 110 100",coat:"50 92 140 150",necklace:"70 92 110 100",watch:"70 100 90 80",pants:"70 150 110 100",shoes:"80 190 90 60"};
+function charView(){
+  var a=S.av,t=S.ctab;
+  function sw(act,list,cur){return list.map(function(c,i){return "<button class=\"sw"+(i===cur?" on":"")+"\" data-a=\""+act+"\" data-id=\""+i+"\" style=\"background:"+c+"\" aria-label=\"Color "+(i+1)+"\"></button>"}).join("")}
+  function seg(act,list,cur){return "<span class=\"seg\">"+list.map(function(x){return "<button data-a=\""+act+"\" data-id=\""+x[0]+"\" class=\""+(cur===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</span>"}
+  var h="<div class=\"row\"><h2 style=\"margin:0;flex:1\">Your character</h2><button class=\"pri\" data-a=\"cdone\">Done</button></div>";
+  h+="<div id=\"cstage\"><div id=\"cwrap\">"+avSVG(a,{facing:S.cfacing})+"</div></div>";
+  h+="<div class=\"row\">"+seg("cb",[["m","Male"],["f","Female"]],a.b)+"<button data-a=\"cturn\">Turn around</button></div>";
+  h+="<div class=\"row\">"+seg("cmot",[["still","Still"],["walk","Walk"],["roam","Roam"]],S.cmot)+"</div>";
+  h+="<div class=\"mut\">Skin tone</div><div class=\"row\">"+sw("cs",HSA.SKINS,a.s)+"</div>";
+  h+="<div class=\"ctabs\">"+CSLOTS.map(function(x){return "<button data-a=\"ctab\" data-id=\""+x[0]+"\" class=\""+(t===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>";
+  if(t==="hair")h+="<div class=\"row\"><span class=\"mut\">Hair color</span>"+sw("chc",HSA.HAIRC,a.h)+"</div>";
+  var g="";
+  function thumb(e,x){return avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:e,m:null},x)}
+  if(t==="look"){g=HSA.FACES[a.b].map(function(fc,i){return "<button class=\"cchip"+(a.f===i?" on":"")+"\" data-a=\"cface\" data-id=\""+i+"\">"+thumb({hair:a.e.hair},{vb:CVB.look})+fc.name+"</button>"}).join("")}
+  else if(t==="mount"){g="<button class=\"cchip none"+(!a.m?" on":"")+"\" data-a=\"cmount\" data-id=\"\">None</button>"+HSA.MOUNTS.map(function(m){return "<button class=\"cchip"+(a.m===m.id?" on":"")+"\" data-a=\"cmount\" data-id=\""+m.id+"\">"+avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:a.e,m:m.id})+m.name+"</button>"}).join("")}
+  else{g="<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>"+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\">"+thumb(e,{vb:CVB[t]})+it.name+"</button>"}).join("")}
+  h+="<div class=\"cgrid\">"+g+"</div>";
+  h+="<p class=\"mut\">"+(S.guest?"Saved on this device. Log in to keep your character on every device.":"Saved to your account.")+" Your character appears next to your name on cards you send, unless you send them anonymously.</p>";
+  return h}
+/* walking preview: a 3/4 view walk, far limbs behind and darker, feet flat, body leans into the step */
+var CLOOP=false,CREF={},cLast=0,cX=0,CW=290;
+function CT(k,v){if(CREF[k])CREF[k].setAttribute("transform",v)}
+function cCenter(){var st=$("#cstage");if(!st)return;cX=Math.max(0,(st.clientWidth-CW)/2);$("#cwrap").style.left=cX+"px"}
+function charBind(){CREF={};document.querySelectorAll("#cwrap [data-p]").forEach(function(e){CREF[e.dataset.p]=e});cCenter();if(!CLOOP){CLOOP=true;requestAnimationFrame(charFrame)}}
+function charFrame(ts){
+  if(!S.charOpen||!$("#cwrap")){CLOOP=false;return}
+  var dt=Math.min(.05,(ts-cLast)/1000||0);cLast=ts;var t=ts/1000;
+  var mv=S.cmot!=="still",amp=mv?1:(HSA.RM?0:.15),mt=S.av.m;
+  var p=t*(mt==="horse"?9:7),sn=Math.sin(p)*amp,cs=Math.cos(p)*amp;
+  var lN=0,lF=0,uN=0,uF=0,aN=0,aF=0,bob=0,lean=0,all="",hd=0;
+  if(!mt){lN=20*sn;lF=-20*sn;uN=6*Math.max(0,-cs);uF=6*Math.max(0,cs);aN=-24*sn;aF=24*sn;bob=2.5*Math.abs(sn);lean=mv?4:1;hd=2*sn}
+  else if(mt==="board"){lN=12;lF=-12;aN=28+6*sn;aF=-28+6*sn;lean=8;all="rotate("+(4*Math.sin(t*2.2)*Math.max(amp,.4))+" 122 242)"}
+  else if(mt==="pad"){aN=-8*sn;aF=8*sn;lean=2;all="translate(0 "+(-3*Math.sin(t*2.4)*Math.max(amp,.5))+") rotate("+(2*Math.sin(t*1.7)*Math.max(amp,.5))+" 122 240)"}
+  else if(mt==="horse"){aN=-35;aF=-35;lean=6;bob=3*Math.abs(sn);var g=function(k,x,ph){CT(k,"rotate("+(28*Math.sin(p+ph)*amp)+" "+(x+7)+" 236)")};g("h1",58,Math.PI);g("h2",76,0);g("h3",160,Math.PI);g("h4",178,0)}
+  CT("all",all);CT("mountB","translate(0 "+(-bob)+")");CT("mountF","translate(0 "+(-bob)+")");
+  CT("body","translate(0 "+(-bob)+") rotate("+lean+" 122 232)");
+  CT("legN","translate(0 "+(-uN)+") rotate("+lN+" 112 174)");CT("legF","translate(0 "+(-uF)+") rotate("+lF+" 130 174)");
+  CT("footN","rotate("+(-lN)+" 112 222)");CT("footF","rotate("+(-lF)+" 130 222)");
+  CT("armN","rotate("+aN+" 109 116)");CT("armF","rotate("+aF+" 143 116)");CT("head","rotate("+hd+" 124 106)");
+  if(S.cmot==="roam"){
+    var W=$("#cstage").clientWidth,max=Math.max(0,W-CW),ft=function(){return S.cfacing<0?"translate(244 0) scale(-1 1)":""};
+    cX+=S.cfacing*(mt==="horse"?95:mt==="board"?85:60)*dt;
+    if(cX>=max){cX=max;S.cfacing=-1;if(CREF.flip)CREF.flip.setAttribute("transform",ft())}
+    if(cX<=0){cX=0;S.cfacing=1;if(CREF.flip)CREF.flip.setAttribute("transform",ft())}
+    $("#cwrap").style.left=cX+"px";
+  }
+  requestAnimationFrame(charFrame)}
+
+/* ---------- twitch chat cards: the host's open page listens to chat, nothing to install ---------- */
+var TW={ws:null,ch:ls("hs_twitch")||"",want:false,st:"off",n:0,help:0,retry:0,t:null,note:""};
+var TWDEF={ask:"ask",anon:"askanon",help:"askhelp"};
+function twWord(v){v=String(v||"").trim().toLowerCase().replace(/^!+/,"");return /^[a-z0-9_]{2,25}$/.test(v)?v:""}
+function twCmds(){var o={};try{o=JSON.parse(ls("hs_twcmd")||"{}")||{}}catch(e){}return {ask:twWord(o.ask)||TWDEF.ask,anon:twWord(o.anon)||TWDEF.anon,help:twWord(o.help)||TWDEF.help}}
+TW.cmd=twCmds();TW.d=null;
+function twHelp(){var c=TW.cmd;return "Ask the streamer anything! Type !"+c.ask+" followed by your question to send a card. Type !"+c.anon+" followed by your question to send it without your name on stream. Cards can be up to 300 characters, and the streamer picks which ones get shown."}
+function twChan(v){v=String(v||"").trim().toLowerCase().replace(/^https?:\/\/(www\.)?twitch\.tv\//,"").replace(/^#/,"").replace(/[\/?].*$/,"");return /^[a-z0-9_]{3,25}$/.test(v)?v:""}
+function twStatus(){
+  if(TW.st==="off")return "Not connected.";
+  if(TW.st==="connecting")return "Connecting to #"+TW.ch+"…";
+  if(TW.st==="retry")return "Lost the connection. Reconnecting…";
+  if(TW.st==="error")return "Could not connect. Check the channel name and try again.";
+  return "Listening to #"+TW.ch+". Cards from chat: "+TW.n+(TW.help?" · !"+TW.cmd.help+" requests: "+TW.help:"")+(TW.note?" · "+TW.note:"")}
+function twShow(){var e=$("#twst");if(e)e.textContent=twStatus()}
+function twStart(ch){twStop(true);TW.ch=ch;ls("hs_twitch",ch);ls("hs_twauto","1");TW.want=true;TW.retry=0;TW.n=0;TW.help=0;TW.note="";twOpen()}
+function twStop(keep){TW.want=false;clearTimeout(TW.t);if(TW.ws){try{TW.ws.onclose=null;TW.ws.close()}catch(e){}TW.ws=null}TW.st="off";if(!keep){ls("hs_twauto",null);twShow()}}
+function twOpen(){
+  if(!TW.want)return;TW.st="connecting";twShow();var ws;
+  try{ws=new WebSocket("wss://irc-ws.chat.twitch.tv:443")}catch(e){TW.st="error";twShow();return}
+  TW.ws=ws;
+  ws.onopen=function(){ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");ws.send("PASS SCHMOOPIIE");ws.send("NICK justinfan"+(10000+Math.floor(Math.random()*80000)));ws.send("JOIN #"+TW.ch)};
+  ws.onmessage=function(ev){String(ev.data).split("\r\n").forEach(twLine)};
+  ws.onclose=function(){TW.ws=null;if(!TW.want)return;TW.st="retry";twShow();TW.retry++;TW.t=setTimeout(twOpen,Math.min(30000,1500*Math.pow(2,Math.min(TW.retry,5))))};
+  ws.onerror=function(){}}
+function twLine(line){
+  if(!line||!TW.ws)return;
+  if(line.indexOf("PING")===0){try{TW.ws.send("PONG :tmi.twitch.tv")}catch(e){}return}
+  if(/ ROOMSTATE #| 366 | JOIN #/.test(line)&&TW.st!=="on"){TW.st="on";TW.retry=0;twShow()}
+  var m=line.match(/^(?:@(\S+) )?:([^! ]+)![^ ]+ PRIVMSG #\S+ :([\s\S]*)$/);if(!m)return;
+  var tags={};(m[1]||"").split(";").forEach(function(x){var i=x.indexOf("=");if(i>0)tags[x.slice(0,i)]=x.slice(i+1)});
+  var name=String(tags["display-name"]||m[2]).replace(/\\s/g," ").slice(0,25),text=m[3];
+  if(text.indexOf("\u0001ACTION")===0)return;
+  var tm=text.match(/^!([a-z0-9_]+)(?![a-z0-9_])\s*([\s\S]*)$/i);if(!tm)return;
+  var word=tm[1].toLowerCase(),cm=TW.cmd;
+  if(word===cm.help){TW.help++;twShow();return}
+  if(word!==cm.ask&&word!==cm.anon)return;
+  var body=tm[2].trim();if(!body||!S.room||!isHost())return;
+  sb.rpc("host_submit_card",{p_room:S.room.id,p_body:body,p_name:name,p_anon:word===cm.anon}).then(function(r){
+    if(r.error)TW.note="a chat card failed: "+r.error.message;
+    else if(r.data&&r.data.ok){TW.n++;TW.note=""}
+    else if(r.data&&r.data.reason==="paused")TW.note="questions are paused, so chat cards are ignored";
+    twShow()})}
+function twBox(){var on=TW.want,c=TW.d||TW.cmd;
+  function ci(k,l){return "<label class=\"mut\" style=\"flex:1;min-width:110px\">"+l+"<input id=\"twc-"+k+"\" data-twc=\""+k+"\" maxlength=\"26\" autocapitalize=\"off\" autocomplete=\"off\" aria-label=\""+l+" command\" placeholder=\"!"+TWDEF[k]+"\" value=\"!"+esc(c[k])+"\"></label>"}
+  return "<h2>Twitch chat</h2><div class=\"box\"><p class=\"mut\">Chatters type <b>!"+esc(TW.cmd.ask)+"</b> or <b>!"+esc(TW.cmd.anon)+"</b> and their message becomes a card. Keep this page open while you stream.</p><div class=\"row\"><input id=\"twch\" placeholder=\"Your Twitch channel name\" maxlength=\"60\" autocapitalize=\"off\" autocomplete=\"off\" value=\""+esc(TW.ch)+"\"><button data-a=\"twgo\" class=\""+(on?"":"pri")+"\">"+(on?"Disconnect":"Connect")+"</button></div><div class=\"mut\" id=\"twst\">"+esc(twStatus())+"</div><details style=\"margin-top:10px\""+(TW.d?" open":"")+"><summary>Chat commands</summary><p class=\"mut\">Pick your own words if these clash with another bot or command. Letters, numbers and underscores only.</p><div class=\"row\">"+ci("ask","Question")+ci("anon","Anonymous question")+ci("help","Help")+"</div><div class=\"row\"><button data-a=\"twcmd\" class=\"pri\">Save commands</button><button data-a=\"twdef\">Reset to default</button></div></details><details style=\"margin-top:10px\"><summary>Help message for your chat</summary><p class=\"mut\">Twitch only lets bots post in chat, so add this as a custom <b>!"+esc(TW.cmd.help)+"</b> command in Nightbot, StreamElements or a similar bot.</p><textarea readonly rows=\"4\" aria-label=\"Help message\">"+esc(twHelp())+"</textarea><div class=\"row\"><button data-a=\"copy\">Copy message</button></div></details></div>"}
+
+/* ---------- accounts ---------- */
+function setAuth(s){var u=s&&s.user;if(!u)return false;var was=S.uid;S.uid=u.id;S.user=u;S.guest=!!u.is_anonymous;
+  if(!S.guest){var md=u.user_metadata||{};S.acctName=String(md.preferred_username||md.name||md.full_name||md.user_name||(u.email?u.email.split("@")[0]:"")||"").slice(0,40)}else S.acctName="";
+  return !!was&&was!==u.id}
+async function loadProfile(){if(S.guest)return;
+  var r=await sb.from("profiles").select("*").eq("user_id",S.uid).maybeSingle();
+  if(r.error)return;
+  if(r.data&&r.data.theme){S.theme=Object.assign(S.theme,r.data.theme,{img:S.theme.img||""});applyTheme();try{ls("hs_theme",JSON.stringify(Object.assign({},S.theme,{img:""})))}catch(e){}}
+  else{var t=Object.assign({},S.theme);delete t.img;await sb.rpc("save_profile",{p_name:S.acctName||null,p_theme:t})}
+  if(r.data&&r.data.avatar){var ca=cleanAv(r.data.avatar);if(ca){S.av=ca;ls("hs_av",JSON.stringify(ca))}}
+  else if(ls("hs_av")){await sb.rpc("save_avatar",{p_avatar:S.av})}
+  if(!S.start.name)S.start.name=(r.data&&r.data.name)||S.acctName;
+  if(!S.draft.name)S.draft.name=(r.data&&r.data.name)||S.acctName}
+async function loginTwitch(){
+  ls("hs_pending_code",S.start.code||"");
+  var o={provider:"twitch",options:{redirectTo:base()}},r;
+  if(S.guest){r=await sb.auth.linkIdentity(o);if(r.error)r=await sb.auth.signInWithOAuth(o)}
+  else r=await sb.auth.signInWithOAuth(o);
+  if(r&&r.error)toast(r.error.message||"Could not start Twitch login")}
+async function loginEmail(){
+  var em=(($("#em")||{}).value||"").trim();if(!/^\S+@\S+\.\S+$/.test(em))return toast("Enter a valid email address");
+  ls("hs_pending_code",S.start.code||"");
+  var eo={emailRedirectTo:base()},r;
+  if(S.guest){r=await sb.auth.updateUser({email:em},eo);if(r.error&&/already|registered|exists/i.test(r.error.message))r=await sb.auth.signInWithOtp({email:em,options:Object.assign({shouldCreateUser:false},eo)})}
+  else r=await sb.auth.signInWithOtp({email:em,options:eo});
+  if(r.error)return toast(r.error.message);
+  S.sent=em;render(true)}
+async function logout(){
+  await sb.auth.signOut();ls("hs_room",null);ls("hs_theme",null);ls("hs_av",null);S.av=cleanAv(AVD);S.charOpen=false;
+  var n=await sb.auth.signInAnonymously();if(n.error){S.err="Could not reset: "+n.error.message;render(true);return}
+  setAuth(n.data.session);S.showLogin=false;S.sent="";S.start.name="";S.draft.name="";leaveRoom("")}
+
 /* ---------- start ---------- */
 async function boot(){
   if(STREAM){S.screen="stream";render(true);if(sb){pollStream();setInterval(function(){if(!document.hidden)pollStream()},2000)}return}
-  loadTheme();applyTheme();render(true);
+  loadTheme();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
   if(!sb){S.screen="start";S.err="Could not load the game. Check your connection and refresh.";render(true);return}
   try{
     var g=await sb.auth.getSession(),s=g.data&&g.data.session;
     if(!s){var n=await sb.auth.signInAnonymously();if(n.error)throw n.error;s=n.data.session}
-    S.uid=s.user.id;
+    setAuth(s);
+    var q=new URLSearchParams(location.search+"&"+location.hash.replace(/^#/,"")),ec=q.get("error_code")||q.get("error");
+    if(ec){history.replaceState(null,"",base());S.showLogin=true;S.err="Login didn't finish: "+(q.get("error_description")||ec).replace(/\+/g," ")}
+    var pc=ls("hs_pending_code");if(pc){if(!S.start.code)S.start.code=pc.toUpperCase();ls("hs_pending_code",null)}
+    sb.auth.onAuthStateChange(function(ev,ns){setTimeout(function(){if(!ns)return;var wasG=S.guest,changed=setAuth(ns);if(changed){S.room&&leaveRoom("");loadProfile().then(function(){render(true)})}else if(wasG!==S.guest){loadProfile().then(function(){render(true)})}},0)});
+    await loadProfile();
   }catch(e){S.screen="start";S.err="Could not connect: "+(e.message||e);render(true);return}
   var rid=ls("hs_room");if(rid)await enter(rid);
   if(!S.room){S.screen="start"}
