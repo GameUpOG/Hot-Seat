@@ -461,8 +461,9 @@ function muA(){if(!MU.a){var a=new Audio();a.preload="metadata";
   MU.a=a;muApply()}return MU.a}
 function muTick(){var a=MU.a;if(!a)return;var d=muDur(),sk=$("#mu-seek");if(sk&&document.activeElement!==sk)sk.value=d?Math.round(a.currentTime/d*1000):0;var t=$("#mu-time");if(t)t.textContent=fmt(a.currentTime)+" / "+fmtD(d)}
 function muNext(dir){var n=PL.length;for(var k=1;k<=n;k++){var j=(((MU.i+dir*k)%n)+n)%n;if(muOn(j))return j}return -1}
-function muCands(t){var o=[t.src].concat(t.alt||[]),r=[];o.forEach(function(u){r.push(u);if(u.indexOf("music/")===0)r.push("Music/"+u.slice(6))});return r}
-function muLoad(i){MU.i=i;var a=muA();MU.k=0;a.src=muCands(PL[i])[0];muApply();var pr=a.play();if(pr&&pr.catch)pr.catch(function(){toast("Couldn't play that song")})}
+function muCands(t){var w=t.name.split(" "),lo=w.join(" ").toLowerCase(),names=[t.id,w.join("_"),w.join("_").toLowerCase(),w.join("-"),t.name,lo,w.join(""),w.join("").toLowerCase()],o=[];
+  ["music/","Music/",""].forEach(function(d){names.forEach(function(n){["mp3","MP3"].forEach(function(e){var u=d+encodeURIComponent(n)+"."+e;if(o.indexOf(u)<0)o.push(u)})})});return o}
+function muLoad(i){MU.i=i;var a=muA();MU.k=0;a.src=muCands(PL[i])[0];muApply();var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==="NotAllowedError")toast("Press play again to start the music")})}
 function muToggle(){var a=muA();if(a.getAttribute("src")&&a.src&&muOn(MU.i)){if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}else a.pause();return}if(!a.paused)a.pause();
   var j=muOn(MU.i)?MU.i:muNext(1);if(j<0)return toast("Tick at least one song in the playlist");muLoad(j)}
 function muStep(dir,ended){var a=muA(),j=muNext(dir);if(j<0){a.pause();return toast("Tick at least one song in the playlist")}
