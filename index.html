@@ -642,6 +642,7 @@ async function loadProfile(){if(S.guest)return;
   if(!S.start.name)S.start.name=(r.data&&r.data.name)||S.acctName;
   if(!S.draft.name)S.draft.name=(r.data&&r.data.name)||S.acctName}
 async function loginTwitch(){
+  try{sessionStorage.removeItem("hs_twretry")}catch(e){}
   ls("hs_pending_code",S.start.code||"");
   var o={provider:"twitch",options:{redirectTo:base()}},r;
   if(S.guest){r=await sb.auth.linkIdentity(o);if(r.error)r=await sb.auth.signInWithOAuth(o)}
@@ -670,6 +671,13 @@ async function boot(){
     if(!s){var n=await sb.auth.signInAnonymously();if(n.error)throw n.error;s=n.data.session}
     setAuth(s);
     var q=new URLSearchParams(location.search+"&"+location.hash.replace(/^#/,"")),ec=q.get("error_code")||q.get("error");
+    var ed=(q.get("error_description")||"").replace(/\+/g," "),rt1=false;try{rt1=sessionStorage.getItem("hs_twretry")==="1"}catch(e){}
+    if(ec&&!rt1&&/already|linked|identity/i.test(ed+" "+ec)){
+      try{sessionStorage.setItem("hs_twretry","1")}catch(e){}
+      history.replaceState(null,"",base());
+      var r2=await sb.auth.signInWithOAuth({provider:"twitch",options:{redirectTo:base()}});
+      if(!r2.error)return;
+      S.showLogin=true;S.err="Login didn't finish: "+r2.error.message;ec=null}
     if(ec){history.replaceState(null,"",base());S.showLogin=true;S.err="Login didn't finish: "+(q.get("error_description")||ec).replace(/\+/g," ")}
     var pc=ls("hs_pending_code");if(pc){if(!S.start.code)S.start.code=pc.toUpperCase();ls("hs_pending_code",null)}
     sb.auth.onAuthStateChange(function(ev,ns){setTimeout(function(){if(!ns)return;var wasG=S.guest,changed=setAuth(ns);if(changed){S.room&&leaveRoom("");loadProfile().then(function(){render(true)})}else if(wasG!==S.guest){loadProfile().then(function(){render(true)})}},0)});
