@@ -59,6 +59,13 @@ label.chk input[type=file]{max-width:100%;min-width:0}
 /* cards */
 .play .av{position:absolute;left:14px;bottom:3px;width:56px;height:66px}
 .play .av svg{width:100%;height:100%;display:block}
+@keyframes hsBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+@keyframes hsHead{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes hsWave{0%,55%{transform:rotate(0)}62%{transform:rotate(-140deg)}68%{transform:rotate(-160deg)}74%{transform:rotate(-140deg)}80%{transform:rotate(-160deg)}86%{transform:rotate(-140deg)}94%,100%{transform:rotate(0)}}
+.stage .play .av svg [data-p=body]{transform-origin:124px 226px;animation:hsBreathe 3.4s ease-in-out 20s infinite}
+.stage .play .av svg [data-p=head]{transform-origin:124px 106px;animation:hsHead 4.2s ease-in-out 20s infinite}
+.stage .play .av svg [data-p=armN]{transform-origin:109px 116px;animation:hsWave 9s ease-in-out 20s infinite}
+@media (prefers-reduced-motion:reduce){.stage .play .av svg [data-p]{animation:none!important}}
 .play{background:linear-gradient(#e4574a,#e4574a) 0 26px/100% 2px no-repeat,repeating-linear-gradient(to bottom,transparent 0 28px,#c5d8ea 28px 29px),#fffdf5;border-radius:6px;padding:29px 16px 69px;text-align:center;line-height:29px;height:446px;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.65);overflow-wrap:anywhere}
 .play::before{content:"";position:absolute;top:-8px;left:50%;width:56px;height:16px;margin-left:-28px;background:rgba(240,214,120,.75);transform:rotate(-2deg)}
 .play .ct{display:block}
@@ -113,7 +120,7 @@ var $=function(s){return document.querySelector(s)};
 var H=location.hash,STREAM=(H.match(/^#stream-([0-9a-fA-F-]{36})/)||[])[1],JC=(H.match(/^#join-([A-Za-z]{5})/)||[])[1]||"",MJ=(H.match(/^#mod-([0-9a-f]{20,64})/i)||[])[1]||"";
 var sb=window.supabase?window.supabase.createClient(CFG.url,CFG.key):null;
 var S={screen:"loading",view:"room",uid:null,room:null,members:[],cards:[],filters:[],token:null,peek:false,rev:{},err:"",
-  draft:{text:"",name:"",anon:false},user:null,guest:true,av:null,charOpen:false,cmot:"walk",cfacing:1,ctab:"look",acctName:"",guide:null,modLink:"",fopen:false,setOpen:false,stab:"account",fromSet:false,showLogin:false,sent:"",bans:[],start:{code:JC.toUpperCase(),name:"",mod:MJ},shown:null,sig:"",ssig:"",dirty:false,ch:null,rtFor:null,busy:false,
+  draft:{text:"",name:"",anon:false},user:null,guest:true,av:null,charOpen:false,cmot:"walk",cfacing:1,ctab:"look",acctName:"",avSet:false,guide:null,modLink:"",fopen:false,setOpen:false,stab:"account",fromSet:false,showLogin:false,sent:"",bans:[],start:{code:JC.toUpperCase(),name:"",mod:MJ},shown:null,sig:"",ssig:"",dirty:false,ch:null,rtFor:null,busy:false,
   theme:{preset:"stage",base:"stage",bg:"#0b0b14",sf:"#151a36",ac:"#d4152e",tl:"#e8b94a",pat:"stars",ink:"#f3ece0",img:"",dim:65}};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
@@ -188,22 +195,22 @@ return "<details class=\"fl\" data-keep=\"fopen\""+(S.fopen?" open":"")+"><summa
 function host(){var pv=S.cards.filter(function(c){return c.status==="previewing"})[0],live=S.cards.filter(function(c){return c.status==="revealed"})[0],n=S.cards.filter(function(c){return c.status==="pending"}).length;
 var h="<h2>Host view</h2><div class=\"row\"><button class=\"pri\" data-a=\"draw\""+(pv?" disabled":"")+">Draw a card</button><span class=\"mut\">"+n+" cards in the pile</span><button data-a=\"pop\">Pop out stream</button></div>";
 if(!pv)h+="<div class=\"box mut\">No card in preview. Draw one to read it before anyone else sees it.</div>";
-else h+="<div"+cardAttrs(pv.f,pv.k,pv.tilt)+"><span class=\"tag\" style=\"color:#9a5b00\">Private preview: only you can see this</span><span class=\"ct\">"+esc(pv.display_body)+"</span>"+(pv.anon?"":avBadge(pv.avatar))+"</div><p class=\"mut\">From: "+(pv.anon&&!S.peek?"Anonymous":esc(pv.sender_name)+(pv.anon?" (sent anonymously)":""))+" &nbsp;<button data-a=\"peek\">"+(S.peek?"Hide sender":"Show sender")+"</button></p><div class=\"row\"><button data-a=\"reject\" data-id=\""+pv.id+"\">Reject</button><button class=\"pri\" data-a=\"reveal\" data-id=\""+pv.id+"\">Turn over for everyone</button></div>";
+else h+="<div"+cardAttrs(pv.f,pv.k,pv.tilt)+"><span class=\"tag\" style=\"color:#9a5b00\">Private preview: only you can see this</span><span class=\"ct\">"+esc(pv.display_body)+"</span>"+cardBadge(pv.avatar,pv.anon,pv.anon_av)+"</div><p class=\"mut\">From: "+(pv.anon&&!S.peek?"Anonymous":esc(pv.sender_name)+(pv.anon?" (sent anonymously)":""))+" &nbsp;<button data-a=\"peek\">"+(S.peek?"Hide sender":"Show sender")+"</button></p><div class=\"row\"><button data-a=\"reject\" data-id=\""+pv.id+"\">Reject</button><button class=\"pri\" data-a=\"reveal\" data-id=\""+pv.id+"\">Turn over for everyone</button></div>";
 if(live)h+="<div class=\"box\"><div class=\"row\"><span class=\"mut\">On stream now:</span> <span>"+esc(live.display_body)+"</span></div><button data-a=\"clear\">Clear from stream</button></div>";
 return h+filterPanel()}
 var LBL={filtered:"Caught by banned words",rejected:"Rejected by host",removed:"Removed by moderator",revealed:"On stream now",done:"Shown on stream",previewing:"Host is previewing"};
 function sender(c){return S.rev[c.id]||!c.anon?"Sent by "+esc(c.sender_name):"Anonymous"}
-function mod(){var p=S.cards.filter(function(c){return c.status==="pending"}),f=S.cards.filter(function(c){return c.status==="filtered"}),d=S.cards.filter(function(c){return c.status!=="pending"});
+function mod(){var p=S.cards.filter(function(c){return c.status==="pending"}),f=S.cards.filter(function(c){return c.status==="filtered"}),d=S.cards.filter(function(c){return c.status==="done"||c.status==="rejected"||c.status==="removed"});
 var h="<h2>Pending cards ("+p.length+")</h2><div class=\"box\">"+(p.length?p.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+sender(c)+" · "+esc(c.src)+(c.anon&&!S.rev[c.id]?" · <button data-a=\"who\" data-id=\""+c.id+"\">Reveal sender</button>":"")+"</div></div><div class=\"row\"><button data-a=\"rm\" data-id=\""+c.id+"\">Remove</button>"+(c.src==="twitch"?"":"<button data-a=\"ban\" data-id=\""+c.sender_user+"\">Ban sender</button>")+"</div></div>"}).join(""):"<span class=\"mut\">The pile is empty. New cards show up here as they arrive.</span>")+"</div>";
 h+=filterPanel();
-h+="<h2>Caught by filter ("+f.length+")</h2><div class=\"box\">"+(f.length?f.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">Matched “"+esc(c.hit)+"” · "+esc(c.sender_name)+"</div></div><button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button></div>"}).join(""):"<span class=\"mut\">Nothing caught yet.</span>")+"</div>";
-h+="<h2>Discard pile ("+d.length+")</h2><div class=\"box\">"+(d.length?d.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+esc(c.sender_name)+(c.anon?" (anonymous)":"")+" · "+(LBL[c.status]||c.status)+"</div></div>"+(c.status==="rejected"||c.status==="removed"?"<button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button>":"")+"</div>"}).join(""):"<span class=\"mut\">Every card that is shown, rejected, removed, or caught will be listed here, uncensored.</span>")+"</div>";
+h+="<h2>Caught by filter ("+f.length+")</h2><div class=\"box\">"+(f.length?f.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">Matched “"+esc(c.hit)+"” · "+esc(c.sender_name)+"</div></div><div class=\"row\"><button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button><button data-a=\"discard\" data-id=\""+c.id+"\">Discard</button></div></div>"}).join(""):"<span class=\"mut\">Nothing caught yet.</span>")+"</div>";
+h+="<h2>Discard pile ("+d.length+")</h2><div class=\"box\">"+(d.length?"<div class=\"row\" style=\"justify-content:flex-end\"><button data-a=\"cleard\">Clear discard pile</button></div>":"")+(d.length?d.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+esc(c.sender_name)+(c.anon?" (anonymous)":"")+" · "+(LBL[c.status]||c.status)+"</div></div>"+(c.status==="rejected"||c.status==="removed"?"<button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button>":"")+"</div>"}).join(""):"<span class=\"mut\">Every card that is shown, rejected, removed, or caught will be listed here, uncensored.</span>")+"</div>";
 return h}
 function streamUrl(){return S.token?base()+"#stream-"+S.token:""}
 function overlay(){return "<h2>Stream overlay</h2><p class=\"mut\">This is what viewers see. Only cards you turn over appear here.</p><div class=\"row\"><button data-a=\"set\" data-id=\"obs\">Get your OBS link (Settings → OBS)</button></div><h2>Preview</h2><div class=\"row\"><button class=\"pri\" data-a=\"pop\">Pop out stream window</button></div>"+stage(S.cards.filter(function(c){return c.status==="revealed"})[0])}
 function obsSet(){var u=streamUrl();return "<div class=\"box\"><b>OBS link</b><p class=\"mut\">Add this as a Browser Source in OBS (try 470 × 620). It stays hidden here. Press the button to copy it.</p><div class=\"row\"><input type=\"password\" readonly autocomplete=\"off\" data-lpignore=\"true\" aria-label=\"OBS link, hidden\" style=\"background:#000;color:#fff;letter-spacing:.2em\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\""+(u?"":" disabled")+">Copy OBS link</button></div><p class=\"mut\">Keep this link private. Anyone who has it can see what is on stream.</p><div class=\"row\"><button data-a=\"gstart\" data-id=\"obs\">Start the OBS guide</button></div></div>"}
-function stage(c){return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.tilt)+"><span class=\"ct\">"+esc(c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":esc(c.sender_name))+"</div>"+(c.anon?"":avBadge(c.avatar))+"</div>":"<span>Waiting for the next card…</span>")+"</div>"}
-function streamView(){var c=S.shown;return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.r)+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div>"+avBadge(c.av)+"</div>":"")+"</div>"}
+function stage(c){return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.tilt)+"><span class=\"ct\">"+esc(c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":esc(c.sender_name))+"</div>"+cardBadge(c.avatar,c.anon,c.anon_av)+"</div>":"<span>Waiting for the next card…</span>")+"</div>"}
+function streamView(){var c=S.shown;return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.r)+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div>"+cardBadge(c.av,c.aa!=null,c.aa)+"</div>":"")+"</div>"}
 function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\">"+t+" <input type=\"color\" data-t=\""+k+"\" value=\""+T[k]+"\" aria-label=\""+t+"\"></label>"}
 return "<h2>Theme</h2><div class=\"box\"><b>Presets</b><div class=\"row\">"+Object.keys(PRE).map(function(k){return "<button data-a=\"preset\" data-id=\""+k+"\" class=\""+(T.preset===k?"on":"")+"\">"+PRE[k].n+"</button>"}).join("")+"</div></div><div class=\"box\"><b>Colors</b><div class=\"row\">"+sw("ac","Accent")+sw("tl","Highlight")+sw("bg","Background")+sw("sf","Panels")+sw("ink","Text")+"<button data-a=\"reset\">Reset to preset</button></div></div><div class=\"box\"><b>Background</b><div class=\"row\">"+[["horror","Horror"],["hallow","Halloween"],["xmas","Christmas"],["newyear","Fireworks"],["bday","Party"],["anniv","Hearts"],["pond","Pond"],["snow","Snow"],["confetti","Confetti"],["stars","Stars"],["grid","Grid"],["dots","Dots"],["lines","Scanlines"],["none","Plain"]].map(function(p){return "<button data-a=\"pat\" data-id=\""+p[0]+"\" class=\""+(T.pat===p[0]?"on":"")+"\">"+p[1]+"</button>"}).join("")+"</div><div class=\"row\"><label class=\"chk\">Your own image <input type=\"file\" id=\"bgf\" accept=\"image/*\"></label>"+(T.img?"<button data-a=\"bgclear\">Remove image</button>":"")+"</div>"+(T.img?"<label class=\"chk\">Dim image <input type=\"range\" min=\"20\" max=\"95\" data-t=\"dim\" value=\""+T.dim+"\"></label>":"")+"<p class=\"mut\">Colors and backgrounds are shared with everyone in the room. A custom image stays on this device.</p></div>"}
 
@@ -252,7 +259,7 @@ function tutView(){var host=!S.room||isHost();
 
 /* ---------- settings ---------- */
 function stabs(){var t=[["account","Account"]];if(S.room&&isHost()){t.push(["look","Appearance"]);t.push(["room","Room"]);t.push(["obs","OBS"])}t.push(["tutorial","Tutorial"]);return t}
-function acctInfo(){if(S.guest)return loginPanel();var u=S.user||{},pv=(u.app_metadata&&u.app_metadata.provider)||"",em=u.email||"";
+function acctInfo(){if(S.guest)return loginPanel()+"<div class=\"box\"><b>Character</b><p class=\"mut\">Guests can make a character too, but it only lasts until you close this page and community items are not included. Log in to keep yours.</p><div class=\"row\"><button data-a=\"setchar\">Edit character</button></div></div>";var u=S.user||{},pv=(u.app_metadata&&u.app_metadata.provider)||"",em=u.email||"";
   return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account.</p><div class=\"row\"><button data-a=\"setchar\">Edit character</button><button data-a=\"logout\">Log out</button></div></div>"}
 function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"><div class=\"row\"><b>"+t+"</b><button data-a=\""+a+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+d+"</p></div>"}
   return tg("rl",!!r.require_login,"Require login to join and ask",r.require_login?"Guests are blocked. Everyone logs in with Twitch or email first, so a ban follows their account.":"Guests can play. Turn this on if you want everyone to log in, for example after harassment.")
@@ -379,7 +386,7 @@ async function act(a,id,b){
   case "pm":{var m=S.members.filter(function(x){return x.user_id===id})[0];if(!m)return;await rpc("set_member",{p_room:rm,p_user:id,p_mod:m.role!=="mod",p_plays:false});break}
   case "pp":{var m2=S.members.filter(function(x){return x.user_id===id})[0];if(!m2)return;await rpc("set_member",{p_room:rm,p_user:id,p_mod:true,p_plays:!m2.plays});break}
   case "pr":await rpc("remove_member",{p_room:rm,p_user:id});break;
-  case "submit":{var t=($("#q").value||"").trim();if(!t)return toast("Write a question first");r=await rpc("submit_card",{p_code:S.room.code,p_body:t,p_name:($("#nm").value||"").trim(),p_anon:$("#an").checked,p_avatar:ls("hs_av")?S.av:null});if(!r.ok)return;S.draft.text="";toast(r.data&&r.data.caught?"Your card couldn't be added. Try rewording it.":"Card sent!");break}
+  case "submit":{var t=($("#q").value||"").trim();if(!t)return toast("Write a question first");r=await rpc("submit_card",{p_code:S.room.code,p_body:t,p_name:($("#nm").value||"").trim(),p_anon:$("#an").checked,p_avatar:(S.avSet||ls("hs_av"))?S.av:null});if(!r.ok)return;S.draft.text="";toast(r.data&&r.data.caught?"Your card couldn't be added. Try rewording it.":"Card sent!");break}
   case "draw":r=await rpc("draw_card",{p_room:rm});if(r.ok&&!r.data)toast("No cards waiting yet");S.peek=false;break;
   case "peek":S.peek=!S.peek;return render(true);
   case "reject":await rpc("reject_card",{p_card:+id});S.peek=false;break;
@@ -387,6 +394,8 @@ async function act(a,id,b){
   case "clear":await rpc("clear_stream",{p_room:rm});break;
   case "who":S.rev[id]=true;return render(true);
   case "rm":await rpc("remove_card",{p_card:+id});break;
+  case "discard":await rpc("discard_card",{p_card:+id});break;
+  case "cleard":{var nd=S.cards.filter(function(c){return c.status==="done"||c.status==="rejected"||c.status==="removed"}).length;if(!nd)return;if(!confirm("Clear "+nd+" cards from the discard pile? This can't be undone."))return;var cr=await rpc("clear_discards",{p_room:rm});if(cr.ok)toast("Discard pile cleared");break}
   case "restore":await rpc("restore_card",{p_card:+id});break;
   case "addw":{var inp=$("#fw-"+id),w=(inp.value||"").trim();if(!w)return;r=await rpc("add_word",{p_room:rm,p_kind:id,p_word:w});if(r.ok)inp.value="";break}
   case "delw":await rpc("remove_word",{p_room:rm,p_kind:id,p_word:b.dataset.w});break;
@@ -519,8 +528,25 @@ var ITEMS={
   {id:"boot",name:"Boots",d:shoes("boot")},
   {id:"gold",name:"Gold shoes",d:shoes("gold")}]
 };
+/* ---------- stand-in looks for anonymous cards (not in the customizer; the game picks one at random) ---------- */
+var BAGC="#c9a06b";
+function costume(fn,body){return function(p,k){var s=fn(p,k);return s||(body?body(p,k):"")}}
+var SPECIAL={anon:[
+ {id:"bag",d:costume(function(p){return p==="head"?P("M80 38L90 24L104 33L118 22L134 33L150 22L162 34L170 42V106Q124 120 80 106Z",BAGC)+Ln("M104 44V104","rgba(60,30,0,.2)",3)+Ln("M150 40V104","rgba(60,30,0,.15)",3)+E(129,69,6.5,8,"#1a1210",'stroke="none"')+E(152,69,5.5,7,"#1a1210",'stroke="none"')+Ln("M118 96Q124 100 132 98","rgba(60,30,0,.25)",3):""},hoodie("#6b7280","#4b5260"))},
+ {id:"hood",d:costume(function(p){return p==="headBack"?P("M70 76Q64 14 124 12Q186 14 178 78L180 130Q124 142 68 130Z","#2a2a34"):p==="head"?P("M80 56Q80 26 124 26Q168 26 168 56Q150 40 124 40Q100 40 80 56Z","#2a2a34")+P("M94 80Q124 74 168 74V94Q168 110 134 110H114Q94 110 94 94Z","#e9ecf1")+Ln("M110 90H160","rgba(0,0,0,.15)",2.5)+P("M117 58H143V70Q143 78 130 78Q117 78 117 70Z","#0b0b10")+P("M146 58H164V70Q164 78 155 78Q146 78 146 70Z","#0b0b10")+Ln("M143 61H146",OL,3)+Ln("M118 62L88 66",OL,3):""},hoodie("#2a2a34","#1c1c24"))},
+ {id:"floppy",d:costume(function(p){return p==="head"?P("M92 88Q124 82 168 84V102Q152 118 124 116Q98 114 92 102Z","#b5441f")+Ln("M96 96Q124 92 164 94","rgba(255,255,255,.35)",3)+E(129,67,15,13,"#1b1b22")+E(153,67,12.5,12,"#1b1b22")+Ln("M143 66H141",OL,3)+Ln("M115 64L88 68",OL,3)+Ln("M121 60L128 58","rgba(255,255,255,.5)",3)+E(124,36,66,12,"#c9a46a")+P("M88 36Q90 6 124 6Q158 6 160 36Z","#d8b57c")+Ln("M89 30Q124 38 160 30","#7a4a24",5):""},jacket("#b99b6b","#8f7549"))},
+ {id:"goggles",d:costume(function(p){return p==="head"?P("M92 86Q124 80 168 82V104Q152 114 124 112Q100 110 92 100Z","#3b4a5a")+Ln("M100 94H160","rgba(255,255,255,.18)",2.5)+Ln("M113 66L86 70","#222a33",6)+R(112,53,56,28,11,"#222a33")+R(117,58,22,18,8,"#79c7ff",'stroke-width="2"')+R(144,58,20,18,8,"#79c7ff",'stroke-width="2"')+Ln("M121 62L128 61","rgba(255,255,255,.7)",2.5)+P("M80 46Q80 12 120 12Q160 12 160 46Z","#ff8a1f")+R(78,38,84,13,5,"#cc6a10")+Dot(120,8,7,"#fff"):""},jacket("#e5484d","#b3262c"))},
+ {id:"helmet",d:costume(function(p){return p==="head"?P("M76 68Q74 22 124 18Q174 22 172 68V92Q172 114 150 114H98Q76 114 76 92Z","#d4152e")+Ln("M124 20V50","#fff",5)+P("M102 52H170V84Q170 94 150 94H116Q102 94 102 80Z","#14141c")+Ln("M110 60L130 58","rgba(255,255,255,.45)",3.5)+Ln("M110 66L120 65","rgba(255,255,255,.25)",3):""},jacket("#14141c","#0b0b10"))}
+]};
+var ANONLOOK=[
+ {b:"m",s:3,h:1,e:{anon:"bag",pants:"jeans",shoes:"sneak"}},
+ {b:"m",s:5,h:1,e:{anon:"hood",pants:"joggers",shoes:"boot"}},
+ {b:"f",s:1,h:2,e:{anon:"floppy",pants:"jeans",shoes:"boot"}},
+ {b:"m",s:2,h:3,e:{anon:"goggles",pants:"shorts",shoes:"sneak"}},
+ {b:"f",s:6,h:1,e:{anon:"helmet",pants:"joggers",shoes:"sneak"}}];
+
 var SLOTS=[["look","Faces"],["hair","Hair"],["hat","Hats"],["face","Face"],["shirt","Shirts"],["coat","Coats"],["necklace","Necklaces"],["watch","Watches"],["pants","Pants"],["shoes","Shoes"],["mount","Mounts"]];
-var ORDER=["pants","shirt","coat","necklace","watch","shoes","hair","face","hat"];
+var ORDER=["pants","shirt","coat","necklace","watch","shoes","hair","face","hat","anon"];
 var MOUNTS=[{id:"board",name:"Surfboard"},{id:"pad",name:"Lily pad"},{id:"horse",name:"Horse"}];
 var SKINS=["#ffe0c7","#f7cba4","#e8b48a","#cf9568","#b07548","#8d5a36","#6b4025","#45281a"];
 var HAIRC=["#4a2c17","#16120f","#e2b857","#b5441f","#2f6fd6","#f2f2f2","#e07ab0","#7b2cbf"];
@@ -567,7 +593,7 @@ var FACES={
 /* ---------- build the character ---------- */
 function charSVG(eq,o){
   var k={hair:o.hair,skin:o.skin,fem:!!o.fem},sk=o.skin;
-  function g(p){var s="";for(var i=0;i<ORDER.length;i++){var sl=ORDER[i],id=eq[sl];if(!id)continue;var it=ITEMS[sl].filter(function(x){return x.id===id})[0];if(it)s+=it.d(p,k)}return s}
+  function g(p){var s="";for(var i=0;i<ORDER.length;i++){var sl=ORDER[i],id=eq[sl];if(!id)continue;var it=(ITEMS[sl]||SPECIAL[sl]||[]).filter(function(x){return x.id===id})[0];if(it)s+=it.d(p,k)}return s}
   var FAR=' style="filter:brightness(.8)"';
   var armF='<g data-p="armF"'+FAR+'>'+R(134,112,18,40,8,sk)+E(143,156,9,9,sk)+g("armF")+'</g>';
   var legF='<g data-p="legF"'+FAR+'>'+R(119,172,22,50,9,sk)+g("legF")+'<g data-p="footF">'+E(136,226,17,10,sk)+g("footF")+'</g></g>';
@@ -586,7 +612,7 @@ function charSVG(eq,o){
 }
 
 
-return {charSVG:charSVG,ITEMS:ITEMS,MOUNTS:MOUNTS,SKINS:SKINS,HAIRC:HAIRC,FACES:FACES,RM:RM};
+return {charSVG:charSVG,ANONLOOK:ANONLOOK,ITEMS:ITEMS,MOUNTS:MOUNTS,SKINS:SKINS,HAIRC:HAIRC,FACES:FACES,RM:RM};
 })();
 
 var AVD={b:"m",s:3,h:0,f:0,e:{hair:"short",shirt:"redtee",pants:"jeans",shoes:"sneak"},m:null};
@@ -596,16 +622,19 @@ function cleanAv(a){if(!a||typeof a!=="object")return null;
   Object.keys(HSA.ITEMS).forEach(function(sl){var id=e[sl];if(id&&HSA.ITEMS[sl].some(function(i){return i.id===id}))o.e[sl]=id});
   if(["board","pad","horse"].indexOf(a.m)>-1)o.m=a.m;return o}
 function avSVG(a,extra){a=cleanAv(a)||cleanAv(AVD);var o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:a.f,mount:a.m,facing:1};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
+function anonSVG(n,extra){var a=HSA.ANONLOOK[clampI(n,4)],o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:0,mount:null,facing:1};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
+function anonBadge(n){return "<span class=\"av\">"+anonSVG(n,{vb:"56 -30 136 160"})+"</span>"}
+function cardBadge(av,anon,aa){if(anon)return aa==null?"":anonBadge(aa);return avBadge(av)}
 function avBadge(a){a=cleanAv(a);if(!a)return "";return "<span class=\"av\">"+avSVG(a,{mount:null,vb:"56 -30 136 160"})+"</span>"}
 var saveAvT=null;
-function avChanged(){ls("hs_av",JSON.stringify(S.av));clearTimeout(saveAvT);if(!S.guest&&sb)saveAvT=setTimeout(function(){sb.rpc("save_avatar",{p_avatar:S.av})},1000);render(true)}
+function avChanged(){S.avSet=true;if(!S.guest)ls("hs_av",JSON.stringify(S.av));clearTimeout(saveAvT);if(!S.guest&&sb)saveAvT=setTimeout(function(){sb.rpc("save_avatar",{p_avatar:S.av})},1000);render(true)}
 var CSLOTS=[["look","Faces"],["hair","Hair"],["hat","Hats"],["face","Face gear"],["shirt","Shirts"],["coat","Coats"],["necklace","Necklaces"],["watch","Watches"],["pants","Pants"],["shoes","Shoes"],["mount","Mounts"]];
 var CVB={look:"66 16 118 118",hair:"40 -34 170 150",hat:"40 -34 170 150",face:"60 -10 130 130",shirt:"70 92 110 100",coat:"50 92 140 150",necklace:"70 92 110 100",watch:"70 100 90 80",pants:"70 150 110 100",shoes:"80 190 90 60"};
 function charView(){
   var a=S.av,t=S.ctab;
   function sw(act,list,cur){return list.map(function(c,i){return "<button class=\"sw"+(i===cur?" on":"")+"\" data-a=\""+act+"\" data-id=\""+i+"\" style=\"background:"+c+"\" aria-label=\"Color "+(i+1)+"\"></button>"}).join("")}
   function seg(act,list,cur){return "<span class=\"seg\">"+list.map(function(x){return "<button data-a=\""+act+"\" data-id=\""+x[0]+"\" class=\""+(cur===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</span>"}
-  var h="<div class=\"row\"><h2 style=\"margin:0;flex:1\">Your character</h2><button class=\"pri\" data-a=\"cdone\">Done</button></div>";
+  var h="<div class=\"row\"><h2 style=\"margin:0;flex:1\">Your character</h2><button class=\"pri\" data-a=\"cdone\">Done</button></div>"+(S.guest?"<p class=\"mut\">Guest character: it resets when you close the page. Log in to save it.</p>":"");
   h+="<div id=\"cstage\"><div id=\"cwrap\">"+avSVG(a,{facing:S.cfacing})+"</div></div>";
   h+="<div class=\"row\">"+seg("cb",[["m","Male"],["f","Female"]],a.b)+"<button data-a=\"cturn\">Turn around</button></div>";
   h+="<div class=\"row\">"+seg("cmot",[["still","Still"],["walk","Walk"],["roam","Roam"]],S.cmot)+"</div>";
@@ -725,7 +754,7 @@ async function loginEmail(){
   if(r.error)return toast(r.error.message);
   S.sent=em;render(true)}
 async function logout(){
-  await sb.auth.signOut();ls("hs_room",null);ls("hs_theme",null);ls("hs_av",null);S.av=cleanAv(AVD);S.charOpen=false;
+  await sb.auth.signOut();ls("hs_room",null);ls("hs_theme",null);ls("hs_av",null);S.av=cleanAv(AVD);S.avSet=false;S.charOpen=false;
   var n=await sb.auth.signInAnonymously();if(n.error){S.err="Could not reset: "+n.error.message;render(true);return}
   setAuth(n.data.session);S.showLogin=false;S.sent="";S.start.name="";S.draft.name="";leaveRoom("")}
 
