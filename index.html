@@ -58,7 +58,7 @@ label.chk input[type=file]{max-width:100%;min-width:0}
 .hero input{margin:6px 0}
 .big{width:100%;padding:16px;font-size:1.25rem;margin:14px 0}
 /* cards */
-.play .av{position:absolute;left:12px;bottom:2px;width:46px;height:54px}
+.play .av{position:absolute;left:10px;bottom:2px;width:37px;height:43px}
 .play .av svg{width:100%;height:100%;display:block}
 @keyframes hsBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
 @keyframes hsHead{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
@@ -67,13 +67,15 @@ label.chk input[type=file]{max-width:100%;min-width:0}
 .stage .play .av svg [data-p=head]{transform-origin:124px 106px;animation:hsHead 4.2s ease-in-out 20s infinite}
 .stage .play .av svg [data-p=armN]{transform-origin:109px 116px;animation:hsWave 9s ease-in-out 20s infinite}
 @media (prefers-reduced-motion:reduce){.stage .play .av svg [data-p]{animation:none!important}}
-.play{--lh:29px;--ft:56px;background:linear-gradient(#e4574a,#e4574a) 0 calc(var(--lh) - 3px)/100% 2px no-repeat,repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 1px),#c5d8ea calc(var(--lh) - 1px) var(--lh)),#fffdf5;border-radius:6px;padding:var(--lh) 18px var(--ft);box-sizing:border-box;text-align:center;line-height:var(--lh);aspect-ratio:3/2;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.65);overflow-wrap:anywhere}
-.play.na{--ft:30px}
+.play{--lh:23px;--ft:45px;max-width:448px;margin-left:auto;margin-right:auto;background:linear-gradient(#e4574a,#e4574a) 0 calc(var(--lh) - 3px)/100% 2px no-repeat,repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 1px),#c5d8ea calc(var(--lh) - 1px) var(--lh)),#fffdf5;border-radius:6px;padding:var(--lh) 14px var(--ft);box-sizing:border-box;text-align:center;line-height:var(--lh);aspect-ratio:3/2;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.65);overflow-wrap:anywhere}
+.play.na{--ft:24px}
+.play.mini{--lh:21px;--ft:12px;aspect-ratio:auto!important;width:100%;max-width:224px;margin:6px auto 4px;padding:var(--lh) 12px 12px;font-size:.86rem!important;box-shadow:0 8px 18px rgba(0,0,0,.55)}
+.play.mini::before{width:34px;height:10px;margin-left:-17px;top:-5px}
 @media(max-width:520px){.play{aspect-ratio:4/3}}
-.play::before{content:"";position:absolute;top:-8px;left:50%;width:56px;height:16px;margin-left:-28px;background:rgba(240,214,120,.75);transform:rotate(-2deg)}
+.play::before{content:"";position:absolute;top:-6px;left:50%;width:45px;height:13px;margin-left:-22px;background:rgba(240,214,120,.75);transform:rotate(-2deg)}
 .play .ct{display:block}
-.play .tag{position:absolute;top:7px;left:18px;font:600 .8rem/1.2 system-ui,sans-serif;color:#9a5b00}
-.play .by{position:absolute;right:18px;bottom:7px;font:.85rem/1.2 system-ui,sans-serif;color:#5d6b73}
+.play .tag{position:absolute;top:6px;left:14px;font:600 .64rem/1.2 system-ui,sans-serif;color:#9a5b00}
+.play .by{position:absolute;right:14px;bottom:6px;font:.68rem/1.2 system-ui,sans-serif;color:#5d6b73}
 .inkb{display:inline-flex;align-items:center;gap:6px;font-size:1.05rem}
 .inkb .dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:inline-block}
 .inkb.on{outline:2px solid var(--tl)}
@@ -149,17 +151,21 @@ body.mpop{padding:10px}
 @keyframes dFade{from{opacity:0}to{opacity:1}}
 body.drawer-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#drawer.in,#drawer-root .dback{animation:none}}
+.cf-box{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:85}
+.cf-box i{position:absolute;left:0;top:0;display:block;will-change:transform}
+.clapbtn{width:58px;height:58px;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;color:#1a1200!important;background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--tl) 55%,#ffffff),var(--tl))!important;border:0!important;box-shadow:0 5px 14px rgba(0,0,0,.45),0 0 16px color-mix(in srgb,var(--tl) 45%,transparent)!important;transition:transform .12s}
+.clapbtn:active{transform:scale(.9) rotate(-6deg)}
 .snd{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9}
-.f0{font-family:"Permanent Marker",cursive;font-size:1.04rem}
-.f1{font-family:"Caveat Brush",cursive;font-size:1.36rem}
-.f2{font-family:"Covered By Your Grace",cursive;font-size:1.44rem}
-.f3{font-family:"Gloria Hallelujah",cursive;font-size:.96rem}
-.f4{font-family:"Rock Salt",cursive;font-size:.8rem}
+.f0{font-family:"Permanent Marker",cursive;font-size:.83rem}
+.f1{font-family:"Caveat Brush",cursive;font-size:1.09rem}
+.f2{font-family:"Covered By Your Grace",cursive;font-size:1.15rem}
+.f3{font-family:"Gloria Hallelujah",cursive;font-size:.77rem}
+.f4{font-family:"Rock Salt",cursive;font-size:.64rem}
 .stage{position:relative;isolation:isolate;background:radial-gradient(ellipse 75% 60% at 50% -5%,rgba(255,255,255,.2),transparent 65%),radial-gradient(circle at 0% 55%,color-mix(in srgb,var(--ac) 42%,transparent),transparent 48%),radial-gradient(circle at 100% 55%,color-mix(in srgb,var(--tl) 26%,transparent),transparent 48%),radial-gradient(circle,rgba(255,255,255,.09) 1px,transparent 1.6px) 0 0/22px 22px,linear-gradient(180deg,#232f66 0%,#141c46 52%,#0a0d24 100%);border:2px solid var(--tl);border-radius:22px;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac),0 0 30px rgba(212,21,46,.35);display:flex;align-items:center;justify-content:center;padding:34px 14px 26px;text-align:center;min-height:200px}
 .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.4));border-radius:0 0 20px 20px;pointer-events:none;z-index:0}
 .stage>span{position:relative;z-index:1}
 .stage::before{content:"ON AIR";position:absolute;top:10px;left:12px;background:var(--ac);color:#fff;font:700 .8rem "Pixelify Sans",system-ui,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:99px}
-.stage .play{width:100%;max-width:560px;position:relative;z-index:1}
+.stage .play{width:100%;max-width:448px;position:relative;z-index:1}
 body.pop{background:#0b0b10;overflow:hidden}
 body.pop main{padding:12px}
 body.pop .stage{background:none;border:0;box-shadow:none;padding:0}
@@ -178,7 +184,7 @@ body.guiding #app{padding-bottom:280px}
 #cwrap>svg{width:100%;display:block;overflow:visible}
 #cpet{position:absolute;bottom:10px;width:84px;height:66px;pointer-events:none;z-index:0}
 #cpet svg,.play .pet svg{width:100%;height:100%;display:block;overflow:visible}
-.play .pet{position:absolute;left:62px;bottom:3px;width:58px;height:44px}
+.play .pet{position:absolute;left:50px;bottom:3px;width:46px;height:35px}
 @keyframes pBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes pWag{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes pSway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
@@ -295,12 +301,12 @@ var PREF={f:-1,k:-1};
 function loadPref(){try{var d=JSON.parse(ls("hs_ink")||"null");if(d){PREF.f=d.f>=0&&d.f<5?d.f|0:-1;PREF.k=d.k>=0&&d.k<INK.length?d.k|0:-1}}catch(e){}}
 function savePref(){ls("hs_ink",JSON.stringify(PREF))}
 function cardAttrs(f,k,r,na){if(PREF.f>=0)f=PREF.f;if(PREF.k>=0)k=PREF.k;return " class=\"play f"+(f|0)+(na?" na":"")+"\" style=\"color:"+INK[k|0]+";transform:rotate("+(+r||0)+"deg)\""}
-function fit(){document.querySelectorAll(".play").forEach(function(card){var ct=card.querySelector(".ct");if(!ct)return;
+function fit(){document.querySelectorAll(".play:not(.mini)").forEach(function(card){var ct=card.querySelector(".ct");if(!ct)return;
   card.style.removeProperty("--lh");ct.style.fontSize="";ct.style.marginTop="0";
   var base=parseFloat(getComputedStyle(ct).fontSize),ft=parseFloat(getComputedStyle(card).getPropertyValue("--ft"))||56;
   ct.style.display="none";var H=card.offsetHeight;ct.style.display="";
-  var sc=1,n=0,lh=29,av;
-  function apply(){lh=Math.max(15,Math.round(29*sc));card.style.setProperty("--lh",lh+"px");ct.style.fontSize=(base*sc)+"px";av=H-lh-ft}
+  var sc=1,n=0,lh=23,av;
+  function apply(){lh=Math.max(12,Math.round(23*sc));card.style.setProperty("--lh",lh+"px");ct.style.fontSize=(base*sc)+"px";av=H-lh-ft}
   apply();while(ct.offsetHeight>av&&sc>.58&&n<30){sc-=.03;apply();n++}
   var l=Math.round(ct.offsetHeight/lh),room=Math.floor(av/lh);ct.style.marginTop=Math.max(0,Math.floor((room-l)/2))*lh+"px"})}
 
@@ -319,16 +325,23 @@ function viewer(){var d=S.draft,open=S.room.submissions_open;if(S.room.require_l
 function filterPanel(){var r=S.room;function sec(k,title,desc,on){var list=S.filters.filter(function(f){return f.kind===k}).map(function(f){return f.word}).sort();return "<div class=\"box\"><div class=\"row\"><b>"+title+"</b><button data-a=\"tgl\" data-id=\""+k+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+desc+"</p><div class=\"row\"><input id=\"fw-"+k+"\" maxlength=\"40\" placeholder=\"Add a word or phrase\"><button data-a=\"addw\" data-id=\""+k+"\">Add</button></div>"+list.map(function(w){return "<span class=\"chip\">"+esc(w)+"<button data-a=\"delw\" data-id=\""+k+"\" data-w=\""+esc(w)+"\" aria-label=\"Remove "+esc(w)+"\">×</button></span>"}).join("")+"</div>"}
 return "<details class=\"fl\" data-keep=\"fopen\""+(S.fopen?" open":"")+"><summary>Word filters ("+S.filters.length+")</summary>"+sec("ban","Banned words","Cards with these words are discarded and sent to the moderator.",r.ban_on)+sec("censor","Censored words","Cards go through with the word masked, like b***h. Moderators still see the original.",r.censor_on)+"</details>"}
 function streamCtl(){var pv=S.cards.filter(function(c){return c.status==="previewing"})[0],live=S.cards.filter(function(c){return c.status==="revealed"})[0],n=S.cards.filter(function(c){return c.status==="pending"}).length;
-var h="<div class=\"row\"><button class=\"pri\" data-a=\"shownext\""+(pv||!n?" disabled":"")+">Show next card</button><button data-a=\"draw\""+(pv||!n?" disabled":"")+">Preview next card</button><span class=\"mut\">"+n+" waiting</span></div><p class=\"mut\">"+(pv?"Finish the preview below first: reject the card or turn it over.":"<b>Show next card</b> puts a random card on stream right away, so even you are surprised. <b>Preview next card</b> lets you read it privately first and reject it.")+"</p>";
+var h="<div class=\"row\"><button class=\"pri\" data-a=\"shownext\""+(pv||!n?" disabled":"")+">Show next card</button><span class=\"mut\">"+n+" waiting</span></div><p class=\"mut\">"+(pv?"Finish the preview below first: reject the card or turn it over.":"<b>Show next card</b> puts the next card on stream right away. Want to see what is coming first? The <b>Moderate</b> tab shows the next card and lets you remove it.")+"</p>";
 if(pv)h+="<div"+cardAttrs(pv.f,pv.k,pv.tilt,!showAv())+"><span class=\"tag\" style=\"color:#9a5b00\">Private preview: only you can see this</span><span class=\"ct\">"+esc(pv.display_body)+"</span>"+cardBadge(pv.avatar,pv.anon,pv.anon_av)+"</div><p class=\"mut\">From: "+(pv.anon&&!S.peek?"Anonymous":esc(pv.sender_name)+(pv.anon?" (sent anonymously)":""))+" &nbsp;<button data-a=\"peek\">"+(S.peek?"Hide sender":"Show sender")+"</button></p><div class=\"row\"><button data-a=\"reject\" data-id=\""+pv.id+"\">Reject</button><button class=\"pri\" data-a=\"reveal\" data-id=\""+pv.id+"\">Turn over for everyone</button></div>";
-if(live)h+="<div class=\"box\"><div class=\"row\"><span class=\"mut\">On stream now:</span> <span>"+esc(live.display_body)+"</span></div><div class=\"row\"><button class=\"pri\" data-a=\"clap\" data-id=\""+live.id+"\">\uD83D\uDC4F Great question!</button><button data-a=\"clear\">Clear from stream</button></div><p class=\"mut\">Great question plays applause on stream and gives the asker bonus XP.</p></div>";
+if(live)h+="<div class=\"box\"><div class=\"row\"><span class=\"mut\">On stream now:</span> <span>"+esc(live.display_body)+"</span></div><div class=\"row\"><button class=\"clapbtn\" data-a=\"clap\" data-id=\""+live.id+"\" aria-label=\"Great question! Play applause and give bonus XP\" title=\"Great question! Applause and bonus XP\">"+clapIcon(34)+"</button><button data-a=\"clear\">Clear from stream</button></div><p class=\"mut\">The clapping hands button plays applause and confetti on stream and gives the asker bonus XP.</p></div>";
 return h}
 var LBL={filtered:"Caught by banned words",rejected:"Rejected by host",removed:"Removed by moderator",revealed:"On stream now",done:"Shown on stream",previewing:"Host is previewing"};
 function sender(c){return S.rev[c.id]||!c.anon?"Sent by "+esc(c.sender_name):"Anonymous"}
+function nextCard(){var p=S.cards.filter(function(c){return c.status==="pending"});if(!p.length)return null;
+  var c=p.filter(function(x){return x.up_next})[0];if(c)return c;
+  if(!S.noNext)return undefined;
+  c=p.filter(function(x){return x.id===S.rv})[0];if(!c){c=p[Math.floor(Math.random()*p.length)];S.rv=c.id}return c}
+function ensureNext(){if(S.noNext||S.nextBusy||!S.room||!isStaff())return;var p=S.cards.filter(function(c){return c.status==="pending"});if(!p.length||p.some(function(x){return x.up_next}))return;
+  S.nextBusy=true;sb.rpc("up_next",{p_room:S.room.id}).then(function(r){S.nextBusy=false;if(r.error){S.noNext=true;render(true)}else sched()},function(){S.nextBusy=false})}
 function reviewBox(){var p=S.cards.filter(function(c){return c.status==="pending"});
-  if(!p.length)return "<h2>Review cards</h2><div class=\"box mut\">No cards waiting. New cards show up here to read one at a time.</div>";
-  var c=p.filter(function(x){return x.id===S.rv})[0];if(!c){c=p[Math.floor(Math.random()*p.length)];S.rv=c.id}
-  return "<h2>Review cards ("+p.length+" waiting)</h2><div"+cardAttrs(c.f,c.k,0,true)+"><span class=\"tag\">Review: only moderators see this</span><span class=\"ct\">"+esc(c.body)+"</span></div><p class=\"mut\">From: "+(c.anon&&!S.rev[c.id]?"Anonymous <button data-a=\"who\" data-id=\""+c.id+"\">Reveal sender</button>":esc(c.sender_name)+(c.anon?" (sent anonymously)":""))+"</p><div class=\"row\"><button data-a=\"rm\" data-id=\""+c.id+"\">Remove card</button>"+(c.src==="twitch"?"":"<button data-a=\"ban\" data-id=\""+c.sender_user+"\">Ban sender</button>")+"<button class=\"pri\" data-a=\"rvnext\""+(p.length>1?"":" disabled")+">Next card</button></div>"}
+  if(!p.length)return "<h2>Next card</h2><div class=\"box mut\">No cards waiting. New cards show up here to read before they go on stream.</div>";
+  var c=nextCard();
+  if(!c)return "<h2>Next card ("+p.length+" waiting)</h2><div class=\"box mut\">Choosing the next card…</div>";
+  return "<h2>Next card ("+p.length+" waiting)</h2><div"+cardAttrs(c.f,c.k,0,true).replace('class="play','class="play mini')+"><span class=\"ct\">"+esc(c.body)+"</span></div><p class=\"mut\">From: "+(c.anon&&!S.rev[c.id]?"Anonymous <button data-a=\"who\" data-id=\""+c.id+"\">Reveal sender</button>":esc(c.sender_name)+(c.anon?" (sent anonymously)":""))+"</p><div class=\"row\"><button data-a=\"rm\" data-id=\""+c.id+"\">Remove card</button>"+(c.src==="twitch"?"":"<button data-a=\"ban\" data-id=\""+c.sender_user+"\">Ban sender</button>")+"<button class=\"pri\" data-a=\"rvnext\""+(p.length>1?"":" disabled")+">Skip to another</button></div>"+(S.noNext?"":"<p class=\"mut\">This is the card <b>Show next card</b> will put on stream.</p>")}
 function mod(){var p=S.cards.filter(function(c){return c.status==="pending"}),f=S.cards.filter(function(c){return c.status==="filtered"}),d=S.cards.filter(function(c){return c.status==="done"||c.status==="rejected"||c.status==="removed"});
 var h=reviewBox()+"<h2>Pending cards ("+p.length+")</h2><div class=\"box\">"+(p.length?p.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+sender(c)+" · "+esc(c.src)+(c.anon&&!S.rev[c.id]?" · <button data-a=\"who\" data-id=\""+c.id+"\">Reveal sender</button>":"")+"</div></div><div class=\"row\"><button data-a=\"rm\" data-id=\""+c.id+"\">Remove</button>"+(c.src==="twitch"?"":"<button data-a=\"ban\" data-id=\""+c.sender_user+"\">Ban sender</button>")+"</div></div>"}).join(""):"<span class=\"mut\">The pile is empty. New cards show up here as they arrive.</span>")+"</div>";
 h+=filterPanel();
@@ -339,7 +352,7 @@ function streamUrl(){return S.token?base()+"#stream-"+S.token:""}
 function overlay(){var live=S.cards.filter(function(c){return c.status==="revealed"})[0],pl=player(),bottom=!!S.plBottom;
   var body="<h2>Stream</h2>"+streamCtl()+"<div class=\"row\"><button data-a=\"pop\">Pop out stream window</button><button data-a=\"set\" data-id=\"obs\">OBS link</button><button data-a=\"mpos\">Move music player "+(bottom?"to the top":"to the bottom")+"</button></div><h2>Preview</h2><p class=\"mut\">This is what viewers see. Only cards you turn over appear here.</p>"+stage(live);
   return bottom?body+pl:pl+body}
-function obsSet(){var u=streamUrl();return "<div class=\"box\"><b>OBS link</b><p class=\"mut\">Add this as a Browser Source in OBS (try 600 × 380). It stays hidden here. Press the button to copy it.</p><div class=\"row\"><input type=\"password\" readonly autocomplete=\"off\" data-lpignore=\"true\" aria-label=\"OBS link, hidden\" style=\"background:#000;color:#fff;letter-spacing:.2em\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\""+(u?"":" disabled")+">Copy OBS link</button></div><p class=\"mut\">Keep this link private. Anyone who has it can see what is on stream.</p><div class=\"row\"><button data-a=\"gstart\" data-id=\"obs\">Start the OBS guide</button></div></div>"}
+function obsSet(){var u=streamUrl();return "<div class=\"box\"><b>OBS link</b><p class=\"mut\">Add this as a Browser Source in OBS (try 480 × 320). It stays hidden here. Press the button to copy it.</p><div class=\"row\"><input type=\"password\" readonly autocomplete=\"off\" data-lpignore=\"true\" aria-label=\"OBS link, hidden\" style=\"background:#000;color:#fff;letter-spacing:.2em\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\""+(u?"":" disabled")+">Copy OBS link</button></div><p class=\"mut\">Keep this link private. Anyone who has it can see what is on stream.</p><div class=\"row\"><button data-a=\"gstart\" data-id=\"obs\">Start the OBS guide</button></div></div>"}
 function stage(c){return "<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.tilt,!showAv())+"><span class=\"ct\">"+esc(c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":esc(c.sender_name))+"</div>"+cardBadge(c.avatar,c.anon,c.anon_av)+"</div>":"<span>Waiting for the next card…</span>")+"</div>"}
 function streamView(){var c=S.shown;return (S.needSound?"<button class=\"snd\" data-a=\"snd\">\uD83D\uDD0A Click once to turn sound on</button>":"")+"<div class=\"stage\">"+(c?"<div"+cardAttrs(c.f,c.k,c.r,!(c.av||c.aa!=null))+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div>"+cardBadge(c.av,c.aa!=null,c.aa)+"</div>":"")+"</div>"}
 function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\">"+t+" <input type=\"color\" data-t=\""+k+"\" value=\""+T[k]+"\" aria-label=\""+t+"\"></label>"}
@@ -361,12 +374,12 @@ var GUIDES={
   {t:"Showing cards",go:{view:"overlay"},b:"On the <b>Stream</b> tab, <b>Show next card</b> puts a random card on stream right away, so you get surprised too. <b>Preview next card</b> lets you read it privately first. Press <b>Reject</b> to drop it, or <b>Turn over for everyone</b> to show it."},
   {t:"Banned vs censored words",go:{view:"mod"},b:"Open <b>Word filters</b>. A <b>banned word</b> keeps the whole card off the pile, and it waits under <b>Caught by filter</b> where you can restore it. A <b>censored word</b> lets the card through with the word masked, like b***h. Moderators still see the original."},
   {t:"Remove vs ban",go:{view:"mod"},b:"<b>Remove</b> only takes one card out. <b>Ban</b> also stops that person from rejoining while they use the same account. Guests can come back as a new guest, so turn on Require login if that happens."},
-  {t:"The Stream tab",go:{view:"overlay"},b:"This shows what viewers see. Only cards you turn over appear here. When someone asks a really good question, press <b>Great question!</b> to play applause on stream and give them bonus XP. <b>Pop out stream window</b> opens a clean window you can capture. The music player at the top plays songs from this page. Pause it if you use your own music. Your OBS link is in <b>Settings → OBS</b>, and the <b>OBS setup</b> guide walks you through it."},
+  {t:"The Stream tab",go:{view:"overlay"},b:"This shows what viewers see. Only cards you turn over appear here. When someone asks a really good question, press the <b>clapping hands</b> button to play applause and confetti on stream and give them bonus XP. <b>Pop out stream window</b> opens a clean window you can capture. The music player at the top plays songs from this page. Pause it if you use your own music. Your OBS link is in <b>Settings → OBS</b>, and the <b>OBS setup</b> guide walks you through it."},
   {t:"You're set",go:{set:"tutorial"},b:"That's the tour. The <b>OBS setup</b> and <b>Twitch chat setup</b> guides walk you through those one step at a time."}]},
  obs:{host:1,t:"OBS setup",d:"Put the card on your stream as a Browser Source.",steps:[
   {t:"Copy your OBS link",go:{set:"obs"},b:"In <b>Settings → OBS</b>, press <b>Copy OBS link</b>. The link stays hidden on screen. Keep it private, because anyone with it can see what's on stream."},
   {t:"Add a Browser Source",go:{set:"obs"},b:"In OBS, press <b>+</b> under <b>Sources</b>, choose <b>Browser</b>, and name it Hot Seat. Paste the link into <b>URL</b>."},
-  {t:"Set the size",go:{set:"obs"},b:"Set <b>Width 600</b> and <b>Height 380</b>, press OK, then drag it where you want it in your scene. A card shows only when you turn one over."},
+  {t:"Set the size",go:{set:"obs"},b:"Set <b>Width 480</b> and <b>Height 320</b>, press OK, then drag it where you want it in your scene. A card shows only when you turn one over."},
   {t:"Test it",go:{view:"overlay"},b:"On the <b>Stream</b> tab, press <b>Show next card</b>. It should appear in OBS. <b>Clear from stream</b> removes it."},
   {t:"No Browser Source?",go:{view:"overlay"},b:"Press <b>Pop out stream window</b> and use <b>Window Capture</b> in OBS on that window instead."}]},
  twitch:{host:1,t:"Twitch chat setup",d:"Let chat send cards with a command like !ask.",steps:[
@@ -376,7 +389,7 @@ var GUIDES={
   {t:"Add the help command",go:{set:"room"},b:"Twitch only lets bots post in chat. Open <b>Help message for your chat</b>, copy it, and add it as a custom command in Nightbot or StreamElements, using your help word."},
   {t:"Try it",go:{view:"mod"},b:"Type your question command in your own chat. The card shows up under <b>Pending cards</b> here."}]},
  mods:{mod:1,t:"Moderator guide",d:"Keeping the pile clean.",steps:[
-  {t:"Pending cards",go:{view:"mod"},b:"New cards land under <b>Pending cards</b>. <b>Review cards</b> at the top shows them one at a time like flash cards. <b>Remove</b> takes one out. <b>Reveal sender</b> shows who sent an anonymous card."},
+  {t:"Pending cards",go:{view:"mod"},b:"New cards land under <b>Pending cards</b>. <b>Next card</b> at the top shows the card that will go on stream next, like a small flash card. <b>Skip to another</b> picks a different one. <b>Remove</b> takes one out. <b>Reveal sender</b> shows who sent an anonymous card."},
   {t:"Banned vs censored words",go:{view:"mod"},b:"A <b>banned word</b> keeps the whole card out and it waits under <b>Caught by filter</b>, where you can restore it. A <b>censored word</b> lets the card through with the word masked, like b***h."},
   {t:"Banning someone",go:{view:"mod"},b:"<b>Ban sender</b> stops that person from rejoining while they use the same account. Only the host can ban other moderators."}]},
  play:{t:"How to play",d:"Sending cards to a streamer.",steps:[
@@ -453,7 +466,7 @@ async function loadAll(){
     if(!a[2].error)S.bans=a[2].data||[];
     if(a[3]&&a[3].data)S.token=a[3].data.token;
   }else{S.cards=[];S.filters=[];S.bans=[]}
-  syncTheme();ensureRealtime();
+  syncTheme();ensureRealtime();ensureNext();
   var sig=JSON.stringify([Object.assign({},S.room,{host_seen:0}),S.members,S.cards,S.filters,S.token,S.bans,S.guest,S.showLogin]);
   if(sig!==S.sig){S.sig=sig;if(!S.charOpen)render()}
 }
@@ -491,7 +504,19 @@ function saveVol(){ls("hs_vol",JSON.stringify(VOL))}
 function sfxLevel(){return VOL.m/100*VOL.s/100}
 function musicLevel(){return VOL.m/100*VOL.u/100}
 function audioCtx(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch(e){}return AC}
-function applause(){var lv=sfxLevel();if(lv<=0||(MU.bgm&&document.hidden))return false;var ac=audioCtx();if(!ac)return false;if(ac.state!=="running"){if(S.screen==="stream"){S.needSound=true;render(true)}return false}
+var SFX={a:null,k:0,dead:false};
+function clapIcon(sz){return "<svg viewBox=\"0 0 48 48\" width=\""+sz+"\" height=\""+sz+"\" fill=\"currentColor\" aria-hidden=\"true\"><g stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M24 3.5v5.5\"/><path d=\"M11.5 7.5l3.2 4.5\"/><path d=\"M36.5 7.5l-3.2 4.5\"/></g><g transform=\"translate(3.2 0) rotate(-17 17 31)\"><path d=\"M10 22.5a3 3 0 016 0V16a3 3 0 016 0v14.5c0 6.4-4 11-9.6 11C8.6 41.5 6 37.8 6 33.5V26a3 3 0 013-3 3 3 0 011 .2z\"/></g><g transform=\"translate(-3.2 0) rotate(17 31 31)\"><path d=\"M38 22.5a3 3 0 00-6 0V16a3 3 0 00-6 0v14.5c0 6.4 4 11 9.6 11 3.8 0 6.4-3.7 6.4-8V26a3 3 0 00-3-3 3 3 0 00-1 .2z\"/></g></svg>"}
+function sfxCands(){var o=[],dirs=["sfx/","Sfx/","SFX/","sounds/","Sounds/","sound effects/","Sound Effects/",""],nm=["clapping","Clapping"],ex=["wav","WAV"];
+  dirs.forEach(function(d){nm.forEach(function(n){ex.forEach(function(e){o.push(d.split("/").map(encodeURIComponent).join("/")+n+"."+e)})})});return o}
+function sfxInit(){if(SFX.a||SFX.dead)return;var c=sfxCands(),a=new Audio();a.preload="auto";
+  a.addEventListener("error",function(){if(SFX.k<c.length-1){SFX.k++;a.src=c[SFX.k]}else{SFX.dead=true;SFX.a=null}});
+  SFX.a=a;a.src=c[0]}
+function applause(){var lv=sfxLevel();if(lv<=0||(MU.bgm&&document.hidden))return false;
+  sfxInit();var a=SFX.a;
+  if(a&&!SFX.dead){a.volume=Math.min(1,lv);try{a.currentTime=0}catch(e){}var pr=a.play();
+    if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==="NotAllowedError"){if(S.screen==="stream"){S.needSound=true;render(true)}}else if(e&&e.name!=="AbortError"){applauseSynth(lv)}});return true}
+  return applauseSynth(lv)}
+function applauseSynth(lv){var ac=audioCtx();if(!ac)return false;if(ac.state!=="running"){if(S.screen==="stream"){S.needSound=true;render(true)}return false}
   var D=3,t0=ac.currentTime+.03,out=ac.createGain();
   out.gain.setValueAtTime(.0001,t0);out.gain.linearRampToValueAtTime(.85*lv,t0+.15);out.gain.setValueAtTime(.85*lv,t0+.45);out.gain.linearRampToValueAtTime(0,t0+D);out.connect(ac.destination);
   var len=Math.floor(ac.sampleRate*.065),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
@@ -504,8 +529,15 @@ function applause(){var lv=sfxLevel();if(lv<=0||(MU.bgm&&document.hidden))return
     if(ac.createStereoPanner){var pn=ac.createStereoPanner();pn.pan.value=Math.random()*1.4-.7;g.connect(pn);pn.connect(out)}else g.connect(out);
     src.start(t0+t);t+=(.45+Math.random()*1.1)/rate}
   return true}
-function clapFx(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;var st=document.querySelector(".stage");if(!st)return;
-  for(var i=0;i<9;i++){var e=document.createElement("span");e.className="clapfx";e.textContent="\uD83D\uDC4F";e.style.left=(8+Math.random()*80)+"%";e.style.animationDelay=(Math.random()*1.1)+"s";e.style.fontSize=(1.3+Math.random()*1.1)+"rem";st.appendChild(e);(function(x){setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x)},4200)})(e)}}
+function clapFx(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  var W=window.innerWidth,H=window.innerHeight,box=document.createElement("div");box.className="cf-box";document.body.appendChild(box);
+  var cols=["#ff4d6d","#ffd166","#06d6a0","#4cc9f0","#b388ff","#ff9f1c","#ffffff"],R=Math.random;
+  function piece(){var e=document.createElement("i"),w=6+R()*7,h=w*(.5+R()*1.1);e.style.cssText="width:"+w+"px;height:"+h+"px;background:"+cols[Math.floor(R()*cols.length)]+";border-radius:"+(R()<.3?"50%":"2px");box.appendChild(e);return e}
+  for(var i=0;i<70;i++){var e=piece(),x0=R()*W,dx=(R()-.5)*180,rot=(360+R()*720)*(R()<.5?-1:1);
+    e.animate([{transform:"translate("+x0+"px,-30px) rotate(0deg)",opacity:1},{transform:"translate("+(x0+dx)+"px,"+(H+40)+"px) rotate("+rot+"deg)",opacity:1}],{duration:2400+R()*2400,delay:R()*700,easing:"cubic-bezier(.3,.6,.5,1)",fill:"forwards"})}
+  for(var j=0;j<50;j++){var f=piece(),sx=W*(j%2?.25:.75),sy=H*.82,px=sx+(R()-.5)*W*.5,py=H*(.12+R()*.3),ex=px+(R()-.5)*120,rt=(360+R()*540)*(R()<.5?-1:1);
+    f.animate([{transform:"translate("+sx+"px,"+sy+"px) rotate(0deg)",opacity:1,offset:0},{transform:"translate("+px+"px,"+py+"px) rotate("+rt/2+"deg)",opacity:1,offset:.38,easing:"cubic-bezier(.3,.6,.5,1)"},{transform:"translate("+ex+"px,"+(H+40)+"px) rotate("+rt+"deg)",opacity:1,offset:1}],{duration:2800+R()*1800,delay:R()*250,easing:"cubic-bezier(.2,.7,.4,1)",fill:"forwards"})}
+  setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box)},6200)}
 function clapNow(){S.needSound=false;applause();clapFx()}
 /* ---------- music player ---------- */
 var PL=[{id:"lovely-morning",name:"Lovely Morning",src:"music/lovely-morning.mp3",alt:["music/Lovely_Morning.mp3","music/lovely_morning.mp3","music/Lovely-Morning.mp3","Lovely_Morning.mp3","lovely-morning.mp3"],dur:115},{id:"lovely-night",name:"Lovely Night",src:"music/lovely-night.mp3",alt:["music/Lovely_Night.mp3","music/lovely_night.mp3","music/Lovely-Night.mp3","Lovely_Night.mp3","lovely-night.mp3"],dur:135},{id:"window-light",name:"Window Light",src:"music/window-light.mp3",alt:["music/Window_Light.mp3","music/window_light.mp3","music/Window-Light.mp3","Window_Light.mp3","window-light.mp3"],dur:64},{id:"night-sky",name:"Night Sky",src:"music/night-sky.mp3",alt:["music/Night_Sky.mp3","music/night_sky.mp3","music/Night-Sky.mp3","Night_Sky.mp3","night-sky.mp3"],dur:160}];
@@ -667,7 +699,7 @@ async function act(a,id,b){
   case "mpop":{var pw=null;try{pw=window.open(base()+"#mplayer","hs_mplayer","width=640,height=470")}catch(e){}if(!pw)toast("Pop-up blocked. Allow pop-ups for this site.");return}
   case "shownext":{r=await rpc("draw_card",{p_room:rm});if(!r.ok)return;if(!r.data||!r.data.id){toast("No cards waiting yet");break}r=await rpc("reveal_card",{p_card:+r.data.id});if(r.ok)toast("Card is on stream");S.peek=false;break}
   case "mpos":S.plBottom=!S.plBottom;ls("hs_plpos",S.plBottom?"b":"t");return render(true);
-  case "rvnext":{var rp=S.cards.filter(function(c){return c.status==="pending"&&c.id!==S.rv});if(rp.length)S.rv=rp[Math.floor(Math.random()*rp.length)].id;return render(true)}
+  case "rvnext":{if(!S.noNext){var sr=await sb.rpc("skip_next",{p_room:rm});if(sr.error){S.noNext=true}else{await loadAll();return}}var rp=S.cards.filter(function(c){return c.status==="pending"&&c.id!==S.rv});if(rp.length)S.rv=rp[Math.floor(Math.random()*rp.length)].id;return render(true)}
   case "mpp":muToggle();return;
   case "mnx":muStep(1);return;
   case "mpv":muStep(-1);return;
@@ -1110,8 +1142,8 @@ function popBoot(){document.title="Hot Seat Music";document.body.className="mpop
   sync();setInterval(sync,250)}
 async function boot(){
   if(MPOP){popBoot();return}
-  if(STREAM){S.screen="stream";render(true);if(sb){pollStream();setInterval(function(){if(!document.hidden)pollStream()},2000)}return}
-  loadTheme();loadPref();loadVol();loadPl();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
+  if(STREAM){S.screen="stream";loadVol();loadPref();loadPl();sfxInit();render(true);if(sb){pollStream();setInterval(function(){if(!document.hidden)pollStream()},2000)}return}
+  loadTheme();loadPref();loadVol();loadPl();sfxInit();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
   if(!sb){S.screen="start";S.err="Could not load the game. Check your connection and refresh.";render(true);return}
   try{
     var g=await sb.auth.getSession(),s=g.data&&g.data.session;
