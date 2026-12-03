@@ -69,6 +69,8 @@ body.pop .stage{background:none;border:0;box-shadow:none;padding:0}
 body.pop .stage::before{display:none}
 #acct{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 0}
 #acct .mut{margin-right:auto}
+#acct .cog{padding:7px 9px;line-height:0}#acct .cog svg{width:22px;height:22px;fill:currentColor}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stabs button.on{outline:2px solid var(--ac,currentColor)}
 .lg{border-left-color:var(--tl)}
 #cstage{position:relative;height:350px;overflow:hidden;border:2px solid var(--tl);border-radius:20px;margin:10px 0;background:radial-gradient(circle at 50% 30%,#1c2557,#07070d)}
 #cstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#10142b,#0a0c1c);border-top:2px solid rgba(232,185,74,.35)}
@@ -98,7 +100,7 @@ var $=function(s){return document.querySelector(s)};
 var H=location.hash,STREAM=(H.match(/^#stream-([0-9a-fA-F-]{36})/)||[])[1],JC=(H.match(/^#join-([A-Za-z]{5})/)||[])[1]||"";
 var sb=window.supabase?window.supabase.createClient(CFG.url,CFG.key):null;
 var S={screen:"loading",view:"room",uid:null,room:null,members:[],cards:[],filters:[],token:null,peek:false,rev:{},err:"",
-  draft:{text:"",name:"",anon:false},user:null,guest:true,av:null,charOpen:false,cmot:"walk",cfacing:1,ctab:"look",acctName:"",showLogin:false,sent:"",bans:[],start:{code:JC.toUpperCase(),name:""},shown:null,sig:"",ssig:"",dirty:false,ch:null,rtFor:null,busy:false,
+  draft:{text:"",name:"",anon:false},user:null,guest:true,av:null,charOpen:false,cmot:"walk",cfacing:1,ctab:"look",acctName:"",setOpen:false,stab:"account",fromSet:false,showLogin:false,sent:"",bans:[],start:{code:JC.toUpperCase(),name:""},shown:null,sig:"",ssig:"",dirty:false,ch:null,rtFor:null,busy:false,
   theme:{preset:"stage",base:"stage",bg:"#0b0b14",sf:"#151a36",ac:"#d4152e",tl:"#e8b94a",pat:"stars",ink:"#f3ece0",img:"",dim:65}};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
@@ -160,11 +162,12 @@ function fit(){document.querySelectorAll(".play .ct").forEach(function(ct){ct.st
 function loginPanel(){
   if(!S.guest)return "<div class=\"box lg\"><b>Logged in as "+esc(S.acctName||"your account")+"</b><p class=\"mut\">Your theme and settings are saved to this account.</p><button data-a=\"logout\">Log out</button></div>";
   return "<div class=\"box lg\"><b>Log in to save your progress</b><p class=\"mut\">Guests can always play. Logging in keeps your theme and settings on every device"+(S.room?" and lets hosts who require login let you in":"")+".</p><button class=\"pri\" data-a=\"twitch\">Log in with Twitch</button><div class=\"row\"><input id=\"em\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"Or use your email\" value=\""+esc(S.sent)+"\"><button data-a=\"email\">Email me a link</button></div>"+(S.sent?"<p class=\"mut\">Check "+esc(S.sent)+" for your login link. It can take a minute.</p>":"")+"</div>"}
-function acctBar(){if(STREAM)return "";return "<div id=\"acct\"><span class=\"mut\">"+(S.guest?"Playing as a guest":"Logged in as "+esc(S.acctName||"you"))+"</span><button data-a=\"char\">Character</button><button data-a=\"acct\">"+(S.guest?"Log in":"Account")+"</button></div>"+(S.showLogin?loginPanel():"")}
+var COG="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z\"/></svg>";
+function acctBar(){if(STREAM)return "";return "<div id=\"acct\"><span class=\"mut\">"+(S.guest?"Playing as a guest":"Logged in as "+esc(S.acctName||"you"))+"</span><button class=\"cog\" data-a=\"set\" aria-label=\"Settings\" title=\"Settings\">"+COG+"</button></div>"+(S.showLogin?loginPanel():"")}
 function start(){return "<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Write the questions. The streamer picks what goes on stream.</p>"+(S.err?"<div class=\"err\">"+esc(S.err)+"</div>":"")+"<button class=\"pri big\" data-a=\"host\">Host a game</button><div class=\"box\"><b>Join a game</b><input id=\"jc\" placeholder=\"Room code\" maxlength=\"5\" autocapitalize=\"characters\" autocomplete=\"off\" value=\""+esc(S.start.code)+"\"><input id=\"jn\" placeholder=\"Your name\" maxlength=\"20\" autocomplete=\"nickname\" value=\""+esc(S.start.name)+"\"><button class=\"pri\" data-a=\"join\">Join</button></div></div>"}
 function people(){var o=S.members.filter(function(m){return m.role!=="host"});return o.length?o.map(function(p){var isMod=p.role==="mod";return "<div class=\"item\"><div><b>"+esc(p.name)+"</b><div class=\"mut\">"+(isMod?(p.plays?"Moderator + player":"Moderator only"):"Player")+"</div></div><div class=\"row\"><button data-a=\"pm\" data-id=\""+p.user_id+"\" aria-pressed=\""+isMod+"\" class=\""+(isMod?"on":"")+"\">Moderator</button>"+(isMod?"<button data-a=\"pp\" data-id=\""+p.user_id+"\" aria-pressed=\""+p.plays+"\" class=\""+(p.plays?"on":"")+"\">Also plays</button>":"")+"<button data-a=\"pr\" data-id=\""+p.user_id+"\" aria-label=\"Remove "+esc(p.name)+"\">×</button><button data-a=\"ban\" data-id=\""+p.user_id+"\" aria-label=\"Ban "+esc(p.name)+"\">Ban</button></div></div>"}).join(""):"<span class=\"mut\">Waiting for players. Share the code or link above.</span>"}
 function banBox(){var b=S.bans||[];if(!b.length)return "";return "<div class=\"box\"><b>Banned ("+b.length+")</b>"+b.map(function(x){return "<div class=\"item\"><div>"+esc(x.name)+"</div><button data-a=\"unban\" data-id=\""+x.user_id+"\">Unban</button></div>"}).join("")+"</div>"}
-function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"code\">"+r.code+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div><div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div><div class=\"box\"><div class=\"row\"><b>Require login to join and ask</b><button data-a=\"rl\" aria-pressed=\""+!!r.require_login+"\" class=\""+(r.require_login?"on":"")+"\">"+(r.require_login?"On":"Off")+"</button></div><p class=\"mut\">"+(r.require_login?"Guests are blocked. Everyone logs in with Twitch or email first, so a ban follows their account.":"Guests can play. Turn this on if you want everyone to log in, for example after harassment.")+"</p></div>"+banBox()+twBox()+"<h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
+function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"code\">"+r.code+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div><div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div><div class=\"box\"><div class=\"row\"><span>Login rules, Twitch chat and look of the room are in Settings.</span><button data-a=\"set\" data-id=\"room\">Open settings</button></div></div>"+banBox()+"<h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
 function viewer(){var d=S.draft,open=S.room.submissions_open;if(S.room.require_login&&S.guest)return "<h2>Log in to send a card</h2><div class=\"box\"><p>The host asks everyone to log in before sending questions.</p></div>"+(S.showLogin?"":loginPanel());return "<h2>Send a card</h2><div class=\"box\">"+(open?"":"<div class=\"err\">The host has paused new questions.</div>")+"<textarea id=\"q\" rows=\"4\" maxlength=\"300\" placeholder=\"Ask the streamer anything\">"+esc(d.text)+"</textarea><div class=\"mut\" id=\"cc\">"+d.text.length+" / 300</div><div class=\"row\"><input id=\"nm\" maxlength=\"20\" placeholder=\"Your name\" value=\""+esc(d.name)+"\"><label class=\"chk\"><input type=\"checkbox\" id=\"an\""+(d.anon?" checked":"")+"> Send anonymously</label></div><button class=\"pri\" data-a=\"submit\""+(open?"":" disabled")+">Send card</button></div>"}
 function filterPanel(){var r=S.room;function sec(k,title,desc,on){var list=S.filters.filter(function(f){return f.kind===k}).map(function(f){return f.word}).sort();return "<div class=\"box\"><div class=\"row\"><b>"+title+"</b><button data-a=\"tgl\" data-id=\""+k+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+desc+"</p><div class=\"row\"><input id=\"fw-"+k+"\" maxlength=\"40\" placeholder=\"Add a word or phrase\"><button data-a=\"addw\" data-id=\""+k+"\">Add</button></div>"+list.map(function(w){return "<span class=\"chip\">"+esc(w)+"<button data-a=\"delw\" data-id=\""+k+"\" data-w=\""+esc(w)+"\" aria-label=\"Remove "+esc(w)+"\">×</button></span>"}).join("")+"</div>"}
 return "<h2>Filters</h2>"+sec("ban","Banned words","Cards with these words are discarded and sent to the moderator.",r.ban_on)+sec("censor","Censored words","Cards go through with the word masked, like b***h. Moderators still see the original.",r.censor_on)}
@@ -189,20 +192,33 @@ function streamView(){var c=S.shown;return "<div class=\"stage\">"+(c?"<div"+car
 function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\">"+t+" <input type=\"color\" data-t=\""+k+"\" value=\""+T[k]+"\" aria-label=\""+t+"\"></label>"}
 return "<h2>Theme</h2><div class=\"box\"><b>Presets</b><div class=\"row\">"+Object.keys(PRE).map(function(k){return "<button data-a=\"preset\" data-id=\""+k+"\" class=\""+(T.preset===k?"on":"")+"\">"+PRE[k].n+"</button>"}).join("")+"</div></div><div class=\"box\"><b>Colors</b><div class=\"row\">"+sw("ac","Accent")+sw("tl","Highlight")+sw("bg","Background")+sw("sf","Panels")+sw("ink","Text")+"<button data-a=\"reset\">Reset to preset</button></div></div><div class=\"box\"><b>Background</b><div class=\"row\">"+[["horror","Horror"],["hallow","Halloween"],["xmas","Christmas"],["newyear","Fireworks"],["bday","Party"],["anniv","Hearts"],["pond","Pond"],["snow","Snow"],["confetti","Confetti"],["stars","Stars"],["grid","Grid"],["dots","Dots"],["lines","Scanlines"],["none","Plain"]].map(function(p){return "<button data-a=\"pat\" data-id=\""+p[0]+"\" class=\""+(T.pat===p[0]?"on":"")+"\">"+p[1]+"</button>"}).join("")+"</div><div class=\"row\"><label class=\"chk\">Your own image <input type=\"file\" id=\"bgf\" accept=\"image/*\"></label>"+(T.img?"<button data-a=\"bgclear\">Remove image</button>":"")+"</div>"+(T.img?"<label class=\"chk\">Dim image <input type=\"range\" min=\"20\" max=\"95\" data-t=\"dim\" value=\""+T.dim+"\"></label>":"")+"<p class=\"mut\">Colors and backgrounds are shared with everyone in the room. A custom image stays on this device.</p></div>"}
 
+/* ---------- settings ---------- */
+function stabs(){var t=[["account","Account"]];if(S.room&&isHost()){t.push(["look","Appearance"]);t.push(["room","Room"])}return t}
+function acctInfo(){if(S.guest)return loginPanel();var u=S.user||{},pv=(u.app_metadata&&u.app_metadata.provider)||"",em=u.email||"";
+  return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account.</p><div class=\"row\"><button data-a=\"setchar\">Edit character</button><button data-a=\"logout\">Log out</button></div></div>"}
+function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"><div class=\"row\"><b>"+t+"</b><button data-a=\""+a+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+d+"</p></div>"}
+  return tg("rl",!!r.require_login,"Require login to join and ask",r.require_login?"Guests are blocked. Everyone logs in with Twitch or email first, so a ban follows their account.":"Guests can play. Turn this on if you want everyone to log in, for example after harassment.")
+  +tg("cc",!!r.allow_creator_content,"Allow other creators' content","Lets cards, themes and other items made by community creators be used in this room. Saved now, and takes effect when creator content is added to the game.")
+  +twBox()}
+function settingsView(){var t=stabs();if(!t.some(function(x){return x[0]===S.stab}))S.stab="account";
+  var body=S.stab==="account"?acctInfo():S.stab==="look"?themeView():roomSet();
+  return "<div class=\"row\"><button data-a=\"sdone\">← Back</button><h2 style=\"margin:0\">Settings</h2></div><div class=\"stabs\">"+t.map(function(x){return "<button data-a=\"stab\" data-id=\""+x[0]+"\" class=\""+(S.stab===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>"+body}
+
 /* ---------- navigation and rendering ---------- */
-var VIEWS=[["room","Lobby"],["host","Play"],["mod","Moderate"],["overlay","Stream"],["viewer","Ask"],["theme","Theme"]];
-function allowed(){var m=me();if(!m)return ["viewer"];if(m.role==="host")return ["room","host","mod","overlay","theme"];var a=[];if(m.role==="mod")a.push("mod");if(m.role!=="mod"||m.plays)a.push("viewer");return a}
+var VIEWS=[["room","Lobby"],["host","Play"],["mod","Moderate"],["overlay","Stream"],["viewer","Ask"]];
+function allowed(){var m=me();if(!m)return ["viewer"];if(m.role==="host")return ["room","host","mod","overlay"];var a=[];if(m.role==="mod")a.push("mod");if(m.role!=="mod"||m.plays)a.push("viewer");return a}
 function render(force){
   var ae=document.activeElement;
   if(!force&&ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")&&!ae.readOnly&&["color","range","file","checkbox"].indexOf(ae.type)<0){S.dirty=true;return}
   S.dirty=false;
   if(STREAM){document.body.className="pop";$("#nav").innerHTML="";$("#app").innerHTML=streamView();fit();if(document.fonts)document.fonts.ready.then(fit);return}
   if(S.screen==="loading"){$("#nav").innerHTML="";$("#app").innerHTML="<div class=\"hero\"><h1>Hot Seat</h1><p class=\"mut\">Connecting…</p></div>";return}
+  if(S.setOpen&&!S.charOpen){$("#nav").innerHTML="";$("#app").innerHTML=settingsView();return}
   if(S.charOpen){$("#nav").innerHTML="";$("#app").innerHTML=acctBar()+charView();charBind();return}
   if(S.screen==="start"||!S.room){$("#nav").innerHTML="";$("#app").innerHTML=acctBar()+start();return}
   var al=allowed();if(al.indexOf(S.view)<0)S.view=al[0];
   $("#nav").innerHTML=VIEWS.filter(function(v){return al.indexOf(v[0])>-1}).map(function(v){return "<button data-v=\""+v[0]+"\" class=\""+(S.view===v[0]?"on":"")+"\">"+v[1]+"</button>"}).join("");
-  var fn={room:lobby,host:host,mod:mod,overlay:overlay,viewer:viewer,theme:themeView}[S.view];
+  var fn={room:lobby,host:host,mod:mod,overlay:overlay,viewer:viewer}[S.view];
   $("#app").innerHTML=acctBar()+fn()+"<p class=\"mut\" style=\"margin-top:28px\">Room "+esc(S.room.code)+" · <button data-a=\"leave\">Leave room</button></p>";
   fit();if(document.fonts)document.fonts.ready.then(fit);
 }
@@ -250,7 +266,7 @@ async function enter(roomId){
   if(isHost()&&ls("hs_twauto")==="1"&&twChan(TW.ch)&&!TW.want)twStart(TW.ch);
   if(isHost()){var th=ls("hs_theme");if(!r.data.theme&&th)shareTheme()}
   await loadAll();render(true);return true}
-function leaveRoom(msg){twStop(true);ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.members=[];S.cards=[];S.filters=[];S.bans=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
+function leaveRoom(msg){twStop(true);S.setOpen=false;ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.members=[];S.cards=[];S.filters=[];S.bans=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
 
 /* ---------- stream window ---------- */
 async function pollStream(){var r=await sb.rpc("get_stream",{p_token:STREAM});if(r.error)return;var d=r.data&&r.data.text?r.data:null,sig=JSON.stringify(d);if(sig!==S.ssig){S.ssig=sig;S.shown=d;render(true)}}
@@ -263,8 +279,12 @@ async function act(a,id,b){
   case "join":{var code=($("#jc").value||"").trim().toUpperCase(),nm=($("#jn").value||"").trim();S.start.code=code;S.start.name=nm;if(code.length!==5)return toast("Enter the 5-letter room code");if(!nm)return toast("Enter your name");r=await rpc("join_room",{p_code:code,p_name:nm});if(r.ok){S.err="";S.draft.name=nm;await enter(r.data.room_id)}else{S.err=r.error.message;render(true)}return}
   case "leave":return leaveRoom("");
   case "acct":S.showLogin=!S.showLogin;return render(true);
+  case "set":S.setOpen=true;S.showLogin=false;if(id&&stabs().some(function(x){return x[0]===id}))S.stab=id;return render(true);
+  case "sdone":S.setOpen=false;return render(true);
+  case "stab":S.stab=id;return render(true);
+  case "setchar":S.fromSet=true;S.setOpen=false;S.charOpen=true;S.showLogin=false;return render(true);
   case "char":S.charOpen=true;S.showLogin=false;return render(true);
-  case "cdone":S.charOpen=false;return render(true);
+  case "cdone":S.charOpen=false;if(S.fromSet){S.fromSet=false;S.setOpen=true}return render(true);
   case "cb":S.av.b=id==="f"?"f":"m";return avChanged();
   case "cs":S.av.s=clampI(id,7);return avChanged();
   case "chc":S.av.h=clampI(id,7);return avChanged();
@@ -279,6 +299,7 @@ async function act(a,id,b){
   case "logout":return logout();
   case "rl":await rpc("set_require_login",{p_room:rm,p_on:!S.room.require_login});break;
   case "ban":{var bm=S.members.filter(function(x){return x.user_id===id})[0],bc=S.cards.filter(function(x){return x.sender_user===id})[0],bn=(bm&&bm.name)||(bc&&bc.sender_name)||"this person";if(!confirm("Ban "+bn+"? They can't rejoin this room while logged in to the same account."))return;await rpc("ban_member",{p_room:rm,p_user:id});break}
+  case "cc":await rpc("set_allow_creators",{p_room:rm,p_on:!S.room.allow_creator_content});break;
   case "unban":await rpc("unban_member",{p_room:rm,p_user:id});break;
   case "twgo":{if(TW.want){twStop()}else{var tc=twChan(($("#twch")||{}).value);if(!tc)return toast("Enter your Twitch channel name");twStart(tc)}return render(true)}
   case "twcmd":case "twdef":{var d=b.dataset.a==="twdef"?{ask:TWDEF.ask,anon:TWDEF.anon,help:TWDEF.help}:(TW.d||TW.cmd),n={};
