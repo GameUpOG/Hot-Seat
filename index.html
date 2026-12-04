@@ -162,9 +162,10 @@ body.drawer-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.play .bk{display:none}}
 .play.bkc{background:#fffdf5!important;min-height:0}
 .artbox .artw{position:relative;width:100%;max-width:448px;aspect-ratio:3/2;margin:8px auto;border-radius:6px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.5);touch-action:none;background:#fffdf5}
-.artbox .artw.fr{background:linear-gradient(#e4574a,#e4574a) 0 20px/100% 2px no-repeat,repeating-linear-gradient(to bottom,transparent 0 21px,#c5d8ea 21px 22px),#fffdf5}
+.artbox .artw .play{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;margin:0;aspect-ratio:auto;border-radius:0;box-shadow:none}
+.artbox .artw .play::before{display:none}
+body.pop .play{aspect-ratio:3/2}
 .artbox .artw canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.artbox .artpv{position:absolute;left:14px;right:14px;top:22px;bottom:6px;overflow:hidden;font:1rem/22px system-ui,sans-serif;color:#2a3a8f;opacity:.55;pointer-events:none;word-break:break-word}
 .artbox .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .artbox .tools button{min-height:36px;padding:5px 10px}
 .artbox .sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
@@ -341,7 +342,7 @@ S.art={f:"",b:""};S.artH={f:[""],b:[""]};S.aside="f";
 function artBox(){if(S.room.allow_art===false||S.noArt)return "";var sd=S.aside,cols=["#1d3b8b","#111111","#d62828","#f77f00","#fcbf49","#2a9d8f","#4361ee","#7b2cbf","#f06595","#8d5524","#ffffff"],
  T=[["pen","Pen"],["pencil","Pencil"],["eraser","Eraser"],["line","Line"],["rect","Box"],["ellipse","Circle"],["tri","Triangle"],["star","Star"],["heart","Heart"]];
  function tb(a,id,t,on){return "<button data-a=\""+a+"\" data-id=\""+id+"\" aria-pressed=\""+!!on+"\" class=\""+(on?"on":"")+"\">"+t+"</button>"}
- return "<div class=\"artbox\"><b>Decorate your card</b> <span class=\"mut\">(optional)</span><div class=\"row\">"+tb("aside","f","Front",sd==="f")+tb("aside","b","Back",sd==="b")+"</div><div class=\"artw "+(sd==="f"?"fr":"bk")+"\">"+(sd==="f"?"<div class=\"artpv\" id=\"artpv\">"+esc(S.draft.text)+"</div>":"")+"<canvas id=\"artc\" width=\"360\" height=\"240\" aria-label=\"Drawing pad for the "+(sd==="f"?"front":"back")+" of your card\"></canvas></div>"+
+ return "<div class=\"artbox\"><b>Decorate your card</b> <span class=\"mut\">(optional)</span><div class=\"row\">"+tb("aside","f","Front",sd==="f")+tb("aside","b","Back",sd==="b")+"</div><div class=\"artw "+(sd==="f"?"fr":"bk")+"\">"+(sd==="f"?"<div"+cardAttrs(0,0,0,true)+"><span class=\"ct\" id=\"artpv\">"+esc(S.draft.text)+"</span></div>":"")+"<canvas id=\"artc\" width=\"360\" height=\"240\" aria-label=\"Drawing pad for the "+(sd==="f"?"front":"back")+" of your card\"></canvas></div>"+
  "<div class=\"tools\">"+T.map(function(t){return tb("atool",t[0],t[1],ART.tool===t[0])}).join("")+"</div>"+
  "<div class=\"tools\">"+cols.map(function(c){return "<button class=\"sw"+(ART.col===c?" on":"")+"\" data-a=\"acol\" data-id=\""+c+"\" style=\"background:"+c+"\" aria-label=\"Color "+c+"\" aria-pressed=\""+(ART.col===c)+"\"></button>"}).join("")+"<input type=\"color\" id=\"acol\" data-art=\"col\" value=\""+ART.col+"\" aria-label=\"Pick any color\"></div>"+
  "<div class=\"tools\"><label class=\"vrow\" style=\"flex:1;min-width:150px\"><span>Size</span><input type=\"range\" min=\"1\" max=\"24\" step=\"1\" value=\""+ART.sz+"\""+rgs(ART.sz,1,24)+" data-art=\"sz\" aria-label=\"Brush size\"></label>"+tb("afill","x","Filled shapes",ART.fill)+tb("aundo","x","Undo",false)+tb("aclr","x","Clear "+(sd==="f"?"front":"back"),false)+"</div>"+
@@ -356,7 +357,7 @@ function artShape(cx,t,x0,y0,x1,y1,fill){cx.beginPath();var l=Math.min(x0,x1),r=
  if(fill&&t!=="line")cx.fill();else cx.stroke()}
 function artSave(cv){var cx=cv.getContext("2d"),d=cx.getImageData(0,0,360,240).data,any=false;for(var i=3;i<d.length;i+=4){if(d[i]){any=true;break}}
  var u=any?cv.toDataURL("image/png"):"",H=S.artH[S.aside];S.art[S.aside]=u;H.push(u);if(H.length>26)H.shift()}
-function artMount(){if(STREAM)return;var cv=document.getElementById("artc");if(cv){var cx=cv.getContext("2d");cx.lineCap="round";cx.lineJoin="round";
+function artMount(){if(STREAM)return;var cv=document.getElementById("artc");if(cv){fit();if(document.fonts)document.fonts.ready.then(fit);var cx=cv.getContext("2d");cx.lineCap="round";cx.lineJoin="round";
  var src=S.art[S.aside];if(src){var im=new Image();im.onload=function(){cx.drawImage(im,0,0,360,240)};im.src=src}
  var down=false,sx=0,sy=0,lx=0,ly=0,base=null;
  function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*240/r.height]}
@@ -816,7 +817,7 @@ document.addEventListener("input",function(e){var t=e.target,k=t.dataset&&t.data
   if(t.dataset&&t.dataset.mseek){var ma=MU.a,md=muDur();if(ma&&md)ma.currentTime=+t.value/1000*md;return}
   if(t.dataset&&t.dataset.vol){VOL[t.dataset.vol]=+t.value;saveVol();muApply();var vv=$("#vv-"+t.dataset.vol);if(vv)vv.textContent=t.value+"%";return}
   if(k){S.theme[k]=k==="dim"?+t.value:t.value;if(k!=="dim")S.theme.preset="custom";applyTheme();localTheme();shareTheme();return}
-  if(t.id==="q"){S.draft.text=t.value;var c=$("#cc");if(c)c.textContent=t.value.length+" / 300 characters";var apv=$("#artpv");if(apv)apv.textContent=t.value}
+  if(t.id==="q"){S.draft.text=t.value;var c=$("#cc");if(c)c.textContent=t.value.length+" / 300 characters";var apv=$("#artpv");if(apv){apv.textContent=t.value;fit()}}
   if(t.dataset&&t.dataset.art){var ak=t.dataset.art;ART[ak]=ak==="sz"?+t.value:t.value;if(ak==="sz")t.style.setProperty("--p",((+t.value-1)/23).toFixed(4));else{document.querySelectorAll(".artbox .sw").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false")})}return}
   if(t.id==="nm")S.draft.name=t.value;
   if(t.id==="jc")S.start.code=t.value.toUpperCase();
