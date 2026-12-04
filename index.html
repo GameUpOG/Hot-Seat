@@ -377,7 +377,8 @@ function cdTick(){var b=document.getElementById("sendb"),s=Math.ceil((S.coolUnti
  if(s>0){b.disabled=true;b.textContent="Send another card in "+s+"s"}else{clearInterval(S.cdT);S.cdT=0;b.disabled=!S.room.submissions_open;b.textContent="Send card"}}
 function artOut(sd){var d=S.art[sd];if(!d)return Promise.resolve(null);if(d.length<=42000)return Promise.resolve(d);
  return new Promise(function(res){var im=new Image();im.onload=function(){var k=[.75,.6,.5],i,c,o;for(i=0;i<k.length;i++){c=document.createElement("canvas");c.width=Math.round(360*k[i]);c.height=Math.round(240*k[i]);c.getContext("2d").drawImage(im,0,0,c.width,c.height);o=c.toDataURL("image/png");if(o.length<=42000)return res(o)}res("TOO_BIG")};im.onerror=function(){res(null)};im.src=d})}
-function viewer(){var d=S.draft,open=S.room.submissions_open;if(S.room.require_login&&S.guest)return "<h2>Log in to send a card</h2><div class=\"box\"><p>The host asks everyone to log in before sending questions.</p></div>"+(S.showLogin?"":loginPanel());return "<h2>Send a card</h2><div class=\"box\">"+(open?"":"<div class=\"err\">The host has paused new questions.</div>")+"<textarea id=\"q\" rows=\"4\" maxlength=\"300\" placeholder=\"Ask the streamer anything\">"+esc(d.text)+"</textarea><div class=\"mut\" id=\"cc\">"+d.text.length+" / 300 characters</div><p class=\"mut\" style=\"margin:4px 0 10px\">Cards can be up to 300 characters long, so keep it short.</p><div class=\"row\"><input id=\"nm\" maxlength=\"20\" placeholder=\"Your name\" value=\""+esc(d.name)+"\"><label class=\"chk\"><input type=\"checkbox\" id=\"an\""+(d.anon?" checked":"")+"> Send anonymously</label></div>"+artBox()+"<button class=\"pri\" id=\"sendb\" data-a=\"submit\""+(open&&!(S.coolUntil>Date.now())?"":" disabled")+">Send card</button></div>"}
+function myName(){var m=me();return (m&&m.name)||S.draft.name||"guest"}
+function viewer(){var d=S.draft,open=S.room.submissions_open;if(S.room.require_login&&S.guest)return "<h2>Log in to send a card</h2><div class=\"box\"><p>The host asks everyone to log in before sending questions.</p></div>"+(S.showLogin?"":loginPanel());return "<h2>Send a card</h2><div class=\"box\">"+(open?"":"<div class=\"err\">The host has paused new questions.</div>")+"<textarea id=\"q\" rows=\"4\" maxlength=\"300\" placeholder=\"Ask the streamer anything\">"+esc(d.text)+"</textarea><div class=\"mut\" id=\"cc\">"+d.text.length+" / 300 characters</div><p class=\"mut\" style=\"margin:4px 0 10px\">Cards can be up to 300 characters long, so keep it short.</p><div class=\"row\"><span class=\"mut\">Sending as</span> <b>"+esc(myName())+"</b><label class=\"chk\"><input type=\"checkbox\" id=\"an\""+(d.anon?" checked":"")+"> Send anonymously</label></div>"+artBox()+"<button class=\"pri\" id=\"sendb\" data-a=\"submit\""+(open&&!(S.coolUntil>Date.now())?"":" disabled")+">Send card</button></div>"}
 function filterPanel(){var r=S.room;function sec(k,title,desc,on){var list=S.filters.filter(function(f){return f.kind===k}).map(function(f){return f.word}).sort();return "<div class=\"box\"><div class=\"row\"><b>"+title+"</b><button data-a=\"tgl\" data-id=\""+k+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+desc+"</p><div class=\"row\"><input id=\"fw-"+k+"\" maxlength=\"40\" placeholder=\"Add a word or phrase\"><button data-a=\"addw\" data-id=\""+k+"\">Add</button></div>"+list.map(function(w){return "<span class=\"chip\">"+esc(w)+"<button data-a=\"delw\" data-id=\""+k+"\" data-w=\""+esc(w)+"\" aria-label=\"Remove "+esc(w)+"\">×</button></span>"}).join("")+"</div>"}
 return "<details class=\"fl\" data-keep=\"fopen\""+(S.fopen?" open":"")+"><summary>Word filters ("+S.filters.length+")</summary>"+sec("ban","Banned words","Cards with these words are discarded and sent to the moderator.",r.ban_on)+sec("censor","Censored words","Cards go through with the word masked, like b***h. Moderators still see the original.",r.censor_on)+"</details>"}
 function streamCtl(){var pv=S.cards.filter(function(c){return c.status==="previewing"})[0],live=S.cards.filter(function(c){return c.status==="revealed"})[0],n=S.cards.filter(function(c){return c.status==="pending"}).length;
@@ -752,7 +753,7 @@ async function act(a,id,b){
   case "pp":{var m2=S.members.filter(function(x){return x.user_id===id})[0];if(!m2)return;await rpc("set_member",{p_room:rm,p_user:id,p_mod:true,p_plays:!m2.plays});break}
   case "pr":await rpc("remove_member",{p_room:rm,p_user:id});break;
   case "submit":{var t=($("#q").value||"").trim();if(!t)return toast("Write a question first");
-   var args={p_code:S.room.code,p_body:t,p_name:($("#nm").value||"").trim(),p_anon:$("#an").checked,p_avatar:(S.avSet||ls("hs_av"))?S.av:null},af=null,ab=null;
+   var args={p_code:S.room.code,p_body:t,p_name:myName(),p_anon:$("#an").checked,p_avatar:(S.avSet||ls("hs_av"))?S.av:null},af=null,ab=null;
    if(!S.noArt&&S.room.allow_art!==false){af=await artOut("f");ab=await artOut("b");if(af==="TOO_BIG"||ab==="TOO_BIG")return toast("That drawing is too detailed to send. Try Undo or Clear on the side with the most scribbles.")}
    if(af||ab){var a2=Object.assign({},args);if(af)a2.p_art_f=af;if(ab)a2.p_art_b=ab;var rr=await sb.rpc("submit_card",a2);
     if(rr.error&&/schema cache|Could not find the function|PGRST202/i.test((rr.error.message||"")+(rr.error.code||""))){S.noArt=true;toast("Sent without the drawing. The host needs to run the art update first.");r=await rpc("submit_card",args)}
@@ -1251,6 +1252,17 @@ async function boot(){
   if(!S.room){S.screen="start"}
   pollLoop();render(true);
 }
+window.addEventListener("hashchange",function(){
+  if(MPOP||STREAM)return;var h=location.hash,j=(h.match(/^#join-([A-Za-z]{5})/)||[])[1],m=(h.match(/^#mod-([0-9a-f]{20,64})/i)||[])[1];
+  if(/^#stream-/.test(h)){location.reload();return}
+  if(!j&&!m)return;
+  if(j&&S.room&&S.room.code===j.toUpperCase())return;
+  if(S.room&&isHost()){toast("You are hosting a room. Leave it first to join another.");return}
+  var nm=S.start.name||(me()&&me().name)||S.draft.name||"";
+  if(S.room)leaveRoom("");
+  S.start.name=nm;S.draft={text:"",name:"",anon:false};S.err="";
+  if(m){S.start.mod=m}else{S.start.mod="";S.start.code=j.toUpperCase();if(sb&&S.screen==="start")toast("Room code "+S.start.code+" is ready. Press Join.")}
+  S.screen="start";render(true)});
 boot();
 </script>
 </body>
