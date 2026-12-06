@@ -296,6 +296,15 @@ body.guiding #app{padding-bottom:280px}
 .legal .lg-in{max-width:660px;margin:0 auto;padding:14px 16px 60px;line-height:1.5}
 .legal .lg-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:var(--bg,#0b0d1a);padding:10px 0;z-index:1}
 .legal h2{margin:14px 0 4px}.legal h3{margin:18px 0 4px;font-size:1.05em}.legal p,.legal li{opacity:.92}.legal ul{padding-left:1.2em}
+.adst{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:300px;margin:8px 0;border-radius:12px;background:repeating-conic-gradient(#8883 0 25%,#8881 0 50%) 0 0/24px 24px}
+.adst.bg-dark{background:#0b0d1a}.adst.bg-light{background:#f4f4f4}.adst.bg-green{background:#00b140}
+.adst>svg{height:100%;width:auto;max-width:78%}.adst .adpet{height:30%;width:auto}.adst .adpet svg{height:100%;width:auto}
+.adst svg [data-p=body]{transform-origin:124px 226px;animation:hsBreathe 3.4s ease-in-out infinite}
+.adst.wave svg [data-p=armN]{transform-origin:109px 116px;animation:rcWave 2.6s ease-in-out infinite}
+.adst.look svg [data-p=head]{transform-origin:124px 106px;animation:rcLook 2.6s ease-in-out infinite}
+.adchk{display:flex;align-items:center;justify-content:center;min-height:200px;border-radius:12px;background:repeating-conic-gradient(#8883 0 25%,#8881 0 50%) 0 0/24px 24px;margin:8px 0}
+.adchk.bg-dark{background:#0b0d1a}.adchk.bg-light{background:#f4f4f4}.adchk.bg-green{background:#00b140}.adchk img{max-width:100%;max-height:320px}
+.adcov{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}.adcov img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#8883}.adcov div{font-size:.75rem;text-align:center}
 .xpbar{height:12px;border-radius:7px;background:#0d1020;overflow:hidden;border:1px solid rgba(255,255,255,.2);margin:6px 0}
 .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac,#d4152e),var(--tl,#e8b94a));transition:width .4s}
 .slotb{padding:7px 12px;min-height:38px}
@@ -608,9 +617,10 @@ function ensureRealtime(){var want=isStaff()?S.room.id:null;if(S.rtFor===want)re
   ch.on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"id=eq."+want},sched);
   ch.subscribe();S.ch=ch}
 function pollLoop(){setTimeout(function(){if(!document.hidden&&S.room)loadAll();pollLoop()},isStaff()?8000:10000)}
-async function enter(roomId){
+async function enter(roomId,fresh){
   var r=await sb.from("rooms").select("*").eq("id",roomId).maybeSingle();
   if(r.error){S.err="Couldn't open the room: "+r.error.message;render(true);return false}
+  if(fresh&&r.data&&r.data.ended_at){ls("hs_room",null);S.screen="start";return false}
   if(!r.data){ls("hs_room",null);S.err="Couldn't open the room (no access). The database may be missing read permissions.";render(true);return false}
   S.room=r.data;S.members=[];S.cards=[];S.filters=[];S.token=null;S.sig="";S.rtFor=null;
   var m=await sb.from("members").select("*").eq("room_id",roomId);
@@ -843,6 +853,17 @@ async function act(a,id,b){
   case "adu":{var ux=b.dataset.x,un=null;if(/^(suspend|ban)$/.test(ux)){un=prompt("Reason (shown to them and in the log):","");if(un===null)return}if(ux==="ban"&&!confirm("Ban this account?"))return;r=await rpc("admin_user_action",{p_user:id,p_action:ux,p_hours:b.dataset.h?+b.dataset.h:null,p_reason:un||null});if(r.ok){toast("Done");adLoad()}return}
   case "adi":{var ix=b.dataset.x,inn=null;if(ix==="pull"){inn=prompt("Reason (optional):","");if(inn===null)return}r=await rpc("admin_item_action",{p_item:id,p_action:ix,p_reason:inn||null,p_ban_uploads:!!b.dataset.b});if(r.ok){toast("Done");adLoad()}return}
   case "adj":{r=await rpc("admin_join_room",{p_code:id});if(r.ok){S.screen="room";history.replaceState(null,"",base());await enter(r.data.room_id);render(true)}return}
+  case "adtt":{AD.tt=id;if(id!=="music")adStopAudio();render(true);return}
+  case "adplay":{adPlay(+id,b.dataset.x==="end");return}
+  case "adstop":{adStopAudio();render(true);return}
+  case "admeas":{adMeasure(+id);return}
+  case "admall":{adMeasureAll();return}
+  case "adsnd":{adSnd(id);return}
+  case "adbg":{AD.bg=id;render(true);return}
+  case "adc":{var ck=b.dataset.k;if(ck==="cof"||ck==="cmf"){AD.ch[ck]=null}else adSetCh(ck,id);render(true);return}
+  case "adrand":{adRandom();render(true);return}
+  case "adcopy":{var cj=JSON.stringify({b:AD.ch.b,s:AD.ch.s,h:AD.ch.h,f:AD.ch.f,e:AD.ch.e,m:AD.ch.m,p:AD.ch.p,pc:AD.ch.pc});try{await navigator.clipboard.writeText(cj);toast("Copied")}catch(e){prompt("Copy this:",cj)}return}
+  case "adtry":{if(!AD.img)return;var k2=id==="mount"?"cmf":"cof";AD.ch[k2]=AD.img.url;AD.ch[k2==="cof"?"cmf":"cof"]=null;AD.tt="chars";render(true);return}
   case "adlv":{lvBanner(5);return}
   case "adprev":{RC.timers.forEach(clearTimeout);RC.timers=[];var oe=document.getElementById("recap");if(oe)oe.remove();RC.on=false;RC.closed=false;RC.scale=1;RC.preview=true;startRecap(recapDemo());return}
   case "rcback":{rcBack();return}
@@ -1583,7 +1604,7 @@ async function adLoad(){if(!S.admin)return;var t=AD.tab,p=null;
  if(t==="reports")p=sb.rpc("admin_reports",{p_status:AD.rs});else if(t==="users")p=sb.rpc("admin_users",{p_q:AD.q});else if(t==="items")p=sb.rpc("admin_items",{p_status:AD.is,p_q:AD.q});else if(t==="appeals")p=sb.rpc("admin_appeals",{p_status:AD.as});else if(t==="messages")p=sb.rpc("admin_messages",{p_status:AD.ms});else if(t==="rooms")p=sb.rpc("admin_rooms");else if(t==="log")p=sb.rpc("admin_log_list");
  try{var r=p?await p:{data:[]};if(t!==AD.tab)return;AD.err=r.error?r.error.message:"";AD.d=r.data||[]}catch(e){AD.err=String(e.message||e);AD.d=[]}
  if(S.screen==="admin")render(true)}
-function adTabs(){return [["reports","Reports"],["users","Users"],["items","Items"],["appeals","Appeals"],["messages","Messages"],["rooms","Rooms"],["tools","Test tools"],["log","Log"]].map(function(t){return "<button data-a=\"adtab\" data-id=\""+t[0]+"\" class=\""+(AD.tab===t[0]?"on":"")+"\" aria-pressed=\""+(AD.tab===t[0])+"\">"+t[1]+"</button>"}).join("")}
+function adTabs(){return [["reports","Reports"],["users","Users"],["items","Items"],["appeals","Appeals"],["messages","Messages"],["rooms","Rooms"],["tools","Test lab"],["log","Log"]].map(function(t){return "<button data-a=\"adtab\" data-id=\""+t[0]+"\" class=\""+(AD.tab===t[0]?"on":"")+"\" aria-pressed=\""+(AD.tab===t[0])+"\">"+t[1]+"</button>"}).join("")}
 function adFlt(list,cur){return "<div class=\"row\" style=\"margin:6px 0\">"+list.map(function(x){return "<button data-a=\"adf\" data-id=\""+x[0]+"\" class=\""+(cur===x[0]?"on":"")+"\" aria-pressed=\""+(cur===x[0])+"\">"+x[1]+"</button>"}).join("")+"</div>"}
 function adSearch(){return "<div class=\"row\" style=\"margin:6px 0\"><input id=\"ad_q\" value=\""+esc(AD.q)+"\" placeholder=\"Name or user ID\" aria-label=\"Search\" style=\"flex:1\"><button data-a=\"adq\">Search</button></div>"}
 function adBadges(x){return (x.banned?"<span class=\"chip\">Banned</span>":"")+(x.suspended||x.suspended_until?"<span class=\"chip\">Suspended</span>":"")+(x.uploads_banned?"<span class=\"chip\">Uploads off</span>":"")}
@@ -1608,7 +1629,8 @@ function adDet(){var d=AD.det;if(!d)return "<p class=\"mut\">Loading…</p>";
  (d.appeals.length?"<b>Appeals</b>"+d.appeals.map(function(a){return "<div class=\"adq\">"+esc(a.message)+"<div class=\"mut\" style=\"font-size:.8em\">"+a.status+(a.response?": "+esc(a.response):"")+" · "+adWhen(a.at)+"</div></div>"}).join(""):"")+"</div>"}
 function adMsg(m){var o=m.status==="open";return "<div class=\"box\"><div class=\"row\"><b style=\"flex:1\">"+esc(m.name||"Player")+" · "+esc(TOPICS[m.topic]||m.topic)+"</b><span class=\"mut\">"+adWhen(m.created_at)+"</span></div><div class=\"adid\">"+esc(m.user_id)+"</div><div class=\"adq\">"+esc(m.message)+"</div>"+
  (o?"<div class=\"row\" style=\"flex-wrap:wrap;margin-top:6px\"><button data-a=\"admr\" data-id=\""+m.id+"\">Reply</button><button data-a=\"admr\" data-id=\""+m.id+"\" data-x=\"close\">Mark done</button><button data-a=\"adacct\" data-id=\""+m.user_id+"\">Account</button></div>":"<p class=\"mut\" style=\"margin:4px 0\">"+(m.response?"Reply: "+esc(m.response):"Marked done")+"</p>")+"</div>"}
-function adTools(){return "<div class=\"box\"><b>Test tools</b><p class=\"mut\">Use the Rooms tab to walk into any room with host powers (you show up as “Staff”). That lets you test the recap, applause, stream tools and moderation in a live room. These buttons preview things on your own screen only.</p><div class=\"row\" style=\"flex-wrap:wrap\"><button data-a=\"adprev\">Preview the recap</button><button data-a=\"adlv\">Preview level-up</button></div></div>"}
+function adToolsOld(){return "<div class=\"box\"><b>Test tools</b><p class=\"mut\">Use the Rooms tab to walk into any room with host powers (you show up as “Staff”). That lets you test the recap, applause, stream tools and moderation in a live room. These buttons preview things on your own screen only.</p><div class=\"row\" style=\"flex-wrap:wrap\"><button data-a=\"adprev\">Preview the recap</button><button data-a=\"adlv\">Preview level-up</button></div></div>"}
+function adTools(){var b={music:adMusic,sounds:adSounds,images:adImages,chars:adChars,fx:adFx}[AD.tt]||adMusic;return "<div class=\"row\" style=\"margin-bottom:4px\"><b>Test lab</b></div>"+adTT()+b()}
 function adminView(){var h="<div class=\"row\"><h2 style=\"flex:1;margin:0\">Admin</h2><button data-a=\"adx\">Close</button></div><div class=\"row\" style=\"margin:10px 0;flex-wrap:wrap\">"+adTabs()+"</div>",t=AD.tab;
  if(AD.err)h+="<div class=\"err\">"+esc(AD.err)+"</div>";
  if(t==="tools")return h+adTools();
@@ -1627,6 +1649,75 @@ function adminView(){var h="<div class=\"row\"><h2 style=\"flex:1;margin:0\">Adm
  if(t==="rooms")return h+(d.length?d.map(function(r){return "<div class=\"item\"><div><b>"+esc(r.code)+"</b> <span class=\"mut\">Host "+esc(r.host||"?")+" · "+r.players+" players · "+r.cards+" cards"+(r.ended?" · ended":"")+"</span></div><button data-a=\"adj\" data-id=\""+esc(r.code)+"\">Enter as staff</button></div>"}).join(""):"<p class=\"mut\">No rooms right now.</p>");
  if(t==="log")return h+(d.length?d.map(function(l){return "<div class=\"item\"><div><b>"+esc(l.action)+"</b> <span class=\"mut\">"+esc(l.target||"")+(l.detail?" · "+esc(l.detail):"")+"</span></div><span class=\"mut\">"+adWhen(l.at)+"</span></div>"}).join(""):"<p class=\"mut\">No actions yet.</p>");
  return h}
+
+/* ---------- admin test lab ---------- */
+AD.tt="music";AD.meas={};AD.pl=null;AD.au=null;AD.bg="checker";AD.img=null;
+AD.ch={b:"m",s:3,h:0,f:0,e:{hair:"short",shirt:"redtee",pants:"jeans",shoes:"sneak"},m:null,p:null,pc:0,mo:"wave",cof:null,cmf:null};
+function adStopAudio(){if(AD.au){try{AD.au.pause()}catch(e){}AD.au=null}AD.pl=null}
+function adPlay(i,end){if(AD.pl===i&&!end){adStopAudio();return render(true)}adStopAudio();try{if(MU.a)MU.a.pause()}catch(e){}
+ var t=PL[i],c=muCands(t),k=0,a=new Audio();a.preload="auto";a.volume=Math.max(.05,Math.min(1,musicLevel()||.5));AD.au=a;AD.pl=i;
+ a.addEventListener("error",function(){if(AD.au!==a)return;if(k<c.length-1){k++;a.src=c[k]}else{toast("Could not load "+t.name);adStopAudio();render(true)}});
+ a.addEventListener("loadedmetadata",function(){if(end&&isFinite(a.duration))a.currentTime=Math.max(0,a.duration-10)});
+ a.addEventListener("ended",function(){if(AD.au===a){AD.pl=null;AD.au=null;render(true)}});
+ a.src=c[0];var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});render(true)}
+async function adMeasure(i){var t=PL[i],c=muCands(t),buf=null,ac=audioCtx();if(!ac)return;AD.meas[t.id]={err:"Measuring…"};render(true);
+ for(var k=0;k<c.length&&!buf;k++){try{var r=await fetch(c[k]);if(r.ok&&/audio|octet/i.test(r.headers.get("content-type")||"audio"))buf=await r.arrayBuffer()}catch(e){}}
+ if(!buf){AD.meas[t.id]={err:"File not found"};return render(true)}
+ try{var au=await ac.decodeAudioData(buf),n=au.length,ch=au.numberOfChannels,sr=au.sampleRate,w=Math.floor(sr*.4),wins=[],sum=0,pk=0,d=[];
+  for(var q=0;q<ch;q++)d.push(au.getChannelData(q));
+  for(var s0=0;s0+w<=n;s0+=w){var e2=0;for(var j=s0;j<s0+w;j++){var v=0;for(var q2=0;q2<ch;q2++)v+=d[q2][j];v/=ch;e2+=v*v;var av=Math.abs(v);if(av>pk)pk=av}sum+=e2;wins.push(10*Math.log10(e2/w+1e-12))}
+  var db=wins.filter(function(x){return x>-60}).sort(function(a,b){return a-b}),pc=function(f){return db.length?db[Math.min(db.length-1,Math.floor(db.length*f))]:-99};
+  AD.meas[t.id]={rms:10*Math.log10(sum/(wins.length*w)+1e-12),lo:pc(.1),hi:pc(.9),pk:20*Math.log10(pk+1e-9)}}catch(e){AD.meas[t.id]={err:"Could not read the file"}}
+ if(S.screen==="admin")render(true)}
+async function adMeasureAll(){for(var i=0;i<PL.length;i++)await adMeasure(i)}
+function adStrokeDemo(t){sndStroke(t);var n=0,iv=setInterval(function(){sndStrokeMove(6+Math.random()*5);if(++n>22){clearInterval(iv);sndStrokeEnd()}},55)}
+function adSnd(k){audioCtx();
+ if(k==="applause")applause();else if(k==="send")sndSend();else if(k==="color")sndColor("#d62828");else if(k==="fillon")sndToggle(true);else if(k==="filloff")sndToggle(false);
+ else if(k==="undo")sndUndo();else if(k==="clear")sndClear();else if(k==="levelup")lvBanner(5);else if(k==="confetti"){clapFx();applause()}
+ else if(/^draw-/.test(k))adStrokeDemo(k.slice(5));else if(/^shape-/.test(k))sndShape(k.slice(6),true);else sndTool(k)}
+function adTT(){return "<div class=\"row\" style=\"flex-wrap:wrap;margin:6px 0\">"+[["music","Music"],["sounds","Sounds"],["images","Images"],["chars","Characters"],["fx","Previews"]].map(function(x){return "<button data-a=\"adtt\" data-id=\""+x[0]+"\" class=\""+(AD.tt===x[0]?"on":"")+"\" aria-pressed=\""+(AD.tt===x[0])+"\">"+x[1]+"</button>"}).join("")+"</div>"}
+function adMusic(){return "<div class=\"box\"><b>Music</b><p class=\"mut\">Play any track on its own, or measure how loud it is. Measuring reads the whole file, so it can take a few seconds. Average level should be within about 1 dB for every track. These are plain volume readings, so they will not match LUFS numbers exactly, but they compare tracks fairly.</p><div class=\"row\"><button data-a=\"admall\">Measure all</button><button data-a=\"adstop\">Stop</button></div></div>"+
+ PL.map(function(t,i){var m=AD.meas[t.id],pl=AD.pl===i;return "<div class=\"item\"><div><b>"+esc(t.name)+"</b><div class=\"mut\">"+(m?(m.err?esc(m.err):"Average "+m.rms.toFixed(1)+" dB · quiet parts "+m.lo.toFixed(1)+" · loud parts "+m.hi.toFixed(1)+" · peak "+m.pk.toFixed(1)+" dB"):"Not measured yet")+"</div></div><div class=\"row\" style=\"flex-wrap:wrap\"><button data-a=\"adplay\" data-id=\""+i+"\" aria-pressed=\""+pl+"\">"+(pl?"Stop":"Play")+"</button><button data-a=\"adplay\" data-id=\""+i+"\" data-x=\"end\">Last 10 s</button><button data-a=\"admeas\" data-id=\""+i+"\">Measure</button></div></div>"}).join("")}
+function adSounds(){function b(k,t){return "<button data-a=\"adsnd\" data-id=\""+k+"\">"+t+"</button>"}
+ return "<div class=\"box\"><b>Sound effects</b><p class=\"mut\">These use the sound-effects volume in your settings (now "+Math.round(sfxLevel()*100)+"%).</p>"+
+ "<b>Game</b><div class=\"row\" style=\"flex-wrap:wrap;margin:6px 0\">"+b("applause","Applause")+b("confetti","Applause + confetti")+b("send","Card sent")+b("levelup","Level up")+"</div>"+
+ "<b>Pick a tool</b><div class=\"row\" style=\"flex-wrap:wrap;margin:6px 0\">"+[["pen","Pen"],["pencil","Pencil"],["eraser","Eraser"],["line","Line"],["rect","Box"],["ellipse","Circle"],["tri","Triangle"],["star","Star"],["heart","Heart"]].map(function(x){return b(x[0],x[1])}).join("")+"</div>"+
+ "<b>While drawing</b><div class=\"row\" style=\"flex-wrap:wrap;margin:6px 0\">"+b("draw-pen","Pen stroke")+b("draw-pencil","Pencil stroke")+b("draw-eraser","Eraser stroke")+"</div>"+
+ "<b>Placing a shape</b><div class=\"row\" style=\"flex-wrap:wrap;margin:6px 0\">"+[["line","Line"],["rect","Box"],["ellipse","Circle"],["tri","Triangle"],["star","Star"],["heart","Heart"]].map(function(x){return b("shape-"+x[0],x[1])}).join("")+"</div>"+
+ "<b>Extras</b><div class=\"row\" style=\"flex-wrap:wrap;margin:6px 0\">"+b("color","Color change")+b("fillon","Fill on")+b("filloff","Fill off")+b("undo","Undo")+b("clear","Clear")+"</div></div>"}
+function adBgSeg(){return "<div class=\"row\" style=\"flex-wrap:wrap\">"+[["checker","Checker"],["dark","Dark"],["light","Light"],["green","Green screen"]].map(function(x){return "<button data-a=\"adbg\" data-id=\""+x[0]+"\" class=\""+(AD.bg===x[0]?"on":"")+"\" aria-pressed=\""+(AD.bg===x[0])+"\">"+x[1]+"</button>"}).join("")+"</div>"}
+function adCover(t){if(t.adTry)return;t.adTry=true;var w=t.name.split(" "),names=[t.id,t.name,w.join("_"),w.join("-"),w.join("_").toLowerCase()],c=[];["music/","Music/"].forEach(function(d){names.forEach(function(n){["jpg","png"].forEach(function(e){c.push(d+encodeURIComponent(n)+"."+e)})})});
+ var k=0;(function next(){if(k>=c.length){t.adArt="";if(S.screen==="admin"&&AD.tab==="tools")render(true);return}var im=new Image(),u=c[k++];im.onload=function(){t.adArt=u;if(S.screen==="admin"&&AD.tab==="tools")render(true)};im.onerror=next;im.src=u})()}
+function adImages(){var h="<div class=\"box\"><b>Music cover art</b><div class=\"adcov\">"+PL.map(function(t,i){adCover(t);return "<div>"+(t.adArt?"<img src=\""+esc(t.adArt)+"\" alt=\""+esc(t.name)+" cover\">":"<span class=\"mut\">"+(t.adArt===""?"No cover":"…")+"</span>")+"<br>"+esc(t.name)+"</div>"}).join("")+"</div></div>";
+ h+="<div class=\"box\"><b>Check a picture</b><p class=\"mut\">Pick a PNG to see how it will look as a custom outfit or mount. Nothing is uploaded.</p><input type=\"file\" id=\"ad_imgfile\" accept=\"image/*\" aria-label=\"Choose a picture\">";
+ var m=AD.img;if(m){h+="<p class=\"mut\" style=\"margin:6px 0\">"+esc(m.name)+" · "+m.w+" × "+m.h+" px · "+Math.round(m.size/1024)+" KB · "+(m.alpha?"has transparent areas":"no transparency (it will show as a solid rectangle)")+"</p><p class=\"mut\" style=\"margin:6px 0\">Fitted into the outfit box (640 × 568) it becomes "+m.fo+"; into the mount box (640 × 660) it becomes "+m.fm+".</p>"+adBgSeg()+"<div class=\"adchk bg-"+AD.bg+"\"><img src=\""+m.url+"\" alt=\"Preview of your picture\"></div><div class=\"row\"><button data-a=\"adtry\" data-id=\"outfit\">Try as outfit</button><button data-a=\"adtry\" data-id=\"mount\">Try as mount</button></div>"}
+ return h+"</div>"}
+function adSel(k,list,cur,lab){return "<label class=\"mut\" style=\"display:block;margin:6px 0\">"+lab+"<select data-adch=\""+k+"\" style=\"display:block;width:100%\">"+list.map(function(x){return "<option value=\""+esc(x[0])+"\""+(String(cur||"")===String(x[0])?" selected":"")+">"+esc(x[1])+"</option>"}).join("")+"</select></label>"}
+function adSw(k,list,cur){return "<div class=\"row\" style=\"flex-wrap:wrap;margin:6px 0\">"+list.map(function(c,i){return "<button class=\"sw"+(i===cur?" on":"")+"\" data-a=\"adc\" data-k=\""+k+"\" data-id=\""+i+"\" style=\"background:"+c+"\" aria-label=\"Color "+(i+1)+"\"></button>"}).join("")+"</div>"}
+function adChars(){var c=AD.ch,a={b:c.b,s:c.s,h:c.h,f:c.f,e:c.e,m:c.cmf?null:c.m,p:c.p,pc:c.pc},ex={facing:1};if(c.cof)ex.co=c.cof;if(c.cmf)ex.cm=c.cmf;
+ var slots=Object.keys(HSA.ITEMS).filter(function(x){return x!=="anon"});
+ var h="<div class=\"box\"><b>Character lab</b><p class=\"mut\">Build any look to check the model, outfits, faces and animations. This does not change your own character.</p>"+adBgSeg()+"<div class=\"adst bg-"+AD.bg+" "+c.mo+"\">"+avSVG(a,ex)+(c.p?"<div class=\"adpet\">"+HSA.petSVG(c.p,c.pc,"walk")+"</div>":"")+"</div>";
+ h+="<div class=\"row\" style=\"flex-wrap:wrap\"><button data-a=\"adrand\">Random look</button><button data-a=\"adcopy\">Copy character data</button></div>";
+ h+="<div class=\"mut\" style=\"margin-top:8px\">Animation</div><div class=\"row\" style=\"flex-wrap:wrap\">"+[["idle","Still"],["wave","Wave"],["look","Look around"],["wave look","Wave + look"]].map(function(x){return "<button data-a=\"adc\" data-k=\"mo\" data-id=\""+x[0]+"\" class=\""+(c.mo===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>";
+ h+="<div class=\"mut\" style=\"margin-top:8px\">Body</div><div class=\"row\">"+[["m","Male"],["f","Female"]].map(function(x){return "<button data-a=\"adc\" data-k=\"b\" data-id=\""+x[0]+"\" class=\""+(c.b===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>";
+ h+="<div class=\"mut\" style=\"margin-top:8px\">Skin tone</div>"+adSw("s",HSA.SKINS,c.s)+"<div class=\"mut\">Hair color</div>"+adSw("h",HSA.HAIRC,c.h);
+ h+=adSel("f",[[0,"Face 1"],[1,"Face 2"],[2,"Face 3"],[3,"Face 4"]],c.f,"Face expression");
+ slots.forEach(function(sl){h+=adSel("e:"+sl,[["","None"]].concat(HSA.ITEMS[sl].map(function(i){return [i.id,i.name]})),c.e[sl],sl==="face"?"Face accessories":sl.charAt(0).toUpperCase()+sl.slice(1))});
+ h+=adSel("m",[["","None"]].concat(HSA.MOUNTS.map(function(m){return [m.id,m.name]})),c.m,"Mount")+adSel("p",[["","None"]].concat(HSA.PETS.map(function(m){return [m.id,m.name]})),c.p,"Pet")+adSel("pc",HSA.PETC.map(function(x,i){return [i,"Pet color "+(i+1)]}),c.pc,"Pet color");
+ h+="<div class=\"mut\" style=\"margin-top:8px\">Try a custom outfit or mount from your computer (not uploaded)</div><div class=\"row\" style=\"flex-wrap:wrap\"><label class=\"mut\">Outfit <input type=\"file\" id=\"ad_cofile\" accept=\"image/png\"></label>"+(c.cof?"<button data-a=\"adc\" data-k=\"cof\" data-id=\"\">Remove outfit</button>":"")+"<label class=\"mut\">Mount <input type=\"file\" id=\"ad_cmfile\" accept=\"image/png\"></label>"+(c.cmf?"<button data-a=\"adc\" data-k=\"cmf\" data-id=\"\">Remove mount</button>":"")+"</div></div>";
+ return h}
+function adFx(){return "<div class=\"box\"><b>Previews</b><p class=\"mut\">These play on your own screen only.</p><div class=\"row\" style=\"flex-wrap:wrap\"><button data-a=\"adprev\">Preview the recap</button><button data-a=\"adlv\">Preview level-up</button></div></div>"}
+function adSetCh(k,v){var c=AD.ch;if(k.indexOf("e:")===0){var sl=k.slice(2);if(v)c.e[sl]=v;else delete c.e[sl]}else if(k==="s"||k==="h"||k==="f"||k==="pc")c[k]=+v||0;else if(k==="m"||k==="p")c[k]=v||null;else c[k]=v}
+function adRandom(){var c=AD.ch;c.b=Math.random()<.5?"m":"f";c.s=Math.floor(Math.random()*8);c.h=Math.floor(Math.random()*8);c.f=Math.floor(Math.random()*4);c.e={};Object.keys(HSA.ITEMS).filter(function(x){return x!=="anon"}).forEach(function(sl){var l=HSA.ITEMS[sl];if(Math.random()<.7)c.e[sl]=l[Math.floor(Math.random()*l.length)].id});c.m=Math.random()<.3?HSA.MOUNTS[Math.floor(Math.random()*HSA.MOUNTS.length)].id:null;var pt=Math.random()<.4?HSA.PETS[Math.floor(Math.random()*HSA.PETS.length)]:null;c.p=pt?pt.id:null;c.pc=Math.floor(Math.random()*7)}
+async function adImgCheck(file){var bm;try{bm=await createImageBitmap(file)}catch(e){return toast("That file could not be read as a picture.")}
+ var c=document.createElement("canvas"),sc=Math.min(1,400/Math.max(bm.width,bm.height));c.width=Math.max(1,Math.round(bm.width*sc));c.height=Math.max(1,Math.round(bm.height*sc));var cx=c.getContext("2d");cx.drawImage(bm,0,0,c.width,c.height);var d=cx.getImageData(0,0,c.width,c.height).data,al=false;for(var i=3;i<d.length;i+=4){if(d[i]<250){al=true;break}}
+ function fit(W,H){var k=Math.min(W/bm.width,H/bm.height);return Math.round(bm.width*k)+" × "+Math.round(bm.height*k)}
+ if(AD.img&&AD.img.url)try{URL.revokeObjectURL(AD.img.url)}catch(e){}
+ AD.img={name:file.name,w:bm.width,h:bm.height,size:file.size,alpha:al,url:URL.createObjectURL(file),fo:fit(640,568),fm:fit(640,660)};render(true)}
+document.addEventListener("change",function(e){var t=e.target;if(!t||!S.admin)return;
+ if(t.hasAttribute&&t.hasAttribute("data-adch")){adSetCh(t.getAttribute("data-adch"),t.value);render(true);return}
+ if(t.id==="ad_imgfile"&&t.files[0]){adImgCheck(t.files[0]);return}
+ if((t.id==="ad_cofile"||t.id==="ad_cmfile")&&t.files[0]){var k=t.id==="ad_cofile"?"cof":"cmf";AD.ch[k]=URL.createObjectURL(t.files[0]);render(true)}});
 function recapDemo(){var av=cleanAv(AVD);return {awards:[{place:1,id:"applause",title:"Applause Star",line:"3 applauded questions",name:"Pat",av:av},{place:2,id:"watcher",title:"Committed Watcher",line:"42 minutes in the room",name:"Sam",av:av},{place:3,id:"bestfit",title:"Best Fit",line:"Outfit of the stream",name:"Lou",av:av}],cards:["What is your favorite game of all time?","Would you rather fight 1 giant duck or 100 tiny ones?","What was your first ever stream like?","Best snack for a long stream?","If you could live in any game world, which one?","What is the weirdest thing a viewer has sent you?","Any tips for someone starting out?","What song is stuck in your head?"].map(function(t,i){return {text:t,sender:i%3===1?null:["Pat","Sam","Lou"][i%3],av:i%3===1?null:av,aa:i%3===1?1:null,f:i%3,k:i%3,r:0}}),players:3,asked:12}}
 async function boot(){
   if(MPOP){popBoot();return}
@@ -1652,7 +1743,7 @@ async function boot(){
     try{await sb.rpc("sweep_rooms")}catch(e){}
     await loadProfile();await loadAdmin();await loadMyStatus();
   }catch(e){S.screen="start";S.err="Could not connect: "+(e.message||e);render(true);return}
-  var rid=ls("hs_room");if(rid&&!S.start.mod)await enter(rid);
+  var rid=ls("hs_room");if(rid&&!S.start.mod)await enter(rid,true);
   if(!S.room){S.screen="start"}
   if(S.admin&&location.hash==="#admin"){S.screen="admin";adLoad()}
   pollLoop();render(true);if(/^#(rules|privacy)$/.test(location.hash))legalOpen(location.hash.slice(1));loadPulled();setInterval(loadPulled,90000);setInterval(function(){if(S.room&&!document.hidden)loadStanding()},45000);
