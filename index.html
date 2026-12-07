@@ -194,7 +194,8 @@ body.pop .stage::before,body.pop .stage::after{display:none}
 body.guiding #app{padding-bottom:280px}
 .stabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stabs button.on{outline:2px solid var(--ac,currentColor)}
 .lg{border-left-color:var(--tl)}
-#cstage{position:relative;height:350px;overflow:hidden;border:2px solid var(--tl);border-radius:20px;margin:10px 0;background:radial-gradient(circle at 50% 30%,#1c2557,#07070d)}
+#cstage{position:sticky;top:6px;z-index:6;height:350px;overflow:hidden;border:2px solid var(--tl);border-radius:20px;margin:10px 0;background:radial-gradient(circle at 50% 30%,#1c2557,#07070d)}
+@media (max-height:700px){#cstage{position:relative;top:auto}}
 #cstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#10142b,#0a0c1c);border-top:2px solid rgba(232,185,74,.35)}
 #cwrap{position:absolute;bottom:14px;left:0;width:290px;z-index:1}
 #cwrap>svg{width:100%;display:block;overflow:visible}
