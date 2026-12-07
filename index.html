@@ -436,7 +436,8 @@ svg.run [data-p=mwater]{animation-duration:.8s}
 .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
 .ctabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.ctabs button{white-space:nowrap;flex:none}
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cchip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;font-size:.8rem}
+.ndot{position:absolute;width:11px;height:11px;border-radius:50%;background:#ff8a1f;border:2px solid #fff;box-shadow:0 0 6px #ff8a1f;pointer-events:none}.nd-i{top:5px;left:5px}.nd-t{top:3px;left:4px}.ctabs button{position:relative}
+.cchip{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;font-size:.8rem}
 .cchip svg{width:100%;height:78px;background:#0d1020;border-radius:8px}
 .cchip.locked{opacity:.5;filter:grayscale(.7)}
 @keyframes zFloat{0%{transform:translate(0,8px);opacity:0}15%{opacity:1}30%{transform:translate(4px,-2px)}55%{transform:translate(-4px,-12px);opacity:1}80%{transform:translate(4px,-22px);opacity:.5}100%{transform:translate(-2px,-30px);opacity:0}}
@@ -1216,10 +1217,10 @@ async function act(a,id,b){
   case "cs":S.av.s=clampI(id,7);return avChanged();
   case "chc":S.av.h=clampI(id,7);return avChanged();
   case "ctab":S.ctab=id;return render(true);
-  case "cslot":{var sl=b.dataset.slot;if(isLocked(sl,id))return pvToggle(sl,id);if(S.pv&&S.pv.e)delete S.pv.e[sl];if(id)S.av.e[sl]=id;else delete S.av.e[sl];return avChanged()}
-  case "cpet":{if(isLocked("pet",id))return pvToggle("pet",id);if(S.pv)S.pv.p=null;if(id){var pd=HSA.PETS.filter(function(x){return x.id===id})[0];if(S.av.p!==id)S.av.pc=pd?pd.c:0;S.av.p=id}else{delete S.av.p;delete S.av.pc}return avChanged()}
+  case "cslot":{var sl=b.dataset.slot;if(isLocked(sl,id))return pvToggle(sl,id);if(S.pv&&S.pv.e)delete S.pv.e[sl];markSeen(sl,id);if(id)S.av.e[sl]=id;else delete S.av.e[sl];return avChanged()}
+  case "cpet":{if(isLocked("pet",id))return pvToggle("pet",id);if(S.pv)S.pv.p=null;markSeen("pet",id);if(id){var pd=HSA.PETS.filter(function(x){return x.id===id})[0];if(S.av.p!==id)S.av.pc=pd?pd.c:0;S.av.p=id}else{delete S.av.p;delete S.av.pc}return avChanged()}
   case "cpc":S.av.pc=clampI(id,HSA.PETC.length-1);return avChanged();
-  case "cmount":if(isLocked("mount",id))return pvToggle("mount",id);if(S.pv)S.pv.m=null;S.av.m=id||null;if(id)S.av.cm=null;return avChanged();
+  case "cmount":if(isLocked("mount",id))return pvToggle("mount",id);if(S.pv)S.pv.m=null;markSeen("mount",id);S.av.m=id||null;if(id)S.av.cm=null;return avChanged();
   case "cup":{if(S.guest)return toast("Log in to upload your own outfits and mounts.");S.upKind=id==="mount"?"mount":"outfit";var cfi=$("#cfile");if(cfi){cfi.value="";cfi.click()}return}
   case "cequip":{var cit=S.cust.filter(function(x){return x.id===id})[0];if(!cit)return;if(cit.kind==="outfit")S.av.co=S.av.co===cit.path?null:cit.path;else{S.av.cm=S.av.cm===cit.path?null:cit.path;if(S.av.cm)S.av.m=null}return avChanged()}
   case "cren":{var cr=S.cust.filter(function(x){return x.id===id})[0];if(!cr)return;var cnn=prompt("Name this "+cr.kind,cr.name);if(cnn===null)return;r=await rpc("rename_custom_item",{p_item:id,p_name:cnn});if(r.ok){await loadCust();render(true)}return}
@@ -1397,10 +1398,11 @@ function pants(c,short,stripe){return function(p,k){var h=short?28:52;switch(p){
   case "legN":return R(101,170,22,h,9,c)+(stripe&&!short?Ln("M105 186V216","#fff",3):"");
   case "legF":return R(119,170,22,h,9,c)+(stripe&&!short?Ln("M123 186V216","#fff",3):"");
   default:return ""}}}
+function wboot(cx,top,main,sole,acc,trim){return R(cx-23,231,52,8,4,sole)+P("M"+(cx-19)+" "+top+"H"+(cx+10)+"V212Q"+(cx+12)+" 217 "+(cx+22)+" 220Q"+(cx+32)+" 224 "+(cx+29)+" 232H"+(cx-19)+"Z",main)+(acc?Ln("M"+(cx-16)+" 225Q"+cx+" 219 "+(cx+14)+" 228",acc,3.4):"")+Ln("M"+(cx-16)+" "+(top+7)+"H"+(cx+7),trim,3)}
 function wedge(cx,main,sole,acc,trim){return R(cx-23,231,52,8,4,sole)+P("M"+(cx-19)+" 207H"+(cx+8)+"Q"+(cx+12)+" 216 "+(cx+22)+" 220Q"+(cx+32)+" 224 "+(cx+29)+" 232H"+(cx-19)+"Z",main)+Ln("M"+(cx-16)+" 224Q"+cx+" 218 "+(cx+14)+" 228",acc,3.4)+Ln("M"+(cx-14)+" 213H"+(cx+4),trim,2.4)}
 function shoes(kind){return function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;
   if(kind==="sneak")return wedge(cx,"#fff","#c8ccd6","#d1202f","#9aa3b5");
-  if(kind==="boot")return R(cx-19,200,31,26,6,"#7a4a24")+E(cx+1,227,21,12,"#7a4a24")+Ln("M"+(cx-16)+" 207H"+(cx+9),"#4a2c14",3.2)+Ln("M"+(cx-22)+" 235H"+(cx+19),"#3a2210",3.5);
+  if(kind==="boot")return wboot(cx,196,"#7a4a24","#3a2210","#4a2c14","#4a2c14");
   return wedge(cx,GOLD,"#c9a02a","#fff3b0","#c9a02a")}}
 
 /* ---------- hair (works for either body) ---------- */
@@ -1481,8 +1483,8 @@ function spants(c,kind){return function(p,k){var x=p==="legN"?101:119;switch(p){
   case "legN":case "legF":return R(x,170,22,52,9,c)+(kind==="neon"?Ln("M"+(x+4)+" 184V218",CY,3):R(x,196,22,14,5,ORG,'stroke-width="2.5"')+R(x+4,176,12,10,3,SIL2,'stroke-width="2"'));
   default:return ""}}}
 function sshoes(kind){return function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;
-  if(kind==="moon")return R(cx-19,196,31,30,8,"#e9edf5")+E(cx+1,227,21,12,"#e9edf5")+Ln("M"+(cx-17)+" 205H"+(cx+9),ORG,3.8)+Ln("M"+(cx-22)+" 235H"+(cx+19),SIL2,3.8);
-  return R(cx-19,198,31,28,6,DK)+E(cx+1,227,21,12,DK)+Ln("M"+(cx-16)+" 207H"+(cx+9),CY,3.2)+Ln("M"+(cx-22)+" 235H"+(cx+19),CY,3.8)}}
+  if(kind==="moon")return wboot(cx,194,"#e9edf5",SIL2,ORG,ORG)+Ln("M"+(cx-16)+" 208H"+(cx+7),SIL2,2.4);
+  return wboot(cx,196,DK,CY,CY,CY)+Dot(cx+3,214,2.4,CY)}}
 ITEMS.hair.push(
   hair("neonstreak","Neon streak",{head:function(c){return P(CAPD,c)+Ln("M112 32Q146 30 164 56",CY,5)+Ln("M118 33Q146 33 160 52","#d9fcff",1.8)}}),
   hair("comet","Comet tail",{headBack:function(c){return P("M88 52Q44 40 14 84Q40 74 64 96Q82 84 90 86Z",c)+Dot(28,82,5.5,CY)},head:function(c){return P(CAPD,c)+Dot(88,56,5.5,CY)}}));
@@ -1694,7 +1696,7 @@ function starJeans(p,k){var x=p==="legN"?101:119;switch(p){
   default:return ""}}
 function usShoes(kind){return function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;
   if(kind==="red")return wedge(cx,RED,WHT,WHT,WHT);
-  return R(cx-19,190,31,36,7,WHT)+E(cx+1,227,21,12,WHT)+STAR(cx-4,209,8,NAV,'stroke="none"')+Ln("M"+(cx-16)+" 195H"+(cx+8),RED,3.2)+Ln("M"+(cx-22)+" 235H"+(cx+19),RED,4)}}
+  return wboot(cx,190,WHT,RED,RED,RED)+STAR(cx-4,206,7.5,NAV,'stroke="none"')}}
 ITEMS.hair.push(
   hair("uspatriot","Patriot streaks",{head:function(c){return P(CAPD,c)+Ln("M98 32Q92 44 94 56",RED,5)+Ln("M112 28Q108 40 108 52",NAV,5)+Ln("M148 34Q154 44 152 54",RED,4)}}),
   hair("usfire","Firework spikes",{head:function(c){return P(CAPD,c)+P("M90 38L82 16L102 32Z",RED)+P("M112 30L110 4L126 26Z",WHT)+P("M136 30L148 6L152 32Z",NAV)+P("M156 42L178 28L166 54Z",RED)+STAR(82,14,4,YL,'stroke="none"')+STAR(110,2,4,YL,'stroke="none"')+STAR(148,4,4,YL,'stroke="none"')}}));
@@ -2096,6 +2098,14 @@ S.admin=false;S.ms=null;S.cbans=[];S.lvn=[];S.stand=null;S.unl=[];S.comm=null;S.
 var UNLOCK_AT={"hair:neonstreak":2,"hair:comet":3,"hat:helmet":2,"hat:antenna":3,"face:visor":2,"face:cybereye":3,"shirt:circuit":2,"shirt:astro":3,"coat:nebula":2,"coat:mech":3,"necklace:core":2,"necklace:halo":3,"watch:holo":2,"watch:gauntlet":3,"pants:neonlegs":2,"pants:cargo":3,"shoes:moon":2,"shoes:jet":3,"mount:hover":4,"mount:saucer":5,"hair:shaggy":4,"hair:sidebraid":5,"hat:cowboy":4,"hat:bowler":5,"face:bandana":4,"face:eyepatch":5,"shirt:plaid":4,"shirt:vest":5,"coat:poncho":4,"coat:duster":5,"necklace:neckerchief":4,"necklace:badge":5,"watch:pocketwatch":4,"watch:cuff":5,"pants:chaps":4,"pants:cowhide":5,"shoes:cowboyboot":4,"shoes:spurboot":5,"pet:fox":2,"pet:hamster":2,"pet:owl":3,"pet:penguin":3,"pet:turtle":4,"pet:dragon":8,"pet:alien":4,"pet:robot":5,"mount:donkey":6,"mount:dragon":10,"hair:uspatriot":10,"hair:usfire":11,"hat:ustop":10,"hat:uscap":11,"face:usface":10,"face:usshades":11,"shirt:usflag":10,"shirt:usfire":11,"coat:usbomber":10,"coat:ussam":11,"necklace:usmedal":10,"necklace:usbeads":11,"necklace:cross":3,"watch:usband":10,"watch:uscuff":11,"watch:vaultterm":10,"pants:usstripe":10,"pants:usjeans":11,"shoes:usred":10,"shoes:ustops":11,"mount:firework":11,"mount:pickup":12,"pet:husky":3,"pet:gift":7,"pet:jack":6,"pet:corgi":4,"pet:dalmatian":5,"pet:siamese":3,"pet:tuxedo":4,"pet:lop":3,"hair:dreads":8,"hair:tufts":9,"hat:scraphelm":8,"hat:hardhat":9,"face:gasmask":8,"face:goggles":9,"shirt:jumpsuit":8,"shirt:rag":9,"coat:leather":8,"coat:scrap":9,"necklace:bottlecap":8,"necklace:dogtags":9,"watch:wristcomp":8,"watch:bandage":9,"pants:patched":8,"pants:bunkpants":9,"shoes:combat":8,"shoes:wrapped":9,"mount:dirtbike":6,"mount:car":5,"mount:rocket":7,"mount:buggy":11,"mount:brahmin":12,"mount:bull":7,"hair:waves":6,"hair:crownbraid":7,"hat:knighthelm":6,"hat:hood":7,"hat:elfears":7,"face:wizbeard":6,"face:runepaint":7,"shirt:tunic":6,"shirt:mage":7,"coat:armor":6,"coat:cloak":7,"necklace:amulet":6,"necklace:leaf":7,"watch:bracer":6,"watch:runebangle":7,"pants:greaves":6,"pants:magetrou":7,"shoes:elfboot":6,"shoes:sabaton":7,"mount:unicorn":8,"mount:carpet":9};
 function lockLv(sl,id){return UNLOCK_AT[sl+":"+id]||1}
 function isLocked(sl,id){return !S.admin&&!!id&&lockLv(sl,id)>(S.glob?S.glob.level:1)}
+function seenKey(){return "hs_seen_"+(S.uid||"x")}
+function seenSet(){if(!S._seen||S._seenFor!==S.uid){S._seenFor=S.uid;var r=ls(seenKey());try{S._seen=r?JSON.parse(r):null}catch(e){S._seen=null}}return S._seen}
+function allKeys(){var o=[];Object.keys(HSA.ITEMS).forEach(function(sl){HSA.ITEMS[sl].forEach(function(i){o.push([sl,i.id])})});HSA.PETS.forEach(function(i){o.push(["pet",i.id])});HSA.MOUNTS.forEach(function(i){o.push(["mount",i.id])});return o}
+function seenInit(){if(S.guest||!S.uid||seenSet())return;var m={};allKeys().forEach(function(k){if(lockLv(k[0],k[1])>1&&!isLocked(k[0],k[1]))m[k[0]+":"+k[1]]=1});S._seen=m;ls(seenKey(),JSON.stringify(m))}
+function isNew(sl,id){if(S.guest||S.admin||!S.globLoaded||!id)return false;var m=seenSet();return !!m&&lockLv(sl,id)>1&&!isLocked(sl,id)&&!m[sl+":"+id]}
+function catNew(t){if(t==="look"||t==="custom")return false;var l=t==="pet"?HSA.PETS:t==="mount"?HSA.MOUNTS:(HSA.ITEMS[t]||[]);return l.some(function(i){return isNew(t,i.id)})}
+function markSeen(sl,id){if(!isNew(sl,id))return;S._seen[sl+":"+id]=1;ls(seenKey(),JSON.stringify(S._seen))}
+function ndot(c){return "<i class=\"ndot"+(c?" "+c:"")+"\" role=\"img\" aria-label=\"New\"></i>"}
 function lockTag(sl,id){return isLocked(sl,id)?"<span class=\"mut\">🔒 Level "+lockLv(sl,id)+"</span>":""}
 function stripLocked(){if(S.admin)return false;var a=S.av,ch=false;Object.keys(a.e||{}).forEach(function(sl){if(isLocked(sl,a.e[sl])){delete a.e[sl];ch=true}});if(a.p&&isLocked("pet",a.p)){delete a.p;delete a.pc;ch=true}if(a.m&&isLocked("mount",a.m)){a.m=null;ch=true}return ch}
 function avFix(){S.pv=null;if(!stripLocked())return;S.avSet=true;if(!S.guest)ls("hs_av",JSON.stringify(S.av));clearTimeout(saveAvT);if(!S.guest&&sb)saveAvT=setTimeout(function(){sb.rpc("save_avatar",{p_avatar:S.av})},400)}
@@ -2106,7 +2116,7 @@ function pvAv(){var a=S.av,v=S.pv;if(!v)return a;var o=JSON.parse(JSON.stringify
 function pvBar(){var v=S.pv;if(!v)return "";var n=[];if(v.e)for(var k in v.e)n.push([pvName(k,v.e[k]),lockLv(k,v.e[k])]);if(v.p)n.push([pvName("pet",v.p),lockLv("pet",v.p)]);if(v.m)n.push([pvName("mount",v.m),lockLv("mount",v.m)]);if(!n.length)return "";
   return "<div class=\"pvbar\" role=\"status\"><div><b>Previewing</b> "+n.map(function(x){return esc(x[0])+" <span class=\"mut\">(global level "+x[1]+")</span>"}).join(", ")+"<div class=\"mut\">Preview only. You can wear it once you reach that level.</div></div><button data-a=\"pvclear\">Clear</button></div>"}
 function cthumb(kind,path){var a=S.av;return kind==="outfit"?avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:{hair:a.e.hair},m:null,co:path},{vb:"-40 -34 320 284"}):avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:{hair:a.e.hair},cm:path})}
-async function loadGlobal(){if(S.guest||!sb)return;var g=await sb.rpc("global_standing");if(g.error||!g.data)return;var old=S.glob.level;S.glob=g.data;if(S.gseen&&g.data.level>old)toast("Global level "+g.data.level+"! New items may be unlocked.");S.gseen=true;if(g.data.level!==old)render()}
+async function loadGlobal(){if(S.guest||!sb)return;var g=await sb.rpc("global_standing");if(g.error||!g.data)return;var old=S.glob.level;S.glob=g.data;S.globLoaded=true;seenInit();if(S.gseen&&g.data.level>old)toast("Global level "+g.data.level+"! New items may be unlocked.");S.gseen=true;if(g.data.level!==old)render()}
 var LVN=["Newcomer","Regular","Fan","Supporter","Superfan","Insider","VIP","Champion","Legend","Hall of Famer"];
 function lvName(l,names){if(Array.isArray(names)&&names.length){var nm=names[0].name;for(var i=0;i<names.length;i++){if(l>=names[i].from)nm=names[i].name}return nm}return LVN[Math.min(LVN.length,Math.max(1,l))-1]}
 function lvBanner(l,names){var o=document.getElementById("lvup");if(o)o.remove();var d=document.createElement("div");d.id="lvup";d.className="lvup";d.setAttribute("role","status");d.innerHTML="<b>Level up!</b>Level "+l+" · "+esc(lvName(l,names));document.body.appendChild(d);try{applause()}catch(e){}try{clapFx()}catch(e){}setTimeout(function(){d.remove()},4600)}
@@ -2208,16 +2218,16 @@ function charView(){
   h+="<div class=\"row\">"+seg("cmot",[["still","Still"],["walk","Walk"],["roam","Roam"]],S.cmot)+"</div>";
   h+="<div class=\"mut\">Skin tone</div><div class=\"row\">"+sw("cs",HSA.SKINS,a.s)+"</div>";
   h+=slotsBar();
-  h+="<div class=\"ctabs\">"+CSLOTS.map(function(x){return "<button data-a=\"ctab\" data-id=\""+x[0]+"\" class=\""+(t===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>";
+  h+="<div class=\"ctabs\">"+CSLOTS.map(function(x){return "<button data-a=\"ctab\" data-id=\""+x[0]+"\" class=\""+(t===x[0]?"on":"")+"\">"+(catNew(x[0])?ndot("nd-t"):"")+x[1]+"</button>"}).join("")+"</div>";
   if(t==="pet"&&a.p)h+="<div class=\"row\"><span class=\"mut\">Pet color</span>"+sw("cpc",HSA.PETC,a.pc)+"</div>";
   if(t==="hair")h+="<div class=\"row\"><span class=\"mut\">Hair color</span>"+sw("chc",HSA.HAIRC,a.h)+"</div>";
   var g="";
   function thumb(e,x){return avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:e,m:null},x)}
   if(t==="look"){g=HSA.FACES[a.b].map(function(fc,i){return "<button class=\"cchip"+(a.f===i?" on":"")+"\" data-a=\"cface\" data-id=\""+i+"\">"+avSVG({b:a.b,s:a.s,h:a.h,f:i,e:{hair:a.e.hair},m:null},{vb:CVB.look})+fc.name+"</button>"}).join("")}
-  else if(t==="pet"){g="<button class=\"cchip none"+(!a.p?" on":"")+"\" data-a=\"cpet\" data-id=\"\">No pet</button>"+HSA.PETS.map(function(pt){return "<button class=\"cchip"+(a.p===pt.id?" on":"")+(S.pv&&S.pv.p===pt.id?" pv":"")+(isLocked("pet",pt.id)?" locked":"")+"\" data-a=\"cpet\" data-id=\""+pt.id+"\""+(isLocked("pet",pt.id)?" aria-disabled=\"true\"":"")+"><span class=\"pet pth\">"+HSA.petSVG(pt.id,a.p===pt.id?a.pc:pt.c,"walk")+"</span>"+pt.name+lockTag("pet",pt.id)+"</button>"}).join("")}
-  else if(t==="mount"){g="<button class=\"cchip none"+(!a.m?" on":"")+"\" data-a=\"cmount\" data-id=\"\">None</button>"+[["stand","Standing"],["sit","Riding"],["ride","Sitting (covers the legs)"]].map(function(gr){return "<h3 style=\"grid-column:1/-1;margin:8px 0 0\">"+gr[1]+"</h3>"+HSA.MOUNTS.filter(function(m){return m.t===gr[0]}).map(function(m){return "<button class=\"cchip"+(a.m===m.id?" on":"")+(S.pv&&S.pv.m===m.id?" pv":"")+(isLocked("mount",m.id)?" locked":"")+"\" data-a=\"cmount\" data-id=\""+m.id+"\""+(isLocked("mount",m.id)?" aria-disabled=\"true\"":"")+">"+avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:a.e,m:m.id})+m.name+lockTag("mount",m.id)+"</button>"}).join("")}).join("")}
+  else if(t==="pet"){g="<button class=\"cchip none"+(!a.p?" on":"")+"\" data-a=\"cpet\" data-id=\"\">No pet</button>"+HSA.PETS.map(function(pt){return "<button class=\"cchip"+(a.p===pt.id?" on":"")+(S.pv&&S.pv.p===pt.id?" pv":"")+(isLocked("pet",pt.id)?" locked":"")+"\" data-a=\"cpet\" data-id=\""+pt.id+"\""+(isLocked("pet",pt.id)?" aria-disabled=\"true\"":"")+">"+(isNew("pet",pt.id)?ndot("nd-i"):"")+"<span class=\"pet pth\">"+HSA.petSVG(pt.id,a.p===pt.id?a.pc:pt.c,"walk")+"</span>"+pt.name+lockTag("pet",pt.id)+"</button>"}).join("")}
+  else if(t==="mount"){g="<button class=\"cchip none"+(!a.m?" on":"")+"\" data-a=\"cmount\" data-id=\"\">None</button>"+[["stand","Standing"],["sit","Riding"],["ride","Sitting (covers the legs)"]].map(function(gr){return "<h3 style=\"grid-column:1/-1;margin:8px 0 0\">"+gr[1]+"</h3>"+HSA.MOUNTS.filter(function(m){return m.t===gr[0]}).map(function(m){return "<button class=\"cchip"+(a.m===m.id?" on":"")+(S.pv&&S.pv.m===m.id?" pv":"")+(isLocked("mount",m.id)?" locked":"")+"\" data-a=\"cmount\" data-id=\""+m.id+"\""+(isLocked("mount",m.id)?" aria-disabled=\"true\"":"")+">"+(isNew("mount",m.id)?ndot("nd-i"):"")+avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:a.e,m:m.id})+m.name+lockTag("mount",m.id)+"</button>"}).join("")}).join("")}
   else if(t==="custom"){g=""}
-  else{g="<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>"+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+thumb(e,{vb:CVB[t]})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
+  else{g="<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>"+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+(isNew(t,it.id)?ndot("nd-i"):"")+thumb(e,{vb:CVB[t]})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
   h+=(t==="custom"?custPanel():"<div class=\"cgrid\">"+g+"</div>");
   h+="<p class=\"mut\">"+(S.guest?"Saved on this device. Log in to keep your character on every device.":"Saved to your account.")+" Your character appears next to your name on cards you send, unless you send them anonymously.</p>";
   return h}
@@ -2244,7 +2254,7 @@ function POSEAPPLY(R,q){function c(k,v){if(R[k])R[k].setAttribute("transform",v)
   c("armN","rotate("+q.aN+" 109 116)");c("armF","rotate("+q.aF+" 143 116)");c("head","rotate("+q.hd+" 124 106)");c("headB","rotate("+q.hd+" 124 106)")}
 var THUMBS=[];
 function cCenter(){var st=$("#cstage");if(!st)return;cX=Math.max(0,(st.clientWidth-CW)/2);$("#cwrap").style.left=cX+"px"}
-function charBind(){CREF={};document.querySelectorAll("#cwrap>svg [data-p]").forEach(function(e){CREF[e.dataset.p]=e});THUMBS=[];if(!HSA.RM)document.querySelectorAll(".cgrid .cchip[data-a=cmount] svg").forEach(function(sv,n){var R={};sv.querySelectorAll("[data-p]").forEach(function(e){R[e.dataset.p]=e});sv.classList.add("run");THUMBS.push({R:R,mt:sv.parentNode.dataset.id,off:n*.7})});cCenter();if(!CLOOP){CLOOP=true;requestAnimationFrame(charFrame)}}
+function charBind(){var ctb=$(".ctabs");if(ctb){if(S.ctx)ctb.scrollLeft=S.ctx;ctb.onscroll=function(){S.ctx=ctb.scrollLeft}}CREF={};document.querySelectorAll("#cwrap>svg [data-p]").forEach(function(e){CREF[e.dataset.p]=e});THUMBS=[];if(!HSA.RM)document.querySelectorAll(".cgrid .cchip[data-a=cmount] svg").forEach(function(sv,n){var R={};sv.querySelectorAll("[data-p]").forEach(function(e){R[e.dataset.p]=e});sv.classList.add("run");THUMBS.push({R:R,mt:sv.parentNode.dataset.id,off:n*.7})});cCenter();if(!CLOOP){CLOOP=true;requestAnimationFrame(charFrame)}}
 function charFrame(ts){
   if(!S.charOpen||!$("#cwrap")){CLOOP=false;return}
   var dt=Math.min(.05,(ts-cLast)/1000||0);cLast=ts;var t=ts/1000;
