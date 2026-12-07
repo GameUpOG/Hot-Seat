@@ -188,7 +188,7 @@ body.pop .stage{background:none;border:0;box-shadow:none;padding:0}
 body.pop .stage::before,body.pop .stage::after{display:none}
 #acct{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 0}
 #acct .mut{margin-right:auto}
-.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5484d;margin-left:5px;vertical-align:middle}#acct .cog{position:relative}#acct .cog .pdot{position:absolute;top:1px;right:1px;margin:0}#acct .cog{padding:7px 9px;line-height:0}#acct .cog svg{width:22px;height:22px;fill:currentColor}
+.artbox .tools button.ic{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}.artbox .tools button.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5484d;margin-left:5px;vertical-align:middle}#acct .cog{position:relative}#acct .cog .pdot{position:absolute;top:1px;right:1px;margin:0}#acct .cog{padding:7px 9px;line-height:0}#acct .cog svg{width:22px;height:22px;fill:currentColor}
 #guide .gs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);box-sizing:border-box;background:var(--sf,#161a2e);color:var(--ink,#fff);border:1px solid var(--tl,#e8b94a);border-bottom:0;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.5);z-index:70}
 #guide h3{margin:6px 0 4px;font-size:1.05rem}#guide p{margin:0 0 10px;line-height:1.45}#guide .gdots{display:flex;gap:5px;margin:0 0 4px}#guide .gdots i{width:7px;height:7px;border-radius:50%;background:var(--mut,#888);opacity:.5}#guide .gdots i.on{background:var(--tl,#e8b94a);opacity:1}
 body.guiding #app{padding-bottom:280px}
@@ -617,13 +617,38 @@ function modBox(){return '<div class="box"><b>Invite a moderator</b><p class="mu
 function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"code\">"+r.code+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div>"+modBox()+"<div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div><div class=\"row\"><button data-a=\"set\" data-id=\"room\">Room settings</button></div>"+banBox()+"<h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
 var ART={tool:"pen",col:"#1d3b8b",sz:4,fill:false};
 S.art={f:"",b:""};S.artH={f:[""],b:[""]};S.artR={f:[],b:[]};S.artR={f:[],b:[]};S.aside="f";
+var AIC={
+ pen:'<g transform="rotate(45 12 12)"><rect x="10.3" y="2.5" width="3.4" height="13.5" rx="1.4"/><path d="M10.3 6.5h3.4"/><path d="M15.4 4.5v5"/><path d="M10.3 16L12 21.8 13.7 16"/></g>',
+ pencil:'<g transform="rotate(45 12 12)"><rect x="9" y="2" width="6" height="3.2" rx="1.1" fill="currentColor" fill-opacity=".35"/><rect x="9" y="5.2" width="6" height="12.3"/><path d="M9 17.5L12 22.8 15 17.5"/><path d="M10.8 20.6h2.4" /></g>',
+ eraser:'<g transform="rotate(-45 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="1.8"/><path d="M12 8v8"/><rect x="3.5" y="8" width="8.5" height="8" rx="1.8" fill="currentColor" fill-opacity=".35" stroke="none"/></g><path d="M12.5 21h8.5"/>',
+ fill:'<path d="M4.3 12.3L11.8 4.8l7.2 7.2-7.4 7.4a1.9 1.9 0 0 1-2.7 0L4.3 15a1.9 1.9 0 0 1 0-2.7z"/><path d="M4.8 12.3h14.2"/><path d="M8.4 8.4C7 5.6 8.6 3 11.6 3"/><path d="M20.6 15.4c1.2 1.5 1.9 2.6 1.9 3.5a1.9 1.9 0 0 1-3.8 0c0-.9.7-2 1.9-3.5z" fill="currentColor"/>',
+ line:'<path d="M5 19L19 5"/>',
+ rect:'<rect x="4" y="5.5" width="16" height="13" rx="1.5"/>',
+ ellipse:'<circle cx="12" cy="12" r="8"/>',
+ tri:'<path d="M12 4.5L21 19.5H3z"/>',
+ star:'<path d="M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9.7l6.6-.9z"/>',
+ heart:'<path d="M12 20.5s-8.5-5.2-8.5-11A4.7 4.7 0 0 1 12 6.9a4.7 4.7 0 0 1 8.5 2.6c0 5.8-8.5 11-8.5 11z"/>',
+ filled:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1" fill="currentColor"/>',
+ undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+ redo:'<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/>',
+ clear:'<path d="M3.5 6h17"/><path d="M18.5 6l-1 13.5a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8L5.5 6"/><path d="M9 6V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V6"/><path d="M10 10.5v6M14 10.5v6"/>'};
+function aic(k){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+AIC[k]+'</svg>'}
+function artFlood(cx,x,y,hex){var W=360,H=240;if(x<0||y<0||x>=W||y>=H)return false;var im=cx.getImageData(0,0,W,H),d=im.data,i0=(y*W+x)*4,tr=d[i0],tg=d[i0+1],tb=d[i0+2],ta=d[i0+3],c=parseInt(hex.slice(1),16),fr=c>>16&255,fg=c>>8&255,fb=c&255;
+ if(ta>=250&&Math.abs(tr-fr)+Math.abs(tg-fg)+Math.abs(tb-fb)<12)return false;
+ var clear=ta<30,seen=new Uint8Array(W*H),st=[x+y*W],n=0;
+ function ok(i){var j=i*4;return clear?d[j+3]<200:(Math.abs(d[j]-tr)+Math.abs(d[j+1]-tg)+Math.abs(d[j+2]-tb)+Math.abs(d[j+3]-ta)<=60)}
+ while(st.length){var i=st.pop();if(seen[i]||!ok(i))continue;seen[i]=1;n++;var px=i%W,py=(i-px)/W;if(px>0)st.push(i-1);if(px<W-1)st.push(i+1);if(py>0)st.push(i-W);if(py<H-1)st.push(i+W)}
+ for(var k=0;k<seen.length;k++){if(!seen[k])continue;var j=k*4,a=d[j+3]/255;d[j]=Math.round(d[j]*a+fr*(1-a));d[j+1]=Math.round(d[j+1]*a+fg*(1-a));d[j+2]=Math.round(d[j+2]*a+fb*(1-a));d[j+3]=255}
+ cx.putImageData(im,0,0);return n>0}
+function sndFill(){var ac=sndCtx();if(!ac)return;sndTone(ac,{f:380,f2:760,d:.14,a:.24})}
 function artBox(){if(S.room.allow_art===false||S.noArt)return "";var sd=S.aside,cols=["#1d3b8b","#111111","#d62828","#f77f00","#fcbf49","#2a9d8f","#4361ee","#7b2cbf","#f06595","#8d5524","#ffffff"],
- T=[["pen","Pen"],["pencil","Pencil"],["eraser","Eraser"],["line","Line"],["rect","Box"],["ellipse","Circle"],["tri","Triangle"],["star","Star"],["heart","Heart"]];
+ T=[["pen","Pen"],["pencil","Pencil"],["eraser","Eraser"],["fill","Fill"],["line","Line"],["rect","Box"],["ellipse","Circle"],["tri","Triangle"],["star","Star"],["heart","Heart"]];
  function tb(a,id,t,on){return "<button data-a=\""+a+"\" data-id=\""+id+"\" aria-pressed=\""+!!on+"\" class=\""+(on?"on":"")+"\">"+t+"</button>"}
+ function ib(a,id,k,t,on){return "<button data-a=\""+a+"\" data-id=\""+id+"\" aria-pressed=\""+!!on+"\" aria-label=\""+t+"\" title=\""+t+"\" class=\"ic"+(on?" on":"")+"\">"+aic(k)+"</button>"}
  return "<div class=\"artbox\"><b>Decorate your card</b> <span class=\"mut\">(optional)</span><div class=\"row\">"+tb("aside","f","Front",sd==="f")+tb("aside","b","Back",sd==="b")+"</div><div class=\"artw "+(sd==="f"?"fr":"bk")+"\">"+(sd==="f"?"<div"+cardAttrs(0,0,0,true)+"><span class=\"ct\" id=\"artpv\">"+esc(S.draft.text)+"</span></div>":"")+"<canvas id=\"artc\" width=\"360\" height=\"240\" aria-label=\"Drawing pad for the "+(sd==="f"?"front":"back")+" of your card\"></canvas></div>"+
- "<div class=\"tools\">"+T.map(function(t){return tb("atool",t[0],t[1],ART.tool===t[0])}).join("")+"</div>"+
+ "<div class=\"tools\">"+T.map(function(t){return ib("atool",t[0],t[0],t[1],ART.tool===t[0])}).join("")+"</div>"+
  "<div class=\"tools\">"+cols.map(function(c){return "<button class=\"sw"+(ART.col===c?" on":"")+"\" data-a=\"acol\" data-id=\""+c+"\" style=\"background:"+c+"\" aria-label=\"Color "+c+"\" aria-pressed=\""+(ART.col===c)+"\"></button>"}).join("")+"<input type=\"color\" id=\"acol\" data-art=\"col\" value=\""+ART.col+"\" aria-label=\"Pick any color\"></div>"+
- "<div class=\"tools\"><label class=\"vrow\" style=\"flex:1;min-width:150px\"><span>Size</span><input type=\"range\" min=\"1\" max=\"24\" step=\"1\" value=\""+ART.sz+"\""+rgs(ART.sz,1,24)+" data-art=\"sz\" aria-label=\"Brush size\"></label>"+tb("afill","x","Filled shapes",ART.fill)+tb("aundo","x","Undo",false)+tb("aredo","x","Redo",false)+tb("aclr","x","Clear "+(sd==="f"?"front":"back"),false)+"</div>"+
+ "<div class=\"tools\"><label class=\"vrow\" style=\"flex:1;min-width:150px\"><span>Size</span><input type=\"range\" min=\"1\" max=\"24\" step=\"1\" value=\""+ART.sz+"\""+rgs(ART.sz,1,24)+" data-art=\"sz\" aria-label=\"Brush size\"></label>"+ib("afill","x","filled","Filled shapes",ART.fill)+ib("aundo","x","undo","Undo",false)+ib("aredo","x","redo","Redo",false)+ib("aclr","x","clear","Clear "+(sd==="f"?"front":"back"),false)+"</div>"+
  "<p class=\"mut\">The front sits on top of your lined card. The back is blank paper. Moderators look at drawings before they go on stream.</p></div>"}
 function artShape(cx,t,x0,y0,x1,y1,fill){cx.beginPath();var l=Math.min(x0,x1),r=Math.max(x0,x1),tp=Math.min(y0,y1),bt=Math.max(y0,y1),w=r-l,h=bt-tp,mx=(l+r)/2,my=(tp+bt)/2,i,a,k;
  if(t==="line"){cx.moveTo(x0,y0);cx.lineTo(x1,y1)}
@@ -635,13 +660,13 @@ function artShape(cx,t,x0,y0,x1,y1,fill){cx.beginPath();var l=Math.min(x0,x1),r=
  if(fill&&t!=="line")cx.fill();else cx.stroke()}
 function artSave(cv){var cx=cv.getContext("2d"),d=cx.getImageData(0,0,360,240).data,any=false;for(var i=3;i<d.length;i+=4){if(d[i]){any=true;break}}
  var u=any?cv.toDataURL("image/png"):"",H=S.artH[S.aside];S.art[S.aside]=u;H.push(u);if(H.length>26)H.shift();S.artR[S.aside]=[]}
-function artMount(){if(STREAM)return;var cv=document.getElementById("artc");if(cv){fit();if(document.fonts)document.fonts.ready.then(fit);var cx=cv.getContext("2d");cx.lineCap="round";cx.lineJoin="round";
+function artMount(){if(STREAM)return;var cv=document.getElementById("artc");if(cv){try{sndLoad(audioCtx())}catch(e){}fit();if(document.fonts)document.fonts.ready.then(fit);var cx=cv.getContext("2d");cx.lineCap="round";cx.lineJoin="round";
  var src=S.art[S.aside];if(src){var im=new Image();im.onload=function(){cx.drawImage(im,0,0,360,240)};im.src=src}
  var down=false,sx=0,sy=0,lx=0,ly=0,base=null,mv=0;
  function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*240/r.height]}
  function style(){var t=ART.tool;cx.globalCompositeOperation=t==="eraser"?"destination-out":"source-over";cx.globalAlpha=t==="pencil"?.6:1;cx.strokeStyle=cx.fillStyle=ART.col;cx.lineWidth=t==="pencil"?Math.max(1,ART.sz*.6):(t==="eraser"?ART.sz*2.5:ART.sz)}
  function free(t){return t==="pen"||t==="pencil"||t==="eraser"}
- cv.addEventListener("pointerdown",function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}down=true;S.drawing=true;var p=pt(e);sx=lx=p[0];sy=ly=p[1];style();mv=0;
+ cv.addEventListener("pointerdown",function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}down=true;S.drawing=true;var p=pt(e);sx=lx=p[0];sy=ly=p[1];if(ART.tool==="fill"){down=false;S.drawing=false;if(artFlood(cx,Math.floor(p[0]),Math.floor(p[1]),ART.col)){sndFill();artSave(cv)}return}style();mv=0;
   if(free(ART.tool)){sndStroke(ART.tool);cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(lx+.01,ly+.01);cx.stroke()}else base=cx.getImageData(0,0,360,240)});
  cv.addEventListener("pointermove",function(e){if(!down)return;e.preventDefault();var p=pt(e),t=ART.tool;
   if(free(t)){cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(p[0],p[1]);cx.stroke();sndStrokeMove(Math.hypot(p[0]-lx,p[1]-ly));
@@ -878,7 +903,8 @@ function sfxInit(){try{sndLoad(audioCtx())}catch(e){}if(SFX.a||SFX.dead)return;v
 /* ---------- card and drawing sounds (made in the browser, no files) ---------- */
 var SND={bufs:{},v:null,d:null,fb:{},fl:0};
 /* the pen, pencil and eraser sounds are real recordings in the sfx folder, evened out to the same loudness. If a file is missing the built-in version plays instead. */
-function sndLoad(ac){if(SND.fl||!ac||!window.fetch)return;SND.fl=1;["pen","pencil","eraser"].forEach(function(k){fetch("sfx/"+k+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){return new Promise(function(res,rej){var p=ac.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})}).then(function(buf){SND.fb[k]=buf}).catch(function(){})})}
+function sndLoad(ac){if(SND.fl||!ac||!window.fetch)return;SND.fl=1;["pen","pencil","eraser"].forEach(function(k){var C=k.charAt(0).toUpperCase()+k.slice(1),nm=[k,k+"s",C,C+"s"],c=[];["sfx/","SFX/","Sfx/",""].forEach(function(d){nm.forEach(function(n){c.push(d+n+".mp3")})});
+ (function go(i){if(i>=c.length)return;fetch(c[i]).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){return new Promise(function(res,rej){var p=ac.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})}).then(function(buf){SND.fb[k]=buf}).catch(function(){go(i+1)})})(0)})}
 function sndOn(){var lv=sfxLevel();if(lv<=0||(MU.bgm&&document.hidden))return 0;return lv}
 function sndCtx(){var lv=sndOn();if(!lv)return null;var ac=audioCtx();return ac&&ac.state==="running"?ac:null}
 function sndNoise(ac,kind){if(SND.bufs[kind])return SND.bufs[kind];var n=ac.sampleRate,b=ac.createBuffer(1,n,n),d=b.getChannelData(0),i,g=1,q=0;
