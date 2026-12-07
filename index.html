@@ -438,6 +438,9 @@ svg.run [data-p=mwater]{animation-duration:.8s}
 .cchip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;font-size:.8rem}
 .cchip svg{width:100%;height:78px;background:#0d1020;border-radius:8px}
 .cchip.locked{opacity:.5;filter:grayscale(.7)}
+@keyframes zFloat{0%{transform:translate(0,8px);opacity:0}15%{opacity:1}30%{transform:translate(4px,-2px)}55%{transform:translate(-4px,-12px);opacity:1}80%{transform:translate(4px,-22px);opacity:.5}100%{transform:translate(-2px,-30px);opacity:0}}
+.zfl{animation:zFloat 3.6s ease-in-out infinite}.zfl.z2{animation-delay:-1.2s}.zfl.z3{animation-delay:-2.4s}
+@media (prefers-reduced-motion:reduce){.zfl{animation:none}}
 .cchip.locked.pv{opacity:1;filter:none}
 .cchip.pv{outline:2px dashed var(--acc,#e8b94a);outline-offset:2px}
 .pvbar{display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px dashed var(--acc,#e8b94a);border-radius:12px;padding:8px 10px;margin:6px 0}
@@ -1393,10 +1396,11 @@ function pants(c,short,stripe){return function(p,k){var h=short?28:52;switch(p){
   case "legN":return R(101,170,22,h,9,c)+(stripe&&!short?Ln("M105 186V216","#fff",3):"");
   case "legF":return R(119,170,22,h,9,c)+(stripe&&!short?Ln("M123 186V216","#fff",3):"");
   default:return ""}}}
+function wedge(cx,main,sole,acc,trim){return R(cx-23,231,52,8,4,sole)+P("M"+(cx-19)+" 207H"+(cx+8)+"Q"+(cx+12)+" 216 "+(cx+22)+" 220Q"+(cx+32)+" 224 "+(cx+29)+" 232H"+(cx-19)+"Z",main)+Ln("M"+(cx-16)+" 224Q"+cx+" 218 "+(cx+14)+" 228",acc,3.4)+Ln("M"+(cx-14)+" 213H"+(cx+4),trim,2.4)}
 function shoes(kind){return function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;
-  if(kind==="sneak")return E(cx,226,17,10,"#fff")+Ln("M"+(cx-10)+" 223Q"+cx+" 217 "+(cx+10)+" 223","#d1202f",3)+Ln("M"+(cx-14)+" 232H"+(cx+16),"#c8ccd6",2.5);
+  if(kind==="sneak")return wedge(cx,"#fff","#c8ccd6","#d1202f","#9aa3b5");
   if(kind==="boot")return R(cx-19,200,31,26,6,"#7a4a24")+E(cx+1,227,21,12,"#7a4a24")+Ln("M"+(cx-16)+" 207H"+(cx+9),"#4a2c14",3.2)+Ln("M"+(cx-22)+" 235H"+(cx+19),"#3a2210",3.5);
-  return E(cx,226,17,10,GOLD)+Ln("M"+(cx-9)+" 222Q"+cx+" 217 "+(cx+9)+" 222","#fff3b0",3)}}
+  return wedge(cx,GOLD,"#c9a02a","#fff3b0","#c9a02a")}}
 
 /* ---------- hair (works for either body) ---------- */
 var CAPD="M81 68Q76 26 124 26Q172 26 167 64Q158 44 138 40Q112 52 90 52Q84 58 81 68Z";
@@ -1688,7 +1692,7 @@ function starJeans(p,k){var x=p==="legN"?101:119;switch(p){
   case "legN":case "legF":return R(x,170,22,52,9,NAV)+STAR(x+11,188,5.5,WHT,'stroke="none"')+STAR(x+11,206,4.5,WHT,'stroke="none"');
   default:return ""}}
 function usShoes(kind){return function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;
-  if(kind==="red")return R(cx-12,204,22,22,5,RED)+E(cx,226,18,10,RED)+Ln("M"+(cx-10)+" 208L"+(cx+8)+" 212M"+(cx-10)+" 214L"+(cx+8)+" 218",WHT,2.5)+Ln("M"+(cx-17)+" 233H"+(cx+17),WHT,4);
+  if(kind==="red")return wedge(cx,RED,WHT,WHT,WHT);
   return R(cx-19,190,31,36,7,WHT)+E(cx+1,227,21,12,WHT)+STAR(cx-4,209,8,NAV,'stroke="none"')+Ln("M"+(cx-16)+" 195H"+(cx+8),RED,3.2)+Ln("M"+(cx-22)+" 235H"+(cx+19),RED,4)}}
 ITEMS.hair.push(
   hair("uspatriot","Patriot streaks",{head:function(c){return P(CAPD,c)+Ln("M98 32Q92 44 94 56",RED,5)+Ln("M112 28Q108 40 108 52",NAV,5)+Ln("M148 34Q154 44 152 54",RED,4)}}),
@@ -1733,7 +1737,7 @@ ITEMS.face.push({id:"sleepmask",name:"Sleep Mask",d:function(p){return p==="head
 ITEMS.shirt.push({id:"pjtop",name:"Pajama Top",d:pjTop("moon")},{id:"pjstar",name:"Star Pajama Top",d:pjTop("star")});
 ITEMS.coat.push({id:"bathrobe",name:"Bathrobe",d:bathrobe});
 ITEMS.pants.push({id:"pjplaid",name:"Pajama Pants",d:pjPants("plaid")},{id:"pjmoon",name:"Moon Pajama Pants",d:pjPants("moon")});
-ITEMS.shoes.push({id:"slippers",name:"Fuzzy Slippers",d:function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;return E(cx+1,226,20,11,"#f3a6c8")+E(cx-8,222,9,7,"#fbd0e3",'stroke="none"')+Dot(cx+9,222,3,"#fbd0e3")+Dot(cx+14,226,2.6,"#fbd0e3")+Dot(cx+3,230,2.4,"#fbd0e3")}});
+ITEMS.shoes.push({id:"slippers",name:"Fuzzy Slippers",d:function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;return R(cx-23,231,52,7,3.5,"#e58fb4")+P("M"+(cx-19)+" 214H"+(cx+6)+"Q"+(cx+10)+" 218 "+(cx+22)+" 221Q"+(cx+32)+" 225 "+(cx+29)+" 232H"+(cx-19)+"Z","#f3a6c8")+R(cx-20,208,27,9,4.5,"#fbd0e3")+Dot(cx+14,224,3,"#fbd0e3")+Dot(cx+21,227,2.6,"#fbd0e3")+Dot(cx-8,226,2.6,"#fbd0e3")+Dot(cx+3,229,2.2,"#fbd0e3")}});
 [["Sleepwear",{hat:["nightcap"],face:["sleepmask"],shirt:["pjtop","pjstar"],coat:["bathrobe"],pants:["pjplaid","pjmoon"],shoes:["slippers"]}]].forEach(function(st){for(var sl in st[1])st[1][sl].forEach(function(id){SETOF[sl+":"+id]=st[0]})});
 /* ---------- stand-in looks for anonymous cards (not in the customizer; the game picks one at random) ---------- */
 var BAGC="#c9a06b";
@@ -1880,24 +1884,25 @@ var FACES={
 };
 
 /* more expressions: Mad, Sad, Tired, Asleep (both bodies) */
-function zz(){return '<text x="164" y="46" font-size="16" font-weight="800" fill="#8fb4ff" stroke="#1d2a4a" stroke-width=".8" font-family="system-ui,sans-serif">z</text><text x="176" y="30" font-size="12" font-weight="800" fill="#8fb4ff" stroke="#1d2a4a" stroke-width=".7" font-family="system-ui,sans-serif">z</text>'}
+function zz(){return '<text class="zfl" x="162" y="50" font-size="16" font-weight="800" fill="#8fb4ff" stroke="#1d2a4a" stroke-width=".8" font-family="system-ui,sans-serif">z</text><text class="zfl z2" x="174" y="40" font-size="12" font-weight="800" fill="#8fb4ff" stroke="#1d2a4a" stroke-width=".7" font-family="system-ui,sans-serif">z</text><text class="zfl z3" x="168" y="44" font-size="9" font-weight="800" fill="#8fb4ff" stroke="#1d2a4a" stroke-width=".6" font-family="system-ui,sans-serif">z</text>'}
 function moreFaces(f){var w=f?.8:1,lp=f?"#e0507a":null;
   function mouthO(){return P("M136 84Q143 80 150 84Q148 91 143 91Q138 91 136 84Z",lp||"#7a1f2b",'stroke-width="2.4"')}
   return [
-  {name:"Mad",d:function(){return [eyeDots([4.2,4.4],[3.5,3.8],1.3)+Ln("M120 50L140 59",OL,5.2*w+.4)+Ln("M146 59L162 50",OL,4.8*w+.4)+Ln("M123 63H137",OL,2.2)+Ln("M146 63H157",OL,2),f?P("M135 90Q143 80 153 90Q143 86 135 90Z",lp,'stroke-width="2.4"'):Ln("M133 91Q143 80 154 91",OL,3.8)+Ln("M139 86L141 90M145 85L146 90M150 86L151 90","#fff",1.4)]}},
+  {name:"Mad",d:function(){return [eyeDots([4.2,4.4],[3.5,3.8],1.3)+Ln("M120 50L140 59",OL,5.2*w+.4)+Ln("M146 59L162 50",OL,4.8*w+.4)+Ln("M123 63H137",OL,2.2)+Ln("M146 63H157",OL,2),f?P("M135 90Q143 80 153 90Q143 86 135 90Z",lp,'stroke-width="2.4"'):Ln("M133 91Q143 80 154 91",OL,3.8)]}},
   {name:"Sad",d:function(){return [eyeDots([4.6,6.2],[3.8,5.4],2)+Ln("M121 60L139 51",OL,3.8*w+.3)+Ln("M146 51L161 60",OL,3.4*w+.3)+P("M127 75Q124 81 127 83Q130 81 127 75Z","#7fc8ff",'stroke-width="1.6"'),Ln("M135 91Q143 82 152 91",OL,3.2)]}},
   {name:"Tired",d:function(){var bag='<path d="M123 74Q130 78 138 74M145 74Q151 78 158 74" fill="none" stroke="#7a5a8a" stroke-width="2" stroke-linecap="round" opacity=".55"/>';return [lidded(3.6)+Ln("M122 59Q130 60 139 58",OL,3.2*w+.4)+Ln("M146 58Q152 60 159 59",OL,3*w+.4)+bag,f?P("M137 86Q143 84 150 86Q146 91 143 91Q139 91 137 86Z",lp,'stroke-width="2.2"'):Ln("M135 88Q140 85 144 88Q148 91 153 87",OL,3.2)]}},
   {name:"Asleep",d:function(){return [Ln("M121 66Q130 74 139 66",OL,3.6)+Ln("M145 66Q152 74 160 66",OL,3.4)+(f?Ln("M121 66L117 69M124 70L121 74M158 70L161 73",OL,1.8):"")+Ln("M122 55Q130 51 139 54",OL,2.6*w+.4)+Ln("M146 54Q152 51 159 55",OL,2.4*w+.4)+zz(),mouthO()]}}]}
 FACES.m=FACES.m.concat(moreFaces(false));FACES.f=FACES.f.concat(moreFaces(true));
 /* ---------- build the character ---------- */
+var FTN="translate(112 222) rotate(14) scale(.86 1) translate(-112 -222)",FTF="translate(130 222) rotate(10) scale(.9 1) translate(-130 -222)";
 var HEADF="M82 62Q82 30 124 30Q166 30 166 62Q167 88 146 103Q136 109 124 109Q112 109 102 103Q81 88 82 62Z",HEADM="M84 62Q84 30 124 30Q166 30 166 62V74Q166 106 134 106H114Q84 106 84 74Z";
 function charSVG(eq,o){
   var k={hair:o.hair,skin:o.skin,fem:!!o.fem},sk=o.skin;
   function g(p){var s="";for(var i=0;i<ORDER.length;i++){var sl=ORDER[i],id=eq[sl];if(!id)continue;var it=(ITEMS[sl]||SPECIAL[sl]||[]).filter(function(x){return x.id===id})[0];if(it)s+=it.d(p,k)}return s}
   var FAR=' style="filter:brightness(.8)"';
   var armF='<g data-p="armF"'+FAR+'>'+R(134,112,18,40,8,sk)+E(143,156,9,9,sk)+g("armF")+'</g>';
-  var legF='<g data-p="legF"'+FAR+'>'+R(119,172,22,50,9,sk)+g("legF")+'<g data-p="footF">'+E(136,226,17,10,sk)+g("footF")+'</g></g>';
-  var legN='<g data-p="legN">'+R(101,172,22,50,9,sk)+g("legN")+'<g data-p="footN">'+E(118,226,17,10,sk)+g("footN")+'</g></g>';
+  var legF='<g data-p="legF"'+FAR+'>'+R(119,172,22,50,9,sk)+g("legF")+'<g data-p="footF" transform="'+FTF+'">'+E(136,226,17,10,sk)+g("footF")+'</g></g>';
+  var legN='<g data-p="legN">'+R(101,172,22,50,9,sk)+g("legN")+'<g data-p="footN" transform="'+FTN+'">'+E(118,226,17,10,sk)+g("footN")+'</g></g>';
   var waist=P(waistD(k.fem),sk)+g("waist");
   var chest=P(chestD(k.fem),sk)+bustLines(k.fem)+g("chest");
   var armN='<g data-p="armN">'+R(100,112,18,40,8,sk)+E(109,156,9,9,sk)+g("armN")+'</g>';
@@ -1910,7 +1915,7 @@ function charSVG(eq,o){
   var tr=o.facing<0?' transform="translate(244 0) scale(-1 1)"':"";
   var cuo=o.co?'<image href="'+o.co+'" x="-40" y="-34" width="320" height="284" preserveAspectRatio="none"/>':"",cmo=o.cm?'<image href="'+o.cm+'" x="-40" y="-34" width="320" height="330" preserveAspectRatio="none"/>':"";
   var late=!o.co,rideH=!!QUAD[o.mount]&&!o.cm,sitIn=!!RIDE[o.mount]&&!o.cm;if(sitIn){legN="";legF="";waist=""}
-  if(rideH)legN=legN.replace('<g data-p="legN">','<g data-p="legN" transform="rotate(-26 112 174)">').replace('<g data-p="footN">','<g data-p="footN" transform="rotate(26 112 222)">');
+  if(rideH)legN=legN.replace('<g data-p="legN">','<g data-p="legN" transform="rotate(-26 112 174)">').replace('<g data-p="footN" transform="'+FTN+'">','<g data-p="footN" transform="rotate(26 112 222) '+FTN+'">');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(o.vb||(o.cm?VBM.custom:VBM[o.mount||"none"]))+'"><g data-p="flip"'+tr+'><g data-p="all">'+(rideH?legF:"")+'<g data-p="mountB">'+(o.cm?cmo:mountBack(o.mount))+'</g><g data-p="body"><g data-p="back">'+g("back")+'</g><g data-p="headB">'+g("headBack")+'</g>'+armF+(rideH?"":legF)+legN+waist+chest+(late?"":armN)+cuo+head+(late?armN:"")+'</g><g data-p="mountF">'+(o.cm?"":mountFront(o.mount))+'</g></g></g></svg>';
 }
 
@@ -2036,7 +2041,7 @@ function petSVG(kind,ci,cls){
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" class="'+(cls||"")+' pk-'+kind+'"'+(kind==="gift"?' data-toy="'+Math.floor(Math.random()*7)+'"':"")+' viewBox="2 -4 120 92"><ellipse cx="60" cy="86" rx="34" ry="3.2" fill="rgba(0,0,0,.16)"/><g data-p="all" style="transform-origin:60px 84px">'+s+'</g></svg>'}
 
-return {petSVG:petSVG,PETS:PETS,PETC:PETC,charSVG:charSVG,ANONLOOK:ANONLOOK,ITEMS:ITEMS,MOUNTS:MOUNTS,QUAD:QUAD,RIDE:RIDE,SETOF:SETOF,SKINS:SKINS,HAIRC:HAIRC,FACES:FACES,RM:RM};
+return {petSVG:petSVG,PETS:PETS,PETC:PETC,charSVG:charSVG,ANONLOOK:ANONLOOK,ITEMS:ITEMS,MOUNTS:MOUNTS,QUAD:QUAD,RIDE:RIDE,SETOF:SETOF,FTN:FTN,FTF:FTF,SKINS:SKINS,HAIRC:HAIRC,FACES:FACES,RM:RM};
 })();
 
 var AVD={b:"m",s:3,h:0,f:0,e:{hair:"short",shirt:"redtee",pants:"jeans",shoes:"sneak"},m:null};
@@ -2234,7 +2239,7 @@ function POSEAPPLY(R,q){function c(k,v){if(R[k])R[k].setAttribute("transform",v)
   c("all",q.all);c("mountB","translate(0 "+(-q.bob)+")");c("mountF","translate(0 "+(-q.bob)+")");
   c("body","translate(0 "+(-q.bob)+") rotate("+q.lean+" 122 232)");
   c("legN","translate(0 "+(-q.uN)+") rotate("+q.lN+" 112 174)");c("legF","translate(0 "+(-q.uF)+") rotate("+q.lF+" 130 174)");
-  c("footN","rotate("+(-q.lN)+" 112 222)");c("footF","rotate("+(-q.lF)+" 130 222)");
+  c("footN","rotate("+(-q.lN)+" 112 222) "+HSA.FTN);c("footF","rotate("+(-q.lF)+" 130 222) "+HSA.FTF);
   c("armN","rotate("+q.aN+" 109 116)");c("armF","rotate("+q.aF+" 143 116)");c("head","rotate("+q.hd+" 124 106)");c("headB","rotate("+q.hd+" 124 106)")}
 var THUMBS=[];
 function cCenter(){var st=$("#cstage");if(!st)return;cX=Math.max(0,(st.clientWidth-CW)/2);$("#cwrap").style.left=cX+"px"}
