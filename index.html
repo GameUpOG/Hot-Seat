@@ -436,16 +436,17 @@ svg.run [data-p=mwater]{animation-duration:.8s}
 .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
 .ctabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.ctabs button{white-space:nowrap;flex:none}
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.hostpop{position:absolute;right:1.5%;bottom:0;height:62%;aspect-ratio:170/284;z-index:7;pointer-events:none;animation:hostIn .9s cubic-bezier(.2,1.4,.4,1) both}
+.hostpop{position:absolute;right:1.5%;bottom:0;height:44%;aspect-ratio:170/284;z-index:7;pointer-events:none;animation:hostIn 6s cubic-bezier(.2,1.2,.4,1) both}
 .hostpop>svg{height:100%;width:auto;display:block}
 .hostpop svg [data-p=armN]{transform-origin:109px 116px;transform:rotate(-52deg)}
 .hostpop svg [data-p=armF]{transform-origin:143px 116px;transform:rotate(52deg)}
 .hostpop svg [data-p^=head]{transform-origin:124px 106px;animation:rcLook 4s ease-in-out infinite}
-.hostpop .hph{position:absolute;top:60%;width:9%;aspect-ratio:1;border-radius:50%;border:2px solid #2a1d17;z-index:3}.hostpop .hph.l{left:16%}.hostpop .hph.r{right:16%}
-.hostpop .hpc{position:absolute;left:22%;top:52%;width:56%;--lh:10px;--ft:6px;padding:var(--lh) 5px 6px;font-size:.5rem!important;line-height:var(--lh);margin:0;max-width:none;aspect-ratio:auto!important;overflow:hidden;max-height:24%;z-index:2;box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.hostpop .hph{position:absolute;top:60%;width:9%;aspect-ratio:1;border-radius:50%;border:2px solid #2a1d17;z-index:3}.hostpop .hph.l{left:-3%}.hostpop .hph.r{right:-3%}
+.hostpop .hpc{position:absolute;left:4%;top:52%;width:92%;--lh:8px;--ft:4px;padding:var(--lh) 3px 4px;font-size:.4rem!important;line-height:var(--lh);margin:0;max-width:none;aspect-ratio:auto!important;overflow:hidden;max-height:24%;z-index:2;box-shadow:0 4px 8px rgba(0,0,0,.5)}
 .hostpop .hpc .ct{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-@keyframes hostIn{0%{transform:translateY(115%)}70%{transform:translateY(-4%)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){.hostpop{animation:none}.hostpop svg [data-p^=head]{animation:none}}
+@keyframes hostIn{0%{transform:translateY(115%)}9%{transform:translateY(-4%)}13%{transform:none}80%{transform:none}93%,100%{transform:translateY(120%)}}
+@keyframes hostFade{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hostpop{animation:hostFade 6s linear both}.hostpop svg [data-p^=head]{animation:none}}
 .icebtn{display:inline-flex;align-items:center;gap:7px;position:relative;overflow:hidden;font-weight:800;color:#0a2b4d;text-shadow:0 1px 0 rgba(255,255,255,.8);border:2px solid rgba(255,255,255,.85);border-radius:14px;padding:8px 14px;cursor:pointer;
  background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.9) 0 6%,transparent 7%),radial-gradient(circle at 78% 70%,rgba(255,255,255,.55) 0 5%,transparent 6%),radial-gradient(circle at 60% 20%,rgba(255,255,255,.5) 0 3%,transparent 4%),linear-gradient(135deg,rgba(214,242,255,.95),rgba(120,190,245,.85) 55%,rgba(170,222,255,.95));
  box-shadow:inset 0 0 14px rgba(255,255,255,.8),inset -3px -4px 8px rgba(70,150,225,.45),0 0 14px rgba(110,190,255,.6),0 3px 0 rgba(40,110,190,.55)}
@@ -727,7 +728,7 @@ function iceBreak(){if(!S.room||!isHost()||S.ibBusy)return;var d=iceDeck(),n=d.p
       return sb.rpc("host_submit_card",{p_room:S.room.id,p_body:ICE[n],p_name:"Ice Breaker",p_anon:false}).then(done)}
     done(r)},function(){S.ibBusy=false;toast("Could not add an Ice Breaker. Check your connection.")})}
 function streamCtl(){var pv=S.cards.filter(function(c){return c.status==="previewing"})[0],live=S.cards.filter(function(c){return c.status==="revealed"})[0],n=S.cards.filter(function(c){return c.status==="pending"}).length;
-var h="<div class=\"row\"><button class=\"pri\" data-a=\"shownext\""+(pv||!n?" disabled":"")+">Show next card</button><span class=\"mut\">"+n+" waiting</span><button class=\"icebtn\" data-a=\"icebreak\">"+ICEIC+"<span>Ice Breaker</span></button></div><p class=\"mut\">"+(pv?"Finish the preview below first: reject the card or turn it over.":"<b>Show next card</b> puts the next card on stream right away. Want to see what is coming first? The <b>Moderate</b> tab shows the next card and lets you remove it. Quiet room? <b>Ice Breaker</b> adds a starter question to the queue.")+"</p>";
+var h="<div class=\"row\"><button class=\"pri\" data-a=\"shownext\""+(pv||!n?" disabled":"")+">Show next card</button><span class=\"mut\">"+n+" waiting</span></div><p class=\"mut\">"+(pv?"Finish the preview below first: reject the card or turn it over.":"<b>Show next card</b> puts the next card on stream right away. Want to see what is coming first? The <b>Moderate</b> tab shows the next card and lets you remove it. Quiet room? <b>Ice Breaker</b>, under the preview, adds a starter question to the queue.")+"</p>";
 if(pv)h+="<div"+cardAttrs(pv.f,pv.k,pv.tilt,!showAv())+"><span class=\"tag\" style=\"color:#9a5b00\">Private preview: only you can see this</span><span class=\"ct\">"+esc(pv.display_body)+"</span>"+cardBadge(pv.avatar,pv.anon,pv.anon_av)+artHtml(pv.art_f,pv.art_b,true)+"</div><p class=\"mut\">From: "+(pv.anon&&!S.peek?"Anonymous":esc(pv.sender_name)+(pv.anon?" (sent anonymously)":""))+" &nbsp;<button data-a=\"peek\">"+(S.peek?"Hide sender":"Show sender")+"</button></p><div class=\"row\"><button data-a=\"reject\" data-id=\""+pv.id+"\">Reject</button><button class=\"pri\" data-a=\"reveal\" data-id=\""+pv.id+"\">Turn over for everyone</button></div>";
 return h}
 var LBL={filtered:"Caught by banned words",rejected:"Rejected by host",removed:"Removed by moderator",revealed:"On stream now",done:"Shown on stream",previewing:"Host is previewing"};
@@ -756,7 +757,9 @@ h+="<details class=\"fl\" data-keep=\"copen\""+(S.copen?" open":"")+"><summary>C
 h+="<details class=\"fl\" data-keep=\"popen\""+(S.popen?" open":"")+"><summary>All waiting cards ("+p.length+")</summary><div class=\"box\">"+(p.length?p.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+"<div class=\"mut\">"+sender(c)+" · "+esc(c.src)+(c.anon&&!S.rev[c.id]?" · <button data-a=\"who\" data-id=\""+c.id+"\">Reveal sender</button>":"")+"</div></div><div class=\"row\"><button data-a=\"rm\" data-id=\""+c.id+"\">Remove</button>"+(c.src==="twitch"?"":"<button data-a=\"ban\" data-id=\""+c.sender_user+"\">Ban sender</button>")+"</div></div>"}).join(""):"<span class=\"mut\">The pile is empty. New cards show up here as they arrive.</span>")+"</div></details>";
 return h}
 function streamUrl(){return S.token?base()+"#stream-"+S.token:""}
-function liveCtl(live){if(!live)return "";return "<div class=\"row\" style=\"justify-content:center;margin-top:12px\"><button class=\"clapbtn\" data-a=\"clap\" data-id=\""+live.id+"\" aria-label=\"Great question! Play applause and give bonus XP\" title=\"Great question! Applause and bonus XP\">"+clapIcon(34)+"</button><button data-a=\"clear\">Clear from stream</button>"+"</div><p class=\"mut\" style=\"text-align:center;margin-top:6px\">The clapping hands button plays applause and confetti on stream and gives the asker bonus XP.</p>"}
+function liveCtl(live){var ice="<button class=\"icebtn\" data-a=\"icebreak\">"+ICEIC+"<span>Ice Breaker</span></button>";
+  if(!live)return "<div class=\"row\" style=\"justify-content:center;margin-top:12px\">"+ice+"</div>";
+  return "<div class=\"row\" style=\"justify-content:center;margin-top:12px\"><button class=\"clapbtn\" data-a=\"clap\" data-id=\""+live.id+"\" aria-label=\"Great question! Play applause and give bonus XP\" title=\"Great question! Applause and bonus XP\">"+clapIcon(34)+"</button>"+ice+"<button data-a=\"clear\">Clear from stream</button></div><p class=\"mut\" style=\"text-align:center;margin-top:6px\">The clapping hands button plays applause and confetti on stream and gives the asker bonus XP.</p>"}
 function overlay(){var live=S.cards.filter(function(c){return c.status==="revealed"})[0],pl=player(),bottom=!!S.plBottom;
   var body="<h2>Stream</h2>"+streamCtl()+"<div class=\"row\"><button data-a=\"pop\">Pop out stream window</button><button data-a=\"set\" data-id=\"obs\">OBS link</button><button data-a=\"mpos\">Move music player "+(bottom?"to the top":"to the bottom")+"</button></div><h2>Preview</h2><p class=\"mut\">This is what viewers see. Only cards you turn over appear here.</p>"+stage(live)+liveCtl(live);
   return bottom?body+pl:pl+body}
