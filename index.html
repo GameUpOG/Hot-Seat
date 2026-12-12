@@ -925,7 +925,7 @@ function themeView(){var T=S.theme;function sw(k,t){return "<label class=\"chk\"
 return "<h2>Theme</h2><div class=\"box\"><b>Presets</b><div class=\"row\">"+Object.keys(PRE).map(function(k){return "<button data-a=\"preset\" data-id=\""+k+"\" class=\""+(T.preset===k?"on":"")+"\">"+PRE[k].n+"</button>"}).join("")+"</div></div><div class=\"box\"><b>Colors</b><div class=\"row\">"+sw("ac","Accent")+sw("tl","Highlight")+sw("bg","Background")+sw("sf","Panels")+sw("ink","Text")+"<button data-a=\"reset\">Reset to preset</button></div></div><div class=\"box\"><b>Background</b><div class=\"row\">"+[["horror","Horror"],["hallow","Halloween"],["xmas","Christmas"],["newyear","Fireworks"],["bday","Party"],["anniv","Hearts"],["pond","Pond"],["snow","Snow"],["confetti","Confetti"],["stars","Stars"],["grid","Grid"],["dots","Dots"],["lines","Scanlines"],["none","Plain"]].map(function(p){return "<button data-a=\"pat\" data-id=\""+p[0]+"\" class=\""+(T.pat===p[0]?"on":"")+"\">"+p[1]+"</button>"}).join("")+"</div><div class=\"row\"><label class=\"chk\">Your own image <input type=\"file\" id=\"bgf\" accept=\"image/*\"></label>"+(T.img?"<button data-a=\"bgclear\">Remove image</button>":"")+"</div>"+(T.img?"<label class=\"chk\">Dim image <input type=\"range\" min=\"20\" max=\"95\" data-t=\"dim\" value=\""+T.dim+"\"></label>":"")+"<p class=\"mut\">Colors and backgrounds are shared with everyone in the room. A custom image stays on this device.</p></div><div class=\"box\"><div class=\"row\"><b>Show my avatar on stream</b><button data-a=\"hostav\" aria-pressed=\""+(T.hostav!==false)+"\" class=\""+(T.hostav!==false?"on":"")+"\">"+(T.hostav!==false?"On":"Off")+"</button></div><p class=\"mut\">When a card goes on stream, your character pops up holding a small copy of it. It uses the character saved to your account, so log in to use it.</p></div>"}
 
 function volRow(k,t,d,dis){return "<div class=\"box\"><label class=\"vrow\"><b>"+t+"</b><span class=\"vval\" id=\"vv-"+k+"\">"+VOL[k]+"%</span><input type=\"range\" min=\"0\" max=\"100\" step=\"1\" value=\""+VOL[k]+"\""+rgs(VOL[k],0,100)+" data-vol=\""+k+"\" aria-label=\""+t+" volume\"></label><p class=\"mut\">"+d+"</p></div>"}
-function soundView(){return "<h2>Sound</h2><p class=\"mut\">These sliders are saved on this device. The master slider scales the other two.</p>"+volRow("m","Master volume","Overall loudness for everything.")+volRow("u","Music","Volume for the music player on the Stream tab. It is the same slider as the one in the player.")+volRow("s","Sound effects","Applause and other effects.")+"<div class=\"box\"><div class=\"row\"><b>Mute when I switch tabs</b><button data-a=\"mbg\" aria-pressed=\""+MU.bgm+"\" class=\""+(MU.bgm?"on":"")+"\">"+(MU.bgm?"On":"Off")+"</button></div><p class=\"mut\">Music and sound effects go quiet while this page is in the background, and come back when you return. Leave it off if you stream the music from this page while you play your game.</p></div><div class=\"box\"><div class=\"row\"><b>Start music automatically</b><button data-a=\"mauto\" aria-pressed=\""+MU.auto+"\" class=\""+(MU.auto?"on":"")+"\">"+(MU.auto?"On":"Off")+"</button></div><p class=\"mut\">Hosts only. Music starts when you open your room. Some browsers wait for your first click or tap before they allow sound.</p></div>"+"<div class=\"row\">"+(S.admin?"<button data-a=\"vtest\">Play test applause</button>":"")+"<button data-a=\"vreset\">Reset sliders</button></div>"}
+function soundView(){return "<h2>Sound</h2><p class=\"mut\">These sliders are saved on this device. The master slider scales the other two.</p>"+volRow("m","Master volume","Overall loudness for everything.")+volRow("u","Music","Volume for the music player on the Stream tab. It is the same slider as the one in the player.")+volRow("s","Sound effects","Applause and other effects.")+"<div class=\"box\"><div class=\"row\"><b>Mute when I switch tabs</b><button data-a=\"mbg\" aria-pressed=\""+MU.bgm+"\" class=\""+(MU.bgm?"on":"")+"\">"+(MU.bgm?"On":"Off")+"</button></div><p class=\"mut\">Music and sound effects go quiet while this page is in the background, and come back when you return. Leave it off if you stream the music from this page while you play your game.</p></div><div class=\"box\"><div class=\"row\"><b>Start music automatically</b><button data-a=\"mauto\" aria-pressed=\""+MU.auto+"\" class=\""+(MU.auto?"on":"")+"\">"+(MU.auto?"On":"Off")+"</button></div><p class=\"mut\">Hosts only. Music starts when you open your room. Some browsers wait for your first click or tap before they allow sound.</p></div>"+"<div class=\"row\">"+"<button data-a=\"vreset\">Reset sliders</button></div>"}
 function inkView(){
   var fb=[-1,0,1,2,3,4].map(function(i){return "<button data-a=\"pf\" data-id=\""+i+"\" class=\"inkb"+(PREF.f===i?" on":"")+(i>=0?" f"+i:"")+"\">"+(i<0?"Mix it up":FONTN[i])+"</button>"}).join("");
   var kb=[-1,0,1,2,3,4,5].map(function(i){return "<button data-a=\"pk\" data-id=\""+i+"\" class=\"inkb"+(PREF.k===i?" on":"")+"\">"+(i<0?"Mix it up":"<i class=\"dot\" style=\"background:"+INK[i]+"\"></i>"+INKN[i])+"</button>"}).join("");
@@ -1415,7 +1415,7 @@ async function act(a,id,b){
   case "cs":S.av.s=clampI(id,HSA.SKINS.length-1);return avChanged();
   case "chc":S.av.h=clampI(id,7);return avChanged();
   case "ctab":S.ctab=id;return render(true);
-  case "cslot":{var sl=b.dataset.slot;if(isLocked(sl,id))return pvToggle(sl,id);if(S.pv&&S.pv.e)delete S.pv.e[sl];markSeen(sl,id);if(id)S.av.e[sl]=id;else delete S.av.e[sl];return avChanged()}
+  case "cslot":{var sl=b.dataset.slot;if(isLocked(sl,id))return pvToggle(sl,id);if(S.pv&&S.pv.e)delete S.pv.e[sl];markSeen(sl,id);if(id)S.av.e[sl]=id;else if(REQSL.indexOf(sl)>-1)return;else delete S.av.e[sl];return avChanged()}
   case "cpet":{if(isLocked("pet",id))return pvToggle("pet",id);if(S.pv)S.pv.p=null;markSeen("pet",id);if(id){var pd=HSA.PETS.filter(function(x){return x.id===id})[0];if(S.av.p!==id)S.av.pc=pd?pd.c:0;S.av.p=id}else{delete S.av.p;delete S.av.pc}return avChanged()}
   case "cpc":S.av.pc=clampI(id,HSA.PETC.length-1);return avChanged();
   case "cmount":if(isLocked("mount",id))return pvToggle("mount",id);if(S.pv)S.pv.m=null;markSeen("mount",id);S.av.m=id||null;if(id)S.av.cm=null;return avChanged();
@@ -1973,11 +1973,76 @@ ITEMS.coat.push({id:"bathrobe",name:"Bathrobe",d:bathrobe});
 ITEMS.pants.push({id:"pjplaid",name:"Pajama Pants",d:pjPants("plaid")},{id:"pjmoon",name:"Moon Pajama Pants",d:pjPants("moon")});
 ITEMS.shoes.push({id:"slippers",name:"Fuzzy Slippers",d:function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;return R(cx-23,231,52,7,3.5,"#e58fb4")+P("M"+(cx-19)+" 214H"+(cx+6)+"Q"+(cx+10)+" 218 "+(cx+22)+" 221Q"+(cx+32)+" 225 "+(cx+29)+" 232H"+(cx-19)+"Z","#f3a6c8")+R(cx-20,208,27,9,4.5,"#fbd0e3")+Dot(cx+14,224,3,"#fbd0e3")+Dot(cx+21,227,2.6,"#fbd0e3")+Dot(cx-8,226,2.6,"#fbd0e3")+Dot(cx+3,229,2.2,"#fbd0e3")}});
 [["Sleepwear",{hat:["nightcap"],face:["sleepmask"],shirt:["pjtop","pjstar"],coat:["bathrobe"],pants:["pjplaid","pjmoon"],shoes:["slippers"]}]].forEach(function(st){for(var sl in st[1])st[1][sl].forEach(function(id){SETOF[sl+":"+id]=st[0]})});
+
+ITEMS.hair.push(
+ hair("slickback","Slick back",{head:function(c){return P("M80 68Q74 28 124 24Q176 26 168 64Q160 40 134 38Q108 36 92 52Q84 56 80 68Z",c)+Ln("M100 40Q124 30 152 38","rgba(255,255,255,.35)",2.6)}}),
+ hair("asymbob","Asymmetric bob",{headBack:function(c){return P("M76 62Q72 24 124 24Q174 24 172 62L172 100Q160 110 150 100H98Q90 120 74 134Q66 100 76 62Z",c)},head:function(c){return P("M80 68Q76 26 124 24Q172 26 168 64Q158 38 134 42Q114 46 98 60Q88 62 80 68Z",c)}}),
+ hair("curlybob","Curly bob",{headBack:function(c){return blob([[78,60],[74,84],[82,106],[170,62],[172,86],[164,108],[92,28],[158,28]],14,c)},head:function(c){return P(CAPD,c)+blob([[100,34],[120,26],[142,28],[158,38]],8,c)}}),
+ hair("ringlets","Ringlets",{back:function(c){var o="";[[84,100],[78,122],[86,144],[80,166],[90,188],[172,96],[178,118],[170,140],[176,162]].forEach(function(q){o+=E(q[0],q[1],11,11,c)});return o+P("M78 58Q70 22 124 22Q176 22 170 58L176 100L76 100Z",c)},head:function(c){return P(CAPD,c)}}),
+ hair("viking","Viking braids",{headBack:function(c){var o="";[[82,76],[78,92],[82,108],[78,124],[82,140]].forEach(function(q){o+=E(q[0],q[1],8,9,c)});return o},head:function(c){return P(CAPD,c,'opacity=".45"')+P("M96 44Q98 22 126 22Q154 22 158 42Q140 32 118 36Z",c)+Ln("M92 56Q86 66 82 72",DK,2.2)}}),
+ hair("samurai","Samurai knot",{headBack:function(c){return P("M100 32Q96 2 124 -4Q122 14 140 28Z",c)+E(118,2,9,8,c)},head:function(c){return P(CAPD,c)+Dot(116,12,3,"#e5484d")}}),
+ hair("rockstar","Rockstar",{back:function(c){return P("M78 58Q66 24 124 22Q178 22 170 58L184 140L164 130L170 170L146 140L124 156L106 140L84 168L86 132L68 142Z",c)},head:function(c){return P("M80 66L78 36L92 26L100 12L112 28L126 14L136 30L150 20L156 34L168 40L168 62Q158 44 138 42L124 54L108 46L96 56L88 52Z",c)}}),
+ hair("tousled","Tousled waves",{head:function(c){return P("M80 68Q74 26 124 22Q176 24 168 64Q162 46 154 48Q150 38 142 44Q134 36 126 44Q118 38 110 46Q100 40 96 52Q88 54 80 68Z",c)}}),
+ hair("sidelong","Long side swept",{back:function(c){return P("M78 58Q70 22 124 22Q176 22 170 58L180 160Q156 176 130 166L96 120Q80 100 78 58Z",c)},head:function(c){return P("M80 68Q74 26 124 24Q176 26 168 64Q158 38 132 42Q110 48 96 62Q86 64 80 68Z",c)}}),
+ hair("spikyfade","Spiky fade",{head:function(c){return P(CAPD,c,'opacity=".4"')+P("M96 44L98 28L108 36L112 18L124 32L136 14L142 32L156 22L154 42Q130 34 96 44Z",c)}})
+);
 /* ---------- perk items: Twitch tee (logging in or connecting Twitch) and the Steam cap (playing on Steam) ---------- */
-function TWB(cx,cy,sc){return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><path d="M-9 -10H10V3L4 10H0L-3 13V10H-9Z" fill="#9146ff" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M-2.5 -4.5V2M3 -4.5V2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>'}
+window.HS_EMB=window.HS_EMB||{};
+function embImg(k,cx,cy,sz){return '<image href="'+k+'-logo.png" x="'+(cx-sz/2)+'" y="'+(cy-sz/2)+'" width="'+sz+'" height="'+sz+'" preserveAspectRatio="xMidYMid meet"/>'}
+function TWB(cx,cy,sc){if(window.HS_EMB.twitch)return embImg("twitch",cx,cy,24*sc);return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><path d="M-9 -10H10V3L4 10H0L-3 13V10H-9Z" fill="#9146ff" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M-2.5 -4.5V2M3 -4.5V2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>'}
 function twtee(){var t=tee("#7b3fe4");return function(p,k){return t(p,k)+(p==="chest"?TWB(121,133,1.1):"")}}
 ITEMS.shirt.push({id:"twitch",name:"Twitch tee",d:twtee()});
-ITEMS.hat.push({id:"steamcap",name:"Steam cap",d:hat(function(){return P("M82 46Q82 18 120 18Q158 18 158 46Z","#1b2838")+P("M118 43L174 43Q178 53 166 53L118 53Z","#0f1824")+Dot(140,34,7.5,"#66c0f4")+Dot(140,34,3.2,"#1b2838")+Ln("M140 24V27M140 41V44M130 34H133M147 34H150","#66c0f4",2.4)+E(108,30,6,3.5,"rgba(255,255,255,.55)")})});
+function gear(cx,cy,sc){if(window.HS_EMB.steam)return embImg("steam",cx,cy,22*sc);return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><circle r="8" fill="#66c0f4"/><circle r="3.4" fill="#1b2838"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8" stroke="#66c0f4" stroke-width="2.6" stroke-linecap="round"/></g>'}
+var STM="#243a52",STD="#16263a";
+function steamhd(){var h=hoodie(STM,STD);return function(p,k){return h(p,k)+(p==="chest"?gear(121,132,1):"")}}
+ITEMS.shirt.push({id:"steamhoodie",name:"Steam hoodie",d:steamhd()});
+ITEMS.hat.push({id:"steamcap",name:"Steam cap",d:hat(function(){return P("M82 46Q82 18 120 18Q158 18 158 46Z",STM)+P("M118 43L174 43Q178 53 166 53L118 53Z",STD)+R(82,41,76,5,2,STD)+(window.HS_EMB.steam?embImg("steam",140,34,17):Dot(140,34,7.5,"#66c0f4")+Dot(140,34,3.2,"#1b2838")+Ln("M140 24V27M140 41V44M130 34H133M147 34H150","#66c0f4",2.4))+E(108,30,6,3.5,"rgba(255,255,255,.55)")})});
+/* ---------- 40 more hair styles ---------- */
+function bk(c){return P("M78 66Q70 24 124 22Q176 24 170 66Z",c)}
+function strands(n,x0,y0,dx,len,c){var o="";for(var i=0;i<n;i++)o+=Ln("M"+(x0+i*dx)+" "+y0+"Q"+(x0+i*dx-4)+" "+(y0+len/2)+" "+(x0+i*dx-2)+" "+(y0+len),c,2);return o}
+var DK="rgba(0,0,0,.28)";
+ITEMS.hair.push(
+ hair("pompadour","Pompadour",{head:function(c){return P(CAPD,c)+P("M96 42Q90 6 132 4Q172 6 166 44Q150 22 128 24Q108 26 96 42Z",c)}}),
+ hair("quiff","Quiff",{head:function(c){return P(CAPD,c)+P("M100 40Q104 12 140 14Q166 18 164 40Q148 26 128 28Q112 30 100 40Z",c)}}),
+ hair("undercut","Undercut",{head:function(c){return P(CAPD,c,'opacity=".4"')+P("M92 46Q90 18 128 18Q166 20 164 48Q148 34 126 34Q104 34 92 46Z",c)}}),
+ hair("fade","Fade",{head:function(c){return P(CAPD,c,'opacity=".45"')+P("M100 44Q102 26 128 26Q154 26 160 42Q140 34 118 38Z",c)}}),
+ hair("bowl","Bowl cut",{head:function(c){return P("M78 64Q72 24 124 22Q176 24 170 62Q164 50 150 51Q124 54 100 51Q86 52 78 64Z",c)}}),
+ hair("bangs","Long bangs",{head:function(c){return P("M78 66Q72 24 124 22Q176 24 170 62Q166 52 150 53Q136 52 124 54Q104 54 94 52Q84 54 78 66Z",c)+Ln("M118 38Q122 46 120 52",DK,2)+Ln("M138 38Q140 46 138 52",DK,2)}}),
+ hair("sweep","Side sweep",{head:function(c){return P("M80 68Q74 26 124 24Q174 26 168 64Q158 38 134 42Q116 46 98 58Q88 60 80 68Z",c)}}),
+ hair("messy","Messy",{head:function(c){return P("M80 66L80 40L92 30L96 14L110 28L124 10L134 28L150 14L152 30L168 34L168 62Q158 44 138 42Q112 52 90 52Q84 58 80 66Z",c)}}),
+ hair("curltop","Curly top",{headBack:function(c){return blob([[100,36],[116,26],[134,26],[150,34],[160,46]],11,c)},head:function(c){return P(CAPD,c,'opacity=".8"')+blob([[108,30],[124,24],[142,28],[156,38]],9,c)}}),
+ hair("afro","Afro",{headBack:function(c){return blob([[82,52],[88,34],[104,22],[126,18],[148,22],[164,34],[170,52],[78,74],[172,72]],17,c)},head:function(c){return P(CAPD,c)}}),
+ hair("bigafro","Big afro",{headBack:function(c){return blob([[76,50],[84,28],[104,12],[128,8],[152,12],[170,28],[178,50],[74,76],[180,74],[92,16],[164,14]],20,c)},head:function(c){return P(CAPD,c)}}),
+ hair("puffs","Afro puffs",{headBack:function(c){return blob([[86,26],[96,18],[160,24],[152,16]],14,c)},head:function(c){return P(CAPD,c)}}),
+ hair("spacebuns","Space buns",{headBack:function(c){return E(102,18,15,14,c)+E(150,16,14,13,c)},head:function(c){return P(CAPD,c)}}),
+ hair("topknot","Top knot",{head:function(c){return E(116,14,14,13,c)+P(CAPD,c)+Dot(116,24,3,"#e5484d")}}),
+ hair("lowbun","Low bun",{headBack:function(c){return E(84,98,15,14,c)+P("M80 70Q76 90 84 98L96 94Z",c)},head:function(c){return P(CAPD,c)}}),
+ hair("braids","Pigtail braids",{headBack:function(c){var o="";[[72,86],[64,106],[70,126],[62,146]].forEach(function(q){o+=E(q[0],q[1],10,11,c)});return o+P("M90 56Q74 56 72 80L84 84Z",c)},head:function(c){return P(CAPD,c)+Dot(74,78,4,"#e5484d")}}),
+ hair("sidebraid2","Long braid",{back:function(c){var o="";for(var i=0;i<7;i++)o+=E(92-i*2+(i%2?3:-3),112+i*14,9,9,c);return o},head:function(c){return P(CAPD,c)}}),
+ hair("verylong","Very long",{back:function(c){return P("M78 58Q70 22 124 22Q176 22 170 58L184 206Q150 220 124 208Q96 220 66 206Z",c)},head:function(c){return P(CAPD,c)}}),
+ hair("wavy","Wavy long",{back:function(c){return P("M78 58Q70 22 124 22Q176 22 170 58Q186 90 172 120Q186 150 166 176Q150 190 140 176L100 176Q86 190 72 172Q60 146 76 118Q62 88 78 58Z",c)},head:function(c){return P(CAPD,c)}}),
+ hair("shoulder","Shoulder length",{back:function(c){return P("M78 58Q70 22 124 22Q176 22 170 58L176 130Q150 142 124 136Q98 142 72 130Z",c)},head:function(c){return P(CAPD,c)}}),
+ hair("mullet","Mullet",{back:function(c){return P("M80 66Q66 110 84 160Q104 148 110 116Z",c)},head:function(c){return P(CAPD,c)}}),
+ hair("highpony","High ponytail",{headBack:function(c){return P("M90 38Q50 18 38 70Q44 104 62 116Q58 72 98 60Z",c)},head:function(c){return P(CAPD,c)+Dot(92,40,5,"#e5484d")}}),
+ hair("lowpony","Low ponytail",{headBack:function(c){return P("M84 84Q58 100 62 150Q82 146 94 104Z",c)+Dot(86,86,4.5,"#e5484d")},head:function(c){return P(CAPD,c)}}),
+ hair("twintails","Twin tails",{headBack:function(c){return P("M90 44Q52 30 46 86Q50 124 66 138Q60 94 94 70Z",c)+P("M158 40Q196 28 202 82Q198 118 184 130Q188 92 156 68Z",c)},head:function(c){return P(CAPD,c)+Dot(92,46,5,"#e5484d")+Dot(160,44,5,"#e5484d")}}),
+ hair("cornrows","Cornrows",{head:function(c){return P(CAPD,c)+Ln("M92 50Q100 34 120 30",DK,2.4)+Ln("M104 52Q112 38 132 34",DK,2.4)+Ln("M118 52Q126 40 144 38",DK,2.4)+Ln("M134 50Q142 42 154 42",DK,2.2)}}),
+ hair("knots","Bantu knots",{head:function(c){return P(CAPD,c)+E(96,28,8,8,c)+E(112,20,8,8,c)+E(130,18,8,8,c)+E(148,22,8,8,c)+E(160,34,7,7,c)}}),
+ hair("fauxhawk","Faux hawk",{head:function(c){return P(CAPD,c,'opacity=".5"')+P("M98 42Q106 12 130 10Q152 12 152 42Q132 30 98 42Z",c)}}),
+ hair("shag","Shag",{head:function(c){return P("M78 70L74 44Q76 24 124 22Q174 24 170 62Q162 46 140 44Q116 52 94 52L88 70L82 60Z",c)+P("M76 66L68 92L84 82Z",c)+P("M92 52L94 76L102 56Z",c)}}),
+ hair("wolf","Wolf cut",{back:function(c){return P("M76 62L66 104L78 98L74 134L90 110L98 140L104 104Z",c)},head:function(c){return P("M80 68L78 38Q80 24 124 22Q172 24 168 62Q158 44 138 42L124 56L110 46L96 58L88 52Z",c)}}),
+ hair("halfup","Half up",{headBack:function(c){return E(110,14,13,12,c)},back:function(c){return P("M78 58Q70 24 124 24Q176 24 170 58L176 146Q150 158 124 150Q98 158 72 146Z",c)},head:function(c){return P(CAPD,c)}}),
+ hair("curtains","Curtains",{head:function(c){return P("M80 68Q76 26 124 24Q172 26 168 64Q166 48 150 44Q136 42 126 34Q116 46 100 50Q88 54 80 68Z",c)}}),
+ hair("clown","Side tufts",{headBack:function(c){return blob([[78,50],[82,70],[70,60]],10,c)},head:function(c){return P("M80 62Q80 52 90 50Q100 54 100 62Z",c,'opacity=".6"')}}),
+ hair("balding","Receding",{head:function(c){return P("M80 66Q76 30 108 26Q98 42 104 52Q88 52 80 66Z",c)}}),
+ hair("stubble","Buzzed bald",{head:function(c){return P(CAPD,c,'opacity=".18"')}}),
+ hair("pixie","Pixie cut",{head:function(c){return P("M78 70Q72 26 124 24Q176 26 170 62Q166 44 146 40Q130 56 112 50Q98 50 90 62L84 76Z",c)}}),
+ hair("beehive","Beehive",{headBack:function(c){return E(124,12,32,34,c)},head:function(c){return P(CAPD,c)}}),
+ hair("rolls","Pin curls",{head:function(c){return P(CAPD,c)+E(100,52,11,10,c)+E(94,72,9,9,c)+Dot(100,52,3,DK)}}),
+ hair("sidepart","Side part",{head:function(c){return P(CAPD,c)+Ln("M108 30Q110 40 104 48",DK,2.4)}}),
+ hair("flattop","Flat top",{head:function(c){return P("M84 62Q82 30 90 22L158 20Q168 28 166 60Q158 42 138 40Q112 50 90 52Q86 56 84 62Z",c)}}),
+ hair("wildcurls","Wild curls",{headBack:function(c){return blob([[80,46],[86,70],[170,48],[172,72],[78,92],[168,94]],12,c)},head:function(c){return P(CAPD,c)+blob([[98,30],[118,22],[140,24],[156,34]],10,c)}})
+);
 /* ---------- stand-in looks for anonymous cards (not in the customizer; the game picks one at random) ---------- */
 var BAGC="#c9a06b";
 function costume(fn,body){return function(p,k){var s=fn(p,k);return s||(body?body(p,k):"")}}
@@ -2300,10 +2365,12 @@ function clampI(v,max){v=parseInt(v,10);return isNaN(v)?0:Math.max(0,Math.min(ma
 var CP=/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.png$/,CURL=CFG.url+"/storage/v1/object/public/creations/",PULLED={};
 S.cust=[];S.outfits=[null,null,null];S.oslot=0;
 function skinOrder(){var l=HSA.SKINS.map(function(c,i){var n=parseInt(c.slice(1),16);return [i,.3*(n>>16)+.59*((n>>8)&255)+.11*(n&255)]});l.sort(function(a,b){return b[1]-a[1]});return l.map(function(x){return x[0]})}
+var REQSL=["shirt","pants","shoes"];
 function cleanAv(a){if(!a||typeof a!=="object")return null;
   var o={b:a.b==="f"?"f":"m",s:clampI(a.s,HSA.SKINS.length-1),h:clampI(a.h,7),f:clampI(a.f,HSA.FACES.m.length-1),e:{},m:null},e=a.e&&typeof a.e==="object"?a.e:{};
   Object.keys(HSA.ITEMS).forEach(function(sl){var id=e[sl];if(id&&HSA.ITEMS[sl].some(function(i){return i.id===id}))o.e[sl]=id});
   if(["board","pad","horse","hover","saucer","donkey","bull","unicorn","carpet","dragon","dirtbike","car","rocket","buggy","brahmin","firework","pickup"].indexOf(a.m)>-1)o.m=a.m;
+  REQSL.forEach(function(sl){if(!o.e[sl])o.e[sl]=AVD.e[sl]});
   if(a.tw)o.tw=1;
   if(typeof a.co==="string"&&CP.test(a.co))o.co=a.co;
   if(typeof a.cm==="string"&&CP.test(a.cm)){o.cm=a.cm;o.m=null}
@@ -2394,7 +2461,7 @@ S.admin=false;S.ms=null;S.cbans=[];S.lvn=[];S.stand=null;S.unl=[];S.comm=null;S.
    Example:  "hat:crown":5, "pet:dragon":10, "mount:horse":3 */
 var UNLOCK_AT={"hair:neonstreak":2,"hair:comet":3,"hat:helmet":2,"hat:antenna":3,"face:visor":2,"face:cybereye":3,"shirt:circuit":2,"shirt:astro":3,"coat:nebula":2,"coat:mech":3,"necklace:core":2,"necklace:halo":3,"watch:holo":2,"watch:gauntlet":3,"pants:neonlegs":2,"pants:cargo":3,"shoes:moon":2,"shoes:jet":3,"mount:hover":4,"mount:saucer":5,"hair:shaggy":4,"hair:sidebraid":5,"hat:cowboy":4,"hat:bowler":5,"face:bandana":4,"face:eyepatch":5,"shirt:plaid":4,"shirt:vest":5,"coat:poncho":4,"coat:duster":5,"necklace:neckerchief":4,"necklace:badge":5,"watch:pocketwatch":4,"watch:cuff":5,"pants:chaps":4,"pants:cowhide":5,"shoes:cowboyboot":4,"shoes:spurboot":5,"pet:fox":2,"pet:hamster":2,"pet:owl":3,"pet:penguin":3,"pet:turtle":4,"pet:dragon":8,"pet:alien":4,"pet:robot":5,"mount:donkey":6,"mount:dragon":10,"hair:uspatriot":10,"hair:usfire":11,"hat:ustop":10,"hat:uscap":11,"face:usface":10,"face:usshades":11,"shirt:usflag":10,"shirt:usfire":11,"coat:usbomber":10,"coat:ussam":11,"necklace:usmedal":10,"necklace:usbeads":11,"necklace:cross":3,"watch:usband":10,"watch:uscuff":11,"watch:vaultterm":10,"pants:usstripe":10,"pants:usjeans":11,"shoes:usred":10,"shoes:ustops":11,"mount:firework":11,"mount:pickup":12,"pet:husky":3,"pet:gift":7,"pet:jack":6,"pet:corgi":4,"pet:dalmatian":5,"pet:siamese":3,"pet:tuxedo":4,"pet:lop":3,"hair:dreads":8,"hair:tufts":9,"hat:scraphelm":8,"hat:hardhat":9,"face:gasmask":8,"face:goggles":9,"shirt:jumpsuit":8,"shirt:rag":9,"coat:leather":8,"coat:scrap":9,"necklace:bottlecap":8,"necklace:dogtags":9,"watch:wristcomp":8,"watch:bandage":9,"pants:patched":8,"pants:bunkpants":9,"shoes:combat":8,"shoes:wrapped":9,"mount:dirtbike":6,"mount:car":5,"mount:rocket":7,"mount:buggy":11,"mount:brahmin":12,"mount:bull":7,"hair:waves":6,"hair:crownbraid":7,"hat:knighthelm":6,"hat:hood":7,"hat:elfears":7,"face:wizbeard":6,"face:runepaint":7,"shirt:tunic":6,"shirt:mage":7,"coat:armor":6,"coat:cloak":7,"necklace:amulet":6,"necklace:leaf":7,"watch:bracer":6,"watch:runebangle":7,"pants:greaves":6,"pants:magetrou":7,"shoes:elfboot":6,"shoes:sabaton":7,"mount:unicorn":8,"mount:carpet":9};
 function lockLv(sl,id){return UNLOCK_AT[sl+":"+id]||1}
-var PERK={"shirt:twitch":"twitch","hat:steamcap":"steam"};
+var PERK={"shirt:twitch":"twitch","hat:steamcap":"steam","shirt:steamhoodie":"steam"};
 function hasTwitch(){var u=S.user;if(!u||S.guest)return false;var ids=u.identities||[],pv=(u.app_metadata&&u.app_metadata.providers)||[];return ids.some(function(i){return i.provider==="twitch"})||pv.indexOf("twitch")>-1}
 function hasSteam(){return window.HS_STEAM===true||ls("hs_steam")==="1"}
 function perkOk(k){return k==="twitch"?hasTwitch():k==="steam"?hasSteam():true}
@@ -2410,7 +2477,7 @@ function catNew(t){if(t==="look"||t==="custom")return false;var l=t==="pet"?HSA.
 function markSeen(sl,id){if(!isNew(sl,id))return;S._seen[sl+":"+id]=1;ls(seenKey(),JSON.stringify(S._seen))}
 function ndot(c){return "<i class=\"ndot"+(c?" "+c:"")+"\" role=\"img\" aria-label=\"New\"></i>"}
 function lockTag(sl,id){if(!isLocked(sl,id))return "";var k=PERK[sl+":"+id];return "<span class=\"mut\">🔒 "+(k==="twitch"?"Twitch":k==="steam"?"Steam":"Level "+lockLv(sl,id))+"</span>"}
-function stripLocked(){if(S.admin)return false;var a=S.av,ch=false;Object.keys(a.e||{}).forEach(function(sl){if(isLocked(sl,a.e[sl])){delete a.e[sl];ch=true}});if(a.p&&isLocked("pet",a.p)){delete a.p;delete a.pc;ch=true}if(a.m&&isLocked("mount",a.m)){a.m=null;ch=true}return ch}
+function stripLocked(){if(S.admin)return false;var a=S.av,ch=false;Object.keys(a.e||{}).forEach(function(sl){if(isLocked(sl,a.e[sl])){if(REQSL.indexOf(sl)>-1)a.e[sl]=AVD.e[sl];else delete a.e[sl];ch=true}});if(a.p&&isLocked("pet",a.p)){delete a.p;delete a.pc;ch=true}if(a.m&&isLocked("mount",a.m)){a.m=null;ch=true}return ch}
 function avFix(){S.pv=null;if(!stripLocked())return;S.avSet=true;if(!S.guest)ls("hs_av",JSON.stringify(S.av));clearTimeout(saveAvT);if(!S.guest&&sb)saveAvT=setTimeout(function(){sb.rpc("save_avatar",{p_avatar:S.av})},400)}
 function pvName(sl,id){var l=sl==="pet"?HSA.PETS:sl==="mount"?HSA.MOUNTS:(HSA.ITEMS[sl]||[]),x=l.filter(function(i){return i.id===id})[0];return x?x.name:id}
 function pvToggle(sl,id){var v=S.pv=S.pv||{e:{}},on;if(sl==="pet"){on=v.p!==id;v.p=on?id:null}else if(sl==="mount"){on=v.m!==id;v.m=on?id:null}else{on=v.e[sl]!==id;if(on)v.e[sl]=id;else delete v.e[sl]}
@@ -2531,7 +2598,7 @@ function charView(){
   else if(t==="pet"){g="<button class=\"cchip none"+(!a.p?" on":"")+"\" data-a=\"cpet\" data-id=\"\">No pet</button>"+HSA.PETS.map(function(pt){return "<button class=\"cchip"+(a.p===pt.id?" on":"")+(S.pv&&S.pv.p===pt.id?" pv":"")+(isLocked("pet",pt.id)?" locked":"")+"\" data-a=\"cpet\" data-id=\""+pt.id+"\""+(isLocked("pet",pt.id)?" aria-disabled=\"true\"":"")+">"+(isNew("pet",pt.id)?ndot("nd-i"):"")+"<span class=\"pet pth\">"+HSA.petSVG(pt.id,a.p===pt.id?a.pc:pt.c,"walk")+"</span>"+pt.name+lockTag("pet",pt.id)+"</button>"}).join("")}
   else if(t==="mount"){g="<button class=\"cchip none"+(!a.m?" on":"")+"\" data-a=\"cmount\" data-id=\"\">None</button>"+[["stand","Standing"],["sit","Riding"],["ride","Sitting (covers the legs)"]].map(function(gr){return "<h3 style=\"grid-column:1/-1;margin:8px 0 0\">"+gr[1]+"</h3>"+HSA.MOUNTS.filter(function(m){return m.t===gr[0]}).map(function(m){return "<button class=\"cchip"+(a.m===m.id?" on":"")+(S.pv&&S.pv.m===m.id?" pv":"")+(isLocked("mount",m.id)?" locked":"")+"\" data-a=\"cmount\" data-id=\""+m.id+"\""+(isLocked("mount",m.id)?" aria-disabled=\"true\"":"")+">"+(isNew("mount",m.id)?ndot("nd-i"):"")+avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:a.e,m:m.id})+m.name+lockTag("mount",m.id)+"</button>"}).join("")}).join("")}
   else if(t==="custom"){g=""}
-  else{g="<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>"+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+(isNew(t,it.id)?ndot("nd-i"):"")+thumb(e,{vb:CVB[t]})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
+  else{g=(REQSL.indexOf(t)>-1?"":"<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>")+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+(isNew(t,it.id)?ndot("nd-i"):"")+thumb(e,{vb:CVB[t]})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
   h+=(t==="custom"?custPanel():"<div class=\"cgrid\">"+g+"</div>");
   h+="<p class=\"mut\">"+(S.guest?"Saved on this device. Log in to keep your character on every device.":"Saved to your account.")+" Your character appears next to your name on cards you send, unless you send them anonymously.</p>";
   return h}
@@ -2914,7 +2981,7 @@ function recapDemo(){var av=cleanAv(AVD);return {awards:[{place:1,id:"applause",
 async function boot(){
   if(MPOP){popBoot();return}
   if(STREAM){S.screen="stream";loadVol();loadPref();loadPl();sfxInit();render(true);loadPulled();setInterval(loadPulled,60000);if(sb){pollStream();setInterval(function(){if(!document.hidden)pollStream()},2000);setInterval(function(){rxTick(STREAM,rxFloat)},600)}return}
-  if(window.HS_STEAM===true)ls("hs_steam","1");S.watch=ls("hs_watch")!=="0";loadTheme();loadPref();loadVol();loadPl();sfxInit();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
+  if(window.HS_STEAM===true)ls("hs_steam","1");[].forEach(function(k){var im=new Image();im.onload=function(){window.HS_EMB[k]=1;try{render(true)}catch(e){}};im.src=k+"-logo.png"});S.watch=ls("hs_watch")!=="0";loadTheme();loadPref();loadVol();loadPl();sfxInit();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
   if(!sb){S.screen="start";S.err="Could not load the game. Check your connection and refresh.";render(true);return}
   try{
     var g=await sb.auth.getSession(),s=g.data&&g.data.session;
