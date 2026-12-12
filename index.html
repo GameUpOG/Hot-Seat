@@ -626,9 +626,12 @@ function achPop(a){achQ.push(a);if(!achShowing)achNext()}
 function achNext(){var a=achQ.shift();if(!a){achShowing=false;return}achShowing=true;var d=document.createElement("div");d.className="achpop";d.setAttribute("role","status");
   d.innerHTML=achTrophy(true)+"<div><small>Achievement unlocked</small><b>"+esc(a[1])+"</b><span>"+esc(a[2])+" \u00b7 Title: "+esc(a[3])+"</span></div>";document.body.appendChild(d);
   setTimeout(function(){d.classList.add("out")},5200);setTimeout(function(){d.remove();achNext()},5800)}
-async function loadAch(){if(S.guest||!sb||STREAM)return;var r=await sb.rpc("my_achievements");if(r.error||!r.data||!r.data.stats)return;var first=!S.ach;S.ach=r.data;
-  var fresh=(r.data.got||[]).filter(function(g){return !g.n});if(fresh.length){fresh.forEach(function(g){var a=ACH.filter(function(x){return x[0]===g.k})[0];if(a)achPop(a)});sb.rpc("ack_achievements")}
-  if(S.setOpen&&(S.stab==="ach"||S.stab==="account"))render(true)}
+var achSeen=(function(){var o={};try{(JSON.parse(ls("hs_achseen")||"[]")||[]).forEach(function(k){o[k]=1})}catch(e){}return o})(),achBusy=false;
+async function loadAch(){if(S.guest||!sb||STREAM||achBusy)return;achBusy=true;try{var r=await sb.rpc("my_achievements");if(r.error||!r.data||!r.data.stats)return;S.ach=r.data;
+  var fresh=(r.data.got||[]).filter(function(g){return !g.n&&!achSeen[g.k]}),keys=[];
+  fresh.forEach(function(g){var a=ACH.filter(function(x){return x[0]===g.k})[0];achSeen[g.k]=1;keys.push(g.k);if(a)achPop(a)});
+  if(fresh.length){ls("hs_achseen",JSON.stringify(Object.keys(achSeen)));var ak=await sb.rpc("ack_achievements",{p_keys:keys});if(ak.error)sb.rpc("ack_achievements")}
+  if(S.setOpen&&(S.stab==="ach"||S.stab==="account"))render(true)}finally{achBusy=false}}
 function titleBox(){if(S.guest)return "";var lv=S.glob?S.glob.level:1,cur=S.title||"";
   function opt(t,ok,why){return "<option value=\""+esc(t)+"\""+(cur===t?" selected":"")+(ok?"":" disabled")+">"+esc(t)+(ok?"":" ("+why+")")+"</option>"}
   return "<div class=\"box\"><b>Title</b><p class=\"mut\">Shows next to your name on your cards. Titles unlock with your level and with achievements.</p><select id=\"ttl\" aria-label=\"Title\"><option value=\"\">No title</option><optgroup label=\"Levels\">"+TITLES.map(function(t){return opt(t[1],t[0]<=lv,"level "+t[0])}).join("")+"</optgroup><optgroup label=\"Achievements\">"+ACH.map(function(a){return opt(a[3],achGot(a[0]),a[1])}).join("")+"</optgroup></select></div>"}
@@ -2594,7 +2597,7 @@ async function loginEmail(){
   if(r.error)return toast(r.error.message);
   S.sent=em;render(true)}
 async function logout(){
-  await sb.auth.signOut();ls("hs_room",null);ls("hs_theme",null);ls("hs_av",null);S.av=cleanAv(AVD);S.avSet=false;S.charOpen=false;S.outfits=[null,null,null];S.cust=[];S.title="";S.ach=null;S.unl=[];S.stand=null;S.comm=null;S.glob={xp:0,per:100,level:1};S.gseen=false;
+  await sb.auth.signOut();ls("hs_achseen",null);achSeen={};ls("hs_room",null);ls("hs_theme",null);ls("hs_av",null);S.av=cleanAv(AVD);S.avSet=false;S.charOpen=false;S.outfits=[null,null,null];S.cust=[];S.title="";S.ach=null;S.unl=[];S.stand=null;S.comm=null;S.glob={xp:0,per:100,level:1};S.gseen=false;
   var n=await sb.auth.signInAnonymously();if(n.error){S.err="Could not reset: "+n.error.message;render(true);return}
   setAuth(n.data.session);S.showLogin=false;S.sent="";S.start.name="";S.draft.name="";leaveRoom("")}
 
