@@ -595,7 +595,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null
    Save format: {app, v, saved, items:{key:{v:"raw string",t:ms}}}. Merge rules per key: "newest" or "union". */
 var SAVE=(function(){
   var VER=1,MAX=262144,META="hs_savemeta",
-  RULES=[["hs_av","profile","newest"],["hs_seen_","profile","union"],["hs_pv","profile","newest"],["hs_ink","profile","newest"],
+  RULES=[["hs_av","profile","newest"],["hs_steam","profile","newest"],["hs_seen_","profile","union"],["hs_pv","profile","newest"],["hs_ink","profile","newest"],
          ["hs_theme","host","newest"],["hs_twitch","host","newest"],["hs_twcmd","host","newest"],["hs_twauto","host","newest"],["hs_ib_","host","newest"]];
   // Stays on this computer and is never synced: hs_vol hs_pl hs_plpos hs_mu (sound and music), hs_room hs_pending_code hs_pending_mod hs_rec (session and one-time links).
   var be=null,timer=0,busy=false;
@@ -717,7 +717,7 @@ function fit(){document.querySelectorAll(".play:not(.mini)").forEach(function(ca
 
 /* ---------- screens ---------- */
 function loginPanel(){
-  if(!S.guest)return "<div class=\"box lg\"><b>Logged in as "+esc(S.acctName||"your account")+"</b><p class=\"mut\">Your theme and settings are saved to this account.</p><button data-a=\"logout\">Log out</button></div>";
+  if(!S.guest)return "<div class=\"box lg\"><b>Logged in as "+esc(S.acctName||"your account")+"</b><p class=\"mut\">Your theme and settings are saved to this account.</p>"+(hasTwitch()?"":"<p class=\"mut\">Connect your Twitch to unlock the Twitch tee for your character.</p><button data-a=\"twlink\">Connect Twitch</button> ")+"<button data-a=\"logout\">Log out</button></div>";
   return "<div class=\"box lg\"><b>Log in to save your progress</b><p class=\"mut\">Guests can always play. Logging in keeps your theme and settings on every device"+(S.room?" and lets hosts who require login let you in":"")+".</p><button class=\"pri\" data-a=\"twitch\">Log in with Twitch</button><p class=\"mut\" style=\"margin:6px 0\">By logging in you agree to the <button data-a=\"legal\" data-id=\"rules\">Rules</button> and <button data-a=\"legal\" data-id=\"privacy\">Privacy Policy</button>.</p><div class=\"row\"><input id=\"em\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"Or use your email\" value=\""+esc(S.sent)+"\"><button data-a=\"email\">Email me a link</button></div>"+(S.sent?"<p class=\"mut\">Check "+esc(S.sent)+" for your login link. It can take a minute.</p>":"")+"</div>"}
 var COG="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z\"/></svg>";
 function acctBar(){if(STREAM)return "";return (S.cfg&&S.cfg.banner?"<div class=\"abn\" role=\"status\">"+esc(String(S.cfg.banner))+"</div>":"")+"<div id=\"acct\"><span class=\"mut\">"+(S.guest?"Playing as a guest":"Logged in as "+esc(S.acctName||"you"))+"</span>"+(S.admin?"<button data-a=\"admin\">Admin</button>":"")+""+(S.charOpen?"":"<button data-a=\"chartop\">Customize</button>")+"<button class=\"cog\" data-a=\"set\" aria-label=\"Settings"+(patchNew()?" (new patch notes)":"")+"\" title=\"Settings\">"+COG+(patchNew()?"<span class=\"pdot\"></span>":"")+"</button></div>"+(S.showLogin?loginPanel():"")}
@@ -1412,7 +1412,7 @@ async function act(a,id,b){
   case "char":S.charOpen=true;S.showLogin=false;avFix();return render(true);
   case "cdone":S.charOpen=false;avFix();if(S.fromSet){S.fromSet=false;S.setOpen=true}return render(true);
   case "cb":S.av.b=id==="f"?"f":"m";return avChanged();
-  case "cs":S.av.s=clampI(id,7);return avChanged();
+  case "cs":S.av.s=clampI(id,HSA.SKINS.length-1);return avChanged();
   case "chc":S.av.h=clampI(id,7);return avChanged();
   case "ctab":S.ctab=id;return render(true);
   case "cslot":{var sl=b.dataset.slot;if(isLocked(sl,id))return pvToggle(sl,id);if(S.pv&&S.pv.e)delete S.pv.e[sl];markSeen(sl,id);if(id)S.av.e[sl]=id;else delete S.av.e[sl];return avChanged()}
@@ -1451,6 +1451,7 @@ async function act(a,id,b){
     TW.cmd=n;TW.d=null;ls("hs_twcmd",b.dataset.a==="twdef"?null:JSON.stringify(n));toast("Commands saved");return render(true)}
   case "codeeye":S.codeShow=!S.codeShow;return render(true);
   case "watchtgl":S.watch=S.watch===false;ls("hs_watch",S.watch?"1":"0");if(S.watch){S.msig=null;miniPoll()}return render(true);
+  case "twlink":{try{ls("hs_pending_code",S.room?"":(S.start.code||""));var lr=await sb.auth.linkIdentity({provider:"twitch",options:{redirectTo:base()}});if(lr&&lr.error)toast(lr.error.message||"Could not connect Twitch")}catch(e){toast("Could not connect Twitch")}return}
   case "copycode":{var cc2=S.room&&S.room.code||"";try{await navigator.clipboard.writeText(cc2)}catch(x){try{var ta=document.createElement("textarea");ta.value=cc2;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}catch(y){}}return toast("Room code copied")}
   case "copy":{var i=b.previousElementSibling||b.parentNode.previousElementSibling;i.select();try{await navigator.clipboard.writeText(i.value)}catch(x){try{document.execCommand("copy")}catch(y){}}try{i.setSelectionRange(0,0);i.blur()}catch(z){}return toast("Copied")}
   case "pop":{if(!S.token)return toast("Stream link is not ready yet");var w=null;try{w=window.open(streamUrl(),"hs_stream","width=620,height=420")}catch(e){}if(!w)toast("Pop-up blocked. Allow pop-ups for this page.");return}
@@ -1972,6 +1973,11 @@ ITEMS.coat.push({id:"bathrobe",name:"Bathrobe",d:bathrobe});
 ITEMS.pants.push({id:"pjplaid",name:"Pajama Pants",d:pjPants("plaid")},{id:"pjmoon",name:"Moon Pajama Pants",d:pjPants("moon")});
 ITEMS.shoes.push({id:"slippers",name:"Fuzzy Slippers",d:function(p){if(p!=="footN"&&p!=="footF")return "";var cx=p==="footN"?118:136;return R(cx-23,231,52,7,3.5,"#e58fb4")+P("M"+(cx-19)+" 214H"+(cx+6)+"Q"+(cx+10)+" 218 "+(cx+22)+" 221Q"+(cx+32)+" 225 "+(cx+29)+" 232H"+(cx-19)+"Z","#f3a6c8")+R(cx-20,208,27,9,4.5,"#fbd0e3")+Dot(cx+14,224,3,"#fbd0e3")+Dot(cx+21,227,2.6,"#fbd0e3")+Dot(cx-8,226,2.6,"#fbd0e3")+Dot(cx+3,229,2.2,"#fbd0e3")}});
 [["Sleepwear",{hat:["nightcap"],face:["sleepmask"],shirt:["pjtop","pjstar"],coat:["bathrobe"],pants:["pjplaid","pjmoon"],shoes:["slippers"]}]].forEach(function(st){for(var sl in st[1])st[1][sl].forEach(function(id){SETOF[sl+":"+id]=st[0]})});
+/* ---------- perk items: Twitch tee (logging in or connecting Twitch) and the Steam cap (playing on Steam) ---------- */
+function TWB(cx,cy,sc){return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><path d="M-9 -10H10V3L4 10H0L-3 13V10H-9Z" fill="#9146ff" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M-2.5 -4.5V2M3 -4.5V2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>'}
+function twtee(){var t=tee("#7b3fe4");return function(p,k){return t(p,k)+(p==="chest"?TWB(121,133,1.1):"")}}
+ITEMS.shirt.push({id:"twitch",name:"Twitch tee",d:twtee()});
+ITEMS.hat.push({id:"steamcap",name:"Steam cap",d:hat(function(){return P("M82 46Q82 18 120 18Q158 18 158 46Z","#1b2838")+P("M118 43L174 43Q178 53 166 53L118 53Z","#0f1824")+Dot(140,34,7.5,"#66c0f4")+Dot(140,34,3.2,"#1b2838")+Ln("M140 24V27M140 41V44M130 34H133M147 34H150","#66c0f4",2.4)+E(108,30,6,3.5,"rgba(255,255,255,.55)")})});
 /* ---------- stand-in looks for anonymous cards (not in the customizer; the game picks one at random) ---------- */
 var BAGC="#c9a06b";
 function costume(fn,body){return function(p,k){var s=fn(p,k);return s||(body?body(p,k):"")}}
@@ -1997,7 +2003,7 @@ function tcase(n){var lo={the:1,and:1,of:1,a:1,an:1,in:1,on:1,to:1,for:1,or:1,at
 for(var _sl in ITEMS)ITEMS[_sl].forEach(function(x){x.name=tcase(x.name)});
 MOUNTS.forEach(function(m){m.name=tcase(m.name)});
 var QUAD={},RIDE={};MOUNTS.forEach(function(m){if(m.t==="sit")QUAD[m.id]=1;if(m.t==="ride")RIDE[m.id]=1});
-var SKINS=["#ffe0c7","#f7cba4","#e8b48a","#cf9568","#b07548","#8d5a36","#6b4025","#45281a"];
+var SKINS=["#ffe0c7","#f7cba4","#e8b48a","#cf9568","#b07548","#8d5a36","#6b4025","#45281a","#fff3e8","#f5d6c0","#ecc08e","#d9a066","#c2a27a","#c38a5c","#7a4b34","#5b3524","#3a2217","#2a170f"];
 var HAIRC=["#4a2c17","#16120f","#e2b857","#b5441f","#2f6fd6","#f2f2f2","#e07ab0","#7b2cbf"];
 var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -2125,7 +2131,19 @@ function moreFaces(f){var w=f?.8:1,lp=f?"#e0507a":null;
   {name:"Sad",d:function(){return [eyeDots([4.6,6.2],[3.8,5.4],2)+Ln("M121 60L139 51",OL,3.8*w+.3)+Ln("M146 51L161 60",OL,3.4*w+.3)+P("M127 75Q124 81 127 83Q130 81 127 75Z","#7fc8ff",'stroke-width="1.6"'),Ln("M135 91Q143 82 152 91",OL,3.2)]}},
   {name:"Tired",d:function(){var bag='<path d="M123 74Q130 78 138 74M145 74Q151 78 158 74" fill="none" stroke="#7a5a8a" stroke-width="2" stroke-linecap="round" opacity=".55"/>';return [lidded(3.6)+Ln("M122 59Q130 60 139 58",OL,3.2*w+.4)+Ln("M146 58Q152 60 159 59",OL,3*w+.4)+bag,f?P("M137 86Q143 84 150 86Q146 91 143 91Q139 91 137 86Z",lp,'stroke-width="2.2"'):Ln("M135 88Q140 85 144 88Q148 91 153 87",OL,3.2)]}},
   {name:"Asleep",d:function(){return [Ln("M121 66Q130 74 139 66",OL,3.6)+Ln("M145 66Q152 74 160 66",OL,3.4)+(f?Ln("M121 66L117 69M124 70L121 74M158 70L161 73",OL,1.8):"")+Ln("M122 55Q130 51 139 54",OL,2.6*w+.4)+Ln("M146 54Q152 51 159 55",OL,2.4*w+.4)+zz(),mouthO()]}}]}
-FACES.m=FACES.m.concat(moreFaces(false));FACES.f=FACES.f.concat(moreFaces(true));
+function heartEye(cx,cy,sc){return '<path transform="translate('+cx+' '+cy+') scale('+sc+')" d="M0 -3C-6 -9 -12 -2 0 8C12 -2 6 -9 0 -3Z" fill="#e0245e" stroke="#8a1236" stroke-width="1.2" stroke-linejoin="round"/>'}
+function moreFaces2(f){var w=f?.8:1,lp=f?"#e0507a":"#7a1f2b";
+  function smile(){return Ln("M133 84Q143 94 153 84",OL,3.2)}
+  return [
+  {name:"Surprised",d:function(){return [eyeDots([6.2,8.4],[5.2,7.4],2.4)+Ln("M122 49Q130 42 139 47",OL,3.4*w+.4)+Ln("M146 47Q152 42 159 49",OL,3.2*w+.4),P("M137 81Q143 78 149 81Q150 93 143 93Q136 93 137 81Z",lp,'stroke-width="2.4"')]}},
+  {name:"Wink",d:function(){return [E(130,66,4.8,6.2,OL,'stroke="none"')+'<circle cx="131.6" cy="63.5" r="2" fill="#fff"/>'+Ln("M145 67Q151 60 158 67",OL,3.6)+Ln("M122 55Q130 50 139 54",OL,3.6*w+.4)+Ln("M146 53Q152 49 159 53",OL,3.2*w+.4),smile()]}},
+  {name:"Smirk",d:function(){return [lidded(3.2)+Ln("M121 57L139 55",OL,3.8*w+.4)+Ln("M146 49Q152 45 160 50",OL,3.4*w+.4),Ln("M135 88Q145 90 154 80",OL,3.4)]}},
+  {name:"Laughing",d:function(){return [Ln("M121 67Q130 57 139 67",OL,3.8)+Ln("M145 67Q152 57 160 67",OL,3.6)+Ln("M122 52Q130 46 139 50",OL,3.2*w+.4)+Ln("M146 50Q152 46 159 52",OL,3*w+.4),P("M130 79Q143 77 156 79Q154 97 143 97Q132 97 130 79Z",f?"#8a1f3b":"#7a1f2b",'stroke-width="3"')+P("M133 80Q143 79 153 80Q151 85 143 85Q135 85 133 80Z","#fff",'stroke="none"')+E(143,93,6,3.4,"#e0507a",'stroke="none"')]}},
+  {name:"Silly",d:function(){return [eyeDots([4.8,6],[3.8,5.2],2)+Ln("M122 54Q130 48 139 52",OL,3.4*w+.4)+Ln("M146 51Q152 47 159 51",OL,3*w+.4),Ln("M133 83Q143 91 153 83",OL,3.2)+P("M139 86V95Q143 101 149 95V86Z","#e0507a",'stroke-width="2.4"')+Ln("M144 88V94","#a02a52",1.6)]}},
+  {name:"Worried",d:function(){return [eyeDots([4.4,5.8],[3.6,5],1.8)+Ln("M121 57L139 51",OL,3*w+.4)+Ln("M146 51L160 57",OL,2.8*w+.4)+P("M164 54Q161 60 164 62Q167 60 164 54Z","#7fc8ff",'stroke-width="1.4"'),Ln("M134 90Q138 85 142 89Q147 93 153 88",OL,3.2)]}},
+  {name:"Love",d:function(){return [heartEye(130,66,1.05)+heartEye(151,66,.9)+Ln("M123 53Q130 48 138 51",OL,3*w+.4)+Ln("M146 51Q152 48 158 52",OL,2.8*w+.4),smile()]}},
+  {name:"Dizzy",d:function(){return [Ln("M125 61L135 71M135 61L125 71",OL,3.4)+Ln("M146 61L156 71M156 61L146 71",OL,3.2)+Ln("M122 54Q130 50 139 53",OL,3*w+.4)+Ln("M146 53Q152 50 159 54",OL,2.8*w+.4),Ln("M134 88Q138 84 142 88Q147 92 153 87",OL,3.2)]}}]}
+FACES.m=FACES.m.concat(moreFaces(false),moreFaces2(false));FACES.f=FACES.f.concat(moreFaces(true),moreFaces2(true));
 /* ---------- build the character ---------- */
 var FTN="translate(112 222) rotate(14) scale(.86 1) translate(-112 -222)",FTF="translate(130 222) rotate(10) scale(.9 1) translate(-130 -222)";
 var HEADF="M82 62Q82 30 124 30Q166 30 166 62Q167 88 146 103Q136 109 124 109Q112 109 102 103Q81 88 82 62Z",HEADM="M84 62Q84 30 124 30Q166 30 166 62V74Q166 106 134 106H114Q84 106 84 74Z";
@@ -2137,7 +2155,7 @@ function charSVG(eq,o){
   var legF='<g data-p="legF"'+FAR+'>'+R(119,172,22,50,9,sk)+g("legF")+'<g data-p="footF" transform="'+FTF+'">'+E(136,226,17,10,sk)+g("footF")+'</g></g>';
   var legN='<g data-p="legN">'+R(101,172,22,50,9,sk)+g("legN")+'<g data-p="footN" transform="'+FTN+'">'+E(118,226,17,10,sk)+g("footN")+'</g></g>';
   var waist=P(waistD(k.fem),sk)+g("waist");
-  var chest=P(chestD(k.fem),sk)+bustLines(k.fem)+g("chest");
+  var chest=P(chestD(k.fem),sk)+bustLines(k.fem)+g("chest")+(o.tw?TWB(121,133,1.1):"");
   var armN='<g data-p="armN">'+R(100,112,18,40,8,sk)+E(109,156,9,9,sk)+g("armN")+'</g>';
   var f=k.fem,pink='stroke="none" opacity=".35"';
   var fc=FACES[f?"f":"m"][o.face||0].d(),eyes=fc[0];
@@ -2281,15 +2299,17 @@ var AVD={b:"m",s:3,h:0,f:0,e:{hair:"short",shirt:"redtee",pants:"jeans",shoes:"s
 function clampI(v,max){v=parseInt(v,10);return isNaN(v)?0:Math.max(0,Math.min(max,v))}
 var CP=/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.png$/,CURL=CFG.url+"/storage/v1/object/public/creations/",PULLED={};
 S.cust=[];S.outfits=[null,null,null];S.oslot=0;
+function skinOrder(){var l=HSA.SKINS.map(function(c,i){var n=parseInt(c.slice(1),16);return [i,.3*(n>>16)+.59*((n>>8)&255)+.11*(n&255)]});l.sort(function(a,b){return b[1]-a[1]});return l.map(function(x){return x[0]})}
 function cleanAv(a){if(!a||typeof a!=="object")return null;
-  var o={b:a.b==="f"?"f":"m",s:clampI(a.s,7),h:clampI(a.h,7),f:clampI(a.f,HSA.FACES.m.length-1),e:{},m:null},e=a.e&&typeof a.e==="object"?a.e:{};
+  var o={b:a.b==="f"?"f":"m",s:clampI(a.s,HSA.SKINS.length-1),h:clampI(a.h,7),f:clampI(a.f,HSA.FACES.m.length-1),e:{},m:null},e=a.e&&typeof a.e==="object"?a.e:{};
   Object.keys(HSA.ITEMS).forEach(function(sl){var id=e[sl];if(id&&HSA.ITEMS[sl].some(function(i){return i.id===id}))o.e[sl]=id});
   if(["board","pad","horse","hover","saucer","donkey","bull","unicorn","carpet","dragon","dirtbike","car","rocket","buggy","brahmin","firework","pickup"].indexOf(a.m)>-1)o.m=a.m;
+  if(a.tw)o.tw=1;
   if(typeof a.co==="string"&&CP.test(a.co))o.co=a.co;
   if(typeof a.cm==="string"&&CP.test(a.cm)){o.cm=a.cm;o.m=null}
   if(HSA.PETS.some(function(x){return x.id===a.p})){o.p=a.p;o.pc=clampI(a.pc,HSA.PETC.length-1)}
   return o}
-function avSVG(a,extra){a=cleanAv(a)||cleanAv(AVD);var o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:a.f,mount:a.m,facing:1,co:a.co&&!PULLED[a.co]?CURL+a.co:null,cm:a.cm&&!PULLED[a.cm]?CURL+a.cm:null};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
+function avSVG(a,extra){a=cleanAv(a)||cleanAv(AVD);var o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:a.f,mount:a.m,facing:1,tw:a.tw?1:0,co:a.co&&!PULLED[a.co]?CURL+a.co:null,cm:a.cm&&!PULLED[a.cm]?CURL+a.cm:null};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
 function anonSVG(n,extra){var a=HSA.ANONLOOK[clampI(n,4)],o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:0,mount:null,facing:1};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
 function anonBadge(n){return "<span class=\"av\">"+anonSVG(n,{vb:"56 -30 136 160"})+"</span>"}
 function showAv(){return !S.room||S.room.show_avatars!==false}
@@ -2374,7 +2394,13 @@ S.admin=false;S.ms=null;S.cbans=[];S.lvn=[];S.stand=null;S.unl=[];S.comm=null;S.
    Example:  "hat:crown":5, "pet:dragon":10, "mount:horse":3 */
 var UNLOCK_AT={"hair:neonstreak":2,"hair:comet":3,"hat:helmet":2,"hat:antenna":3,"face:visor":2,"face:cybereye":3,"shirt:circuit":2,"shirt:astro":3,"coat:nebula":2,"coat:mech":3,"necklace:core":2,"necklace:halo":3,"watch:holo":2,"watch:gauntlet":3,"pants:neonlegs":2,"pants:cargo":3,"shoes:moon":2,"shoes:jet":3,"mount:hover":4,"mount:saucer":5,"hair:shaggy":4,"hair:sidebraid":5,"hat:cowboy":4,"hat:bowler":5,"face:bandana":4,"face:eyepatch":5,"shirt:plaid":4,"shirt:vest":5,"coat:poncho":4,"coat:duster":5,"necklace:neckerchief":4,"necklace:badge":5,"watch:pocketwatch":4,"watch:cuff":5,"pants:chaps":4,"pants:cowhide":5,"shoes:cowboyboot":4,"shoes:spurboot":5,"pet:fox":2,"pet:hamster":2,"pet:owl":3,"pet:penguin":3,"pet:turtle":4,"pet:dragon":8,"pet:alien":4,"pet:robot":5,"mount:donkey":6,"mount:dragon":10,"hair:uspatriot":10,"hair:usfire":11,"hat:ustop":10,"hat:uscap":11,"face:usface":10,"face:usshades":11,"shirt:usflag":10,"shirt:usfire":11,"coat:usbomber":10,"coat:ussam":11,"necklace:usmedal":10,"necklace:usbeads":11,"necklace:cross":3,"watch:usband":10,"watch:uscuff":11,"watch:vaultterm":10,"pants:usstripe":10,"pants:usjeans":11,"shoes:usred":10,"shoes:ustops":11,"mount:firework":11,"mount:pickup":12,"pet:husky":3,"pet:gift":7,"pet:jack":6,"pet:corgi":4,"pet:dalmatian":5,"pet:siamese":3,"pet:tuxedo":4,"pet:lop":3,"hair:dreads":8,"hair:tufts":9,"hat:scraphelm":8,"hat:hardhat":9,"face:gasmask":8,"face:goggles":9,"shirt:jumpsuit":8,"shirt:rag":9,"coat:leather":8,"coat:scrap":9,"necklace:bottlecap":8,"necklace:dogtags":9,"watch:wristcomp":8,"watch:bandage":9,"pants:patched":8,"pants:bunkpants":9,"shoes:combat":8,"shoes:wrapped":9,"mount:dirtbike":6,"mount:car":5,"mount:rocket":7,"mount:buggy":11,"mount:brahmin":12,"mount:bull":7,"hair:waves":6,"hair:crownbraid":7,"hat:knighthelm":6,"hat:hood":7,"hat:elfears":7,"face:wizbeard":6,"face:runepaint":7,"shirt:tunic":6,"shirt:mage":7,"coat:armor":6,"coat:cloak":7,"necklace:amulet":6,"necklace:leaf":7,"watch:bracer":6,"watch:runebangle":7,"pants:greaves":6,"pants:magetrou":7,"shoes:elfboot":6,"shoes:sabaton":7,"mount:unicorn":8,"mount:carpet":9};
 function lockLv(sl,id){return UNLOCK_AT[sl+":"+id]||1}
-function isLocked(sl,id){return !S.admin&&!!id&&lockLv(sl,id)>(S.glob?S.glob.level:1)}
+var PERK={"shirt:twitch":"twitch","hat:steamcap":"steam"};
+function hasTwitch(){var u=S.user;if(!u||S.guest)return false;var ids=u.identities||[],pv=(u.app_metadata&&u.app_metadata.providers)||[];return ids.some(function(i){return i.provider==="twitch"})||pv.indexOf("twitch")>-1}
+function hasSteam(){return window.HS_STEAM===true||ls("hs_steam")==="1"}
+function perkOk(k){return k==="twitch"?hasTwitch():k==="steam"?hasSteam():true}
+function perkLocked(sl,id){var k=PERK[sl+":"+id];return !!k&&!perkOk(k)}
+function lockWhy(sl,id){var k=PERK[sl+":"+id];return k==="twitch"?"Log in with Twitch or connect Twitch to unlock it.":k==="steam"?"Play on Steam to unlock it.":"It unlocks at global level "+lockLv(sl,id)+"."}
+function isLocked(sl,id){return !S.admin&&!!id&&(perkLocked(sl,id)||lockLv(sl,id)>(S.glob?S.glob.level:1))}
 function seenKey(){return "hs_seen_"+(S.uid||"x")}
 function seenSet(){if(!S._seen||S._seenFor!==S.uid){S._seenFor=S.uid;var r=ls(seenKey());try{S._seen=r?JSON.parse(r):null}catch(e){S._seen=null}}return S._seen}
 function allKeys(){var o=[];Object.keys(HSA.ITEMS).forEach(function(sl){HSA.ITEMS[sl].forEach(function(i){o.push([sl,i.id])})});HSA.PETS.forEach(function(i){o.push(["pet",i.id])});HSA.MOUNTS.forEach(function(i){o.push(["mount",i.id])});return o}
@@ -2383,15 +2409,15 @@ function isNew(sl,id){if(S.guest||S.admin||!S.globLoaded||!id)return false;var m
 function catNew(t){if(t==="look"||t==="custom")return false;var l=t==="pet"?HSA.PETS:t==="mount"?HSA.MOUNTS:(HSA.ITEMS[t]||[]);return l.some(function(i){return isNew(t,i.id)})}
 function markSeen(sl,id){if(!isNew(sl,id))return;S._seen[sl+":"+id]=1;ls(seenKey(),JSON.stringify(S._seen))}
 function ndot(c){return "<i class=\"ndot"+(c?" "+c:"")+"\" role=\"img\" aria-label=\"New\"></i>"}
-function lockTag(sl,id){return isLocked(sl,id)?"<span class=\"mut\">🔒 Level "+lockLv(sl,id)+"</span>":""}
+function lockTag(sl,id){if(!isLocked(sl,id))return "";var k=PERK[sl+":"+id];return "<span class=\"mut\">🔒 "+(k==="twitch"?"Twitch":k==="steam"?"Steam":"Level "+lockLv(sl,id))+"</span>"}
 function stripLocked(){if(S.admin)return false;var a=S.av,ch=false;Object.keys(a.e||{}).forEach(function(sl){if(isLocked(sl,a.e[sl])){delete a.e[sl];ch=true}});if(a.p&&isLocked("pet",a.p)){delete a.p;delete a.pc;ch=true}if(a.m&&isLocked("mount",a.m)){a.m=null;ch=true}return ch}
 function avFix(){S.pv=null;if(!stripLocked())return;S.avSet=true;if(!S.guest)ls("hs_av",JSON.stringify(S.av));clearTimeout(saveAvT);if(!S.guest&&sb)saveAvT=setTimeout(function(){sb.rpc("save_avatar",{p_avatar:S.av})},400)}
 function pvName(sl,id){var l=sl==="pet"?HSA.PETS:sl==="mount"?HSA.MOUNTS:(HSA.ITEMS[sl]||[]),x=l.filter(function(i){return i.id===id})[0];return x?x.name:id}
 function pvToggle(sl,id){var v=S.pv=S.pv||{e:{}},on;if(sl==="pet"){on=v.p!==id;v.p=on?id:null}else if(sl==="mount"){on=v.m!==id;v.m=on?id:null}else{on=v.e[sl]!==id;if(on)v.e[sl]=id;else delete v.e[sl]}
-  if(on)toast(pvName(sl,id)+" unlocks at global level "+lockLv(sl,id)+". Previewing it now.");render(true)}
+  if(on)toast(pvName(sl,id)+": "+lockWhy(sl,id)+" Previewing it now.");render(true)}
 function pvAv(){var a=S.av,v=S.pv;if(!v)return a;var o=JSON.parse(JSON.stringify(a));if(v.e)for(var k in v.e)o.e[k]=v.e[k];if(v.p){var pd=HSA.PETS.filter(function(x){return x.id===v.p})[0];o.p=v.p;o.pc=pd?pd.c:0}if(v.m){o.m=v.m;o.cm=null}return o}
-function pvBar(){var v=S.pv;if(!v)return "";var n=[];if(v.e)for(var k in v.e)n.push([pvName(k,v.e[k]),lockLv(k,v.e[k])]);if(v.p)n.push([pvName("pet",v.p),lockLv("pet",v.p)]);if(v.m)n.push([pvName("mount",v.m),lockLv("mount",v.m)]);if(!n.length)return "";
-  return "<div class=\"pvbar\" role=\"status\"><div><b>Previewing</b> "+n.map(function(x){return esc(x[0])+" <span class=\"mut\">(global level "+x[1]+")</span>"}).join(", ")+"<div class=\"mut\">Preview only. You can wear it once you reach that level.</div></div><button data-a=\"pvclear\">Clear</button></div>"}
+function pvBar(){var v=S.pv;if(!v)return "";var n=[];if(v.e)for(var k in v.e)n.push([pvName(k,v.e[k]),lockLv(k,v.e[k]),k,v.e[k]]);if(v.p)n.push([pvName("pet",v.p),lockLv("pet",v.p),"pet",v.p]);if(v.m)n.push([pvName("mount",v.m),lockLv("mount",v.m),"mount",v.m]);if(!n.length)return "";
+  return "<div class=\"pvbar\" role=\"status\"><div><b>Previewing</b> "+n.map(function(x){return esc(x[0])+" <span class=\"mut\">("+(PERK[x[2]+":"+x[3]]?(PERK[x[2]+":"+x[3]]==="twitch"?"Twitch":"Steam"):"global level "+x[1])+")</span>"}).join(", ")+"<div class=\"mut\">Preview only. You can wear it once you unlock it.</div></div><button data-a=\"pvclear\">Clear</button></div>"}
 function cthumb(kind,path){var a=S.av;return kind==="outfit"?avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:{hair:a.e.hair},m:null,co:path},{vb:"-40 -34 320 284"}):avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:{hair:a.e.hair},cm:path})}
 async function loadGlobal(){if(S.guest||!sb)return;loadAch();sb.rpc("my_title").then(function(t){if(!t.error&&(t.data||"")!==(S.title||"")){S.title=t.data||"";if(S.setOpen)render(true)}});var g=await sb.rpc("global_standing");if(g.error||!g.data)return;var old=S.glob.level;S.glob=g.data;S.globLoaded=true;seenInit();if(S.gseen&&g.data.level>old)toast("Global level "+g.data.level+"! New items may be unlocked.");S.gseen=true;if(g.data.level!==old)render()}
 var LVN=["Newcomer","Regular","Fan","Supporter","Superfan","Insider","VIP","Champion","Legend","Hall of Famer"];
@@ -2486,6 +2512,7 @@ var VBM_C="-40 -34 320 330";
 function rptBtn(av,cid){var a=cleanAv(av);return a&&a.co?"<button data-a=\"rptc\" data-id=\""+cid+"\">Report outfit</button>":""}
 function charView(){
   var a=S.av,t=S.ctab,pa=S.pa=pvAv();
+  function skinSw(cur){return skinOrder().map(function(i){return "<button class=\"sw"+(i===cur?" on":"")+"\" data-a=\"cs\" data-id=\""+i+"\" style=\"background:"+HSA.SKINS[i]+"\" aria-label=\"Skin tone "+(i+1)+"\"></button>"}).join("")}
   function sw(act,list,cur){return list.map(function(c,i){return "<button class=\"sw"+(i===cur?" on":"")+"\" data-a=\""+act+"\" data-id=\""+i+"\" style=\"background:"+c+"\" aria-label=\"Color "+(i+1)+"\"></button>"}).join("")}
   function seg(act,list,cur){return "<span class=\"seg\">"+list.map(function(x){return "<button data-a=\""+act+"\" data-id=\""+x[0]+"\" class=\""+(cur===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</span>"}
   var h="<div class=\"row\"><h2 style=\"margin:0;flex:1\">Your character</h2><button class=\"pri\" data-a=\"cdone\">Done</button></div>"+(S.guest?"<p class=\"mut\">Guest character: it resets when you close the page. Log in to save it.</p>":"");
@@ -2493,7 +2520,7 @@ function charView(){
   h+=pvBar();
   h+="<div class=\"row\">"+seg("cb",[["m","Male"],["f","Female"]],a.b)+"<button data-a=\"cturn\">Turn around</button></div>";
   h+="<div class=\"row\">"+seg("cmot",[["still","Still"],["walk","Walk"],["roam","Roam"]],S.cmot)+"</div>";
-  h+="<div class=\"mut\">Skin tone</div><div class=\"row\">"+sw("cs",HSA.SKINS,a.s)+"</div>";
+  h+="<div class=\"mut\">Skin tone</div><div class=\"row\" style=\"flex-wrap:wrap\">"+skinSw(a.s)+"</div>";
   h+=slotsBar();
   h+="<div class=\"ctabs\">"+CSLOTS.map(function(x){return "<button data-a=\"ctab\" data-id=\""+x[0]+"\" class=\""+(t===x[0]?"on":"")+"\">"+(catNew(x[0])?ndot("nd-t"):"")+x[1]+"</button>"}).join("")+"</div>";
   if(t==="pet"&&a.p)h+="<div class=\"row\"><span class=\"mut\">Pet color</span>"+sw("cpc",HSA.PETC,a.pc)+"</div>";
@@ -2587,11 +2614,21 @@ function twLine(line){
   if(word===cm.help){TW.help++;twShow();return}
   if(word!==cm.ask&&word!==cm.anon)return;
   var body=tm[2].trim();if(!body||!S.room||!isHost())return;
-  sb.rpc("host_submit_card",{p_room:S.room.id,p_body:body,p_name:name,p_anon:word===cm.anon}).then(function(r){
+  var anonC=word===cm.anon,cargs={p_room:S.room.id,p_body:body,p_name:name,p_anon:anonC};if(!anonC&&!TW.noav)cargs.p_avatar=twAvatar(name);
+  sb.rpc("host_submit_card",cargs).then(function(r0){if(r0.error&&cargs.p_avatar&&/p_avatar|function|schema cache/i.test(r0.error.message||"")){TW.noav=true;delete cargs.p_avatar;return sb.rpc("host_submit_card",cargs)}return r0}).then(function(r){
     if(r.error)TW.note="a chat card failed: "+r.error.message;
     else if(r.data&&r.data.ok){TW.n++;TW.note=""}
     else if(r.data&&r.data.reason==="paused")TW.note="questions are paused, so chat cards are ignored";
     twShow()})}
+function pickFace(b,r){var ok=["Friendly","Cheerful","Cool","Sweet","Bright","Winged","Wink","Smirk","Laughing","Silly","Surprised"],l=[];HSA.FACES[b].forEach(function(fc,i){if(ok.indexOf(fc.name)>-1)l.push(i)});return l[Math.floor(r*l.length)]||0}
+function twAvatar(name){var h=2166136261,nm=String(name||"chat").toLowerCase();for(var i=0;i<nm.length;i++){h^=nm.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+  function rnd(){h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296}
+  function pick(l){return l[Math.floor(rnd()*l.length)]}
+  function basic(sl){return HSA.ITEMS[sl].filter(function(i){return !PERK[sl+":"+i.id]&&!HSA.SETOF[sl+":"+i.id]&&lockLv(sl,i.id)===1})}
+  var a0b=rnd()<.5?"m":"f",a={b:a0b,s:Math.floor(rnd()*HSA.SKINS.length),h:Math.floor(rnd()*8),f:pickFace(a0b,rnd()),e:{},m:null,tw:1};
+  ["hair","shirt","pants","shoes"].forEach(function(sl){var l=basic(sl);if(l.length)a.e[sl]=pick(l).id});
+  if(rnd()<.35){var hl=basic("hat");if(hl.length)a.e.hat=pick(hl).id}
+  return a}
 function twVote(uid,ch){var p=S.room&&S.room.poll;if(!p||!isHost()||pollEnded(p))return;if(!TW.pv||TW.pv.id!==p.id)TW.pv={id:p.id,v:{},sent:""};TW.pv.v[uid]=ch;clearTimeout(TW.pt);TW.pt=setTimeout(twPush,700)}
 async function twPush(force){var q=TW.pv,p=S.room&&S.room.poll;if(!q||!p||p.id!==q.id||(!force&&pollEnded(p))||!sb)return;var a=0,b=0;Object.keys(q.v).forEach(function(k){if(q.v[k]===0)a++;else b++});var sg=a+","+b;if(sg===q.sent)return;q.sent=sg;var r=await sb.rpc("host_chat_votes",{p_room:S.room.id,p_poll:p.id,p_a:a,p_b:b});if(r.error){q.sent="";if(!TW.pnote){TW.pnote=1;toast("Chat votes need the latest database update.")}}}
 setInterval(function(){var p=S.room&&S.room.poll;if(!p||!p.end||p.closed||!isHost()||S.pcl===p.id)return;if(Date.now()>=p.end+400){S.pcl=p.id;var rm0=S.room.id;twPush(true).then(function(){sb.rpc("host_close_poll",{p_room:rm0})})}},500);
@@ -2863,7 +2900,7 @@ function adChars(){var c=AD.ch,a={b:c.b,s:c.s,h:c.h,f:c.f,e:c.e,m:c.cmf?null:c.m
  return h}
 function adFx(){return "<div class=\"box\"><b>Previews</b><p class=\"mut\">These play on your own screen only.</p><div class=\"row\" style=\"flex-wrap:wrap\"><button data-a=\"adprev\">Preview the recap</button><button data-a=\"adlv\">Preview level-up</button></div></div>"}
 function adSetCh(k,v){var c=AD.ch;if(k.indexOf("e:")===0){var sl=k.slice(2);if(v)c.e[sl]=v;else delete c.e[sl]}else if(k==="s"||k==="h"||k==="f"||k==="pc")c[k]=+v||0;else if(k==="m"||k==="p")c[k]=v||null;else c[k]=v}
-function adRandom(){var c=AD.ch;c.b=Math.random()<.5?"m":"f";c.s=Math.floor(Math.random()*8);c.h=Math.floor(Math.random()*8);c.f=Math.floor(Math.random()*HSA.FACES.m.length);c.e={};Object.keys(HSA.ITEMS).filter(function(x){return x!=="anon"}).forEach(function(sl){var l=HSA.ITEMS[sl];if(Math.random()<.7)c.e[sl]=l[Math.floor(Math.random()*l.length)].id});c.m=Math.random()<.3?HSA.MOUNTS[Math.floor(Math.random()*HSA.MOUNTS.length)].id:null;var pt=Math.random()<.4?HSA.PETS[Math.floor(Math.random()*HSA.PETS.length)]:null;c.p=pt?pt.id:null;c.pc=Math.floor(Math.random()*7)}
+function adRandom(){var c=AD.ch;c.b=Math.random()<.5?"m":"f";c.s=Math.floor(Math.random()*HSA.SKINS.length);c.h=Math.floor(Math.random()*8);c.f=Math.floor(Math.random()*HSA.FACES.m.length);c.e={};Object.keys(HSA.ITEMS).filter(function(x){return x!=="anon"}).forEach(function(sl){var l=HSA.ITEMS[sl];if(Math.random()<.7)c.e[sl]=l[Math.floor(Math.random()*l.length)].id});c.m=Math.random()<.3?HSA.MOUNTS[Math.floor(Math.random()*HSA.MOUNTS.length)].id:null;var pt=Math.random()<.4?HSA.PETS[Math.floor(Math.random()*HSA.PETS.length)]:null;c.p=pt?pt.id:null;c.pc=Math.floor(Math.random()*7)}
 async function adImgCheck(file){var bm;try{bm=await createImageBitmap(file)}catch(e){return toast("That file could not be read as a picture.")}
  var c=document.createElement("canvas"),sc=Math.min(1,400/Math.max(bm.width,bm.height));c.width=Math.max(1,Math.round(bm.width*sc));c.height=Math.max(1,Math.round(bm.height*sc));var cx=c.getContext("2d");cx.drawImage(bm,0,0,c.width,c.height);var d=cx.getImageData(0,0,c.width,c.height).data,al=false;for(var i=3;i<d.length;i+=4){if(d[i]<250){al=true;break}}
  function fit(W,H){var k=Math.min(W/bm.width,H/bm.height);return Math.round(bm.width*k)+" × "+Math.round(bm.height*k)}
@@ -2877,7 +2914,7 @@ function recapDemo(){var av=cleanAv(AVD);return {awards:[{place:1,id:"applause",
 async function boot(){
   if(MPOP){popBoot();return}
   if(STREAM){S.screen="stream";loadVol();loadPref();loadPl();sfxInit();render(true);loadPulled();setInterval(loadPulled,60000);if(sb){pollStream();setInterval(function(){if(!document.hidden)pollStream()},2000);setInterval(function(){rxTick(STREAM,rxFloat)},600)}return}
-  S.watch=ls("hs_watch")!=="0";loadTheme();loadPref();loadVol();loadPl();sfxInit();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
+  if(window.HS_STEAM===true)ls("hs_steam","1");S.watch=ls("hs_watch")!=="0";loadTheme();loadPref();loadVol();loadPl();sfxInit();applyTheme();try{S.av=cleanAv(JSON.parse(ls("hs_av")||"null"))}catch(e){}S.av=S.av||cleanAv(AVD);render(true);
   if(!sb){S.screen="start";S.err="Could not load the game. Check your connection and refresh.";render(true);return}
   try{
     var g=await sb.auth.getSession(),s=g.data&&g.data.session;
