@@ -640,7 +640,6 @@ async function loadAch(){if(S.guest||!sb||STREAM||achBusy)return;achBusy=true;tr
   fresh.forEach(function(g){var a=ACH.filter(function(x){return x[0]===g.k})[0];achSeen[g.k]=1;keys.push(g.k);if(a)achPop(a)});
   if(fresh.length){ls("hs_achseen",JSON.stringify(Object.keys(achSeen)));var ak=await sb.rpc("ack_achievements",{p_keys:keys});if(ak.error)sb.rpc("ack_achievements")}
   if(S.setOpen&&(S.stab==="ach"||S.stab==="account"))render(true)}finally{achBusy=false}}
-function ntName(){return String((S.room?myName():S.acctName)||S.acctName||S.start.name||"").replace(/[<>&"\u0000-\u001f]/g,"").trim().slice(0,12)}
 function titleBox(){if(S.guest)return "";var lv=S.glob?S.glob.level:1,cur=S.title||"";
   function opt(t,ok,why){return "<option value=\""+esc(t)+"\""+(cur===t?" selected":"")+(ok?"":" disabled")+">"+esc(t)+(ok?"":" ("+why+")")+"</option>"}
   return "<div class=\"box\"><b>Title</b><p class=\"mut\">Shows next to your name on your cards. Titles unlock with your level and with achievements.</p><select id=\"ttl\" aria-label=\"Title\"><option value=\"\">No title</option><optgroup label=\"Levels\">"+TITLES.map(function(t){return opt(t[1],t[0]<=lv,"level "+t[0])}).join("")+"</optgroup><optgroup label=\"Achievements\">"+ACH.map(function(a){return opt(a[3],achGot(a[0]),a[1])}).join("")+"</optgroup></select></div>"}
@@ -990,7 +989,7 @@ function patchView(){var h="<div class=\"box\"><b>Patch notes</b><p class=\"mut\
  return h+PATCHES.slice(0,3).map(function(x){return "<div class=\"box\"><div class=\"row\"><b style=\"flex:1\">"+esc(x.v)+(x.title?" · "+esc(x.title):"")+"</b><span class=\"mut\">"+esc(x.date||"")+"</span></div><ul>"+(x.notes||[]).map(function(n){return "<li>"+esc(n)+"</li>"}).join("")+"</ul></div>"}).join("")}
 function stabs(){var t=[["sound","Sound"]],h=S.room&&isHost();if(h){t.push(["room","Room"]);t.push(["community","Community"]);t.push(["look","Appearance"])}t.push(["cards","Card text"]);if(h)t.push(["obs","OBS"]);t.push(["account","Account"]);if(!S.guest)t.push(["ach","Achievements"]);t.push(["tutorial","Tutorial"]);t.push(["patch","Patch notes"+(patchNew()?" <span class=\"pdot\" aria-label=\"new\"></span>":"")]);return t}
 function acctInfo(){if(S.guest)return loginPanel();var u=S.user||{},pv=(u.app_metadata&&u.app_metadata.provider)||"",em=u.email||"";
-  return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account. XP and levels belong to each streamer community, and you see yours on the Ask tab.</p><div class=\"row\"><button data-a=\"logout\">Log out</button></div></div>"+blockList()+saveBox()+delBox()}
+  return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account. XP and levels belong to each streamer community, and you see yours on the Ask tab.</p><div class=\"row\"><button data-a=\"logout\">Log out</button></div></div>"+blockList()+titleBox()+saveBox()+delBox()}
 function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"><div class=\"row\"><b>"+t+"</b><button data-a=\""+a+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+d+"</p></div>"}
   return tg("ra",r.allow_art!==false,"Let players draw on their cards",r.allow_art!==false?"Players can decorate the front and back of a card. Moderators and you see every drawing before it goes on stream.":"Drawing is off. Cards go through as plain text.")+tg("rl",!!r.require_login,"Require login to join and ask",r.require_login?"Guests are blocked. Everyone logs in with Twitch or email first, so a ban follows their account.":"Guests can play. Turn this on if you want everyone to log in.")
   +tg("sa",r.show_avatars!==false,"Show avatars on cards",r.show_avatars!==false?"Each card shows the character of whoever sent it. Anonymous cards show a mystery stand-in.":"Cards show no characters.")
@@ -1416,7 +1415,6 @@ async function act(a,id,b){
   case "cs":S.av.s=clampI(id,HSA.SKINS.length-1);return avChanged();
   case "chc":S.av.h=clampI(id,7);return avChanged();
   case "ctab":S.ctab=id;return render(true);
-  case "cnt":{if(S.av.nt)delete S.av.nt;else{var tn=ntName();if(!tn)return toast("Enter your name first");S.av.nt=tn}return avChanged()}
   case "cslot":{var sl=b.dataset.slot;if(isLocked(sl,id))return pvToggle(sl,id);if(S.pv&&S.pv.e)delete S.pv.e[sl];markSeen(sl,id);if(id)S.av.e[sl]=id;else if(REQSL.indexOf(sl)>-1)return;else delete S.av.e[sl];return avChanged()}
   case "cpet":{if(isLocked("pet",id))return pvToggle("pet",id);if(S.pv)S.pv.p=null;markSeen("pet",id);if(id){var pd=HSA.PETS.filter(function(x){return x.id===id})[0];if(S.av.p!==id)S.av.pc=pd?pd.c:0;S.av.p=id}else{delete S.av.p;delete S.av.pc}return avChanged()}
   case "cpc":S.av.pc=clampI(id,HSA.PETC.length-1);return avChanged();
@@ -1989,8 +1987,6 @@ ITEMS.hair.push(
  hair("spikyfade","Spiky fade",{head:function(c){return P(CAPD,c,'opacity=".4"')+P("M96 44L98 28L108 36L112 18L124 32L136 14L142 32L156 22L154 42Q130 34 96 44Z",c)}})
 );
 /* ---------- perk items: Twitch tee (logging in or connecting Twitch) and the Steam cap (playing on Steam) ---------- */
-function nameTag(n){n=String(n).replace(/[<>&"\u0000-\u001f]/g,"").slice(0,12);if(!n)return "";var L=n.length,fs=L<=4?7.6:L<=6?6.4:5.6,tl=L>6?' textLength="27" lengthAdjust="spacingAndGlyphs"':'';
-  return '<g transform="translate(135 124) rotate(-4) scale(.72) translate(-134 -126)"><rect x="118" y="113" width="32" height="26" rx="3" fill="#fff" stroke="#3a2a2a" stroke-width="1.4"/><path d="M118 116Q118 113 121 113H147Q150 113 150 116V121H118Z" fill="#d62828"/><text x="134" y="119.2" font-family="Arial,Helvetica,sans-serif" font-size="5.4" font-weight="700" fill="#fff" text-anchor="middle">HELLO</text><text x="134" y="125.6" font-family="Arial,Helvetica,sans-serif" font-size="3.1" fill="#555" text-anchor="middle">my name is</text><text x="134" y="133.6" font-family="Comic Sans MS,Chalkboard SE,Arial,sans-serif" font-size="'+fs+'" font-weight="700" fill="#1b1b2b" text-anchor="middle"'+tl+'>'+n+'</text></g>'}
 window.HS_EMB=window.HS_EMB||{};
 function embImg(k,cx,cy,sz){return '<image href="'+k+'-logo.png" x="'+(cx-sz/2)+'" y="'+(cy-sz/2)+'" width="'+sz+'" height="'+sz+'" preserveAspectRatio="xMidYMid meet"/>'}
 function TWB(cx,cy,sc){if(window.HS_EMB.twitch)return embImg("twitch",cx,cy,24*sc);return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><path d="M-9 -10H10V3L4 10H0L-3 13V10H-9Z" fill="#9146ff" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M-2.5 -4.5V2M3 -4.5V2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>'}
@@ -1998,6 +1994,37 @@ function twtee(){var t=tee("#7b3fe4");return function(p,k){return t(p,k)+(p==="c
 ITEMS.shirt.push({id:"twitch",name:"Twitch tee",d:twtee()});
 function gear(cx,cy,sc){if(window.HS_EMB.steam)return embImg("steam",cx,cy,22*sc);return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><circle r="8" fill="#66c0f4"/><circle r="3.4" fill="#1b2838"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8" stroke="#66c0f4" stroke-width="2.6" stroke-linecap="round"/></g>'}
 var STM="#0755b4",STD="#061b49",STC="#04c4f1",STP="#0879c8";
+function steamhd(){return function(p,k){switch(p){
+  /* Hood sits behind the head, like the other layered clothing in the character renderer. */
+  case "headBack":
+    return P("M88 76Q78 50 91 28Q101 8 124 8Q151 8 162 29Q174 51 160 78L150 86Q154 59 142 43Q133 31 123 31Q108 31 99 46Q91 59 98 86Z",STD,'stroke-width="3.5"')
+      +P("M96 73Q91 48 104 32Q112 22 124 22Q140 22 149 39Q157 54 151 73L143 78Q148 54 136 40Q130 33 123 34Q109 34 103 49Q98 60 104 79Z",STM,'stroke-width="2.5"')
+      +Ln("M101 68Q108 54 124 52Q140 54 149 68",STC,2.2);
+  case "back":
+    return P("M105 108Q124 103 143 108L151 157Q124 166 97 157Z",STD,'stroke-width="3"');
+  case "chest":
+    return P(chestD(k.fem),STM,'stroke-width="3.5"')
+      +P("M100 108Q124 128 146 108L141 119Q124 135 105 119Z",STD,'stroke-width="2.5"')
+      +Ln("M124 119V139",STC,2.4)
+      /* Small integrated kangaroo pocket */
+      +P("M105 140Q124 145 143 140L140 153Q124 158 108 153Z",STP,'stroke-width="2.5"')
+      +Ln("M111 145Q124 149 137 145",STC,1.8)
+      /* White Steam mark: connected arm and two ring details */
+      +P("M111 126L121 131L130 121L134 124L123 137L111 131Z","#ffffff",'stroke="none"')
+      +'<circle cx="133" cy="119" r="7" fill="#fff"/><circle cx="133" cy="119" r="4.2" fill="'+STD+'"/><circle cx="133" cy="119" r="2.5" fill="#fff"/>'
+      +'<circle cx="119" cy="137" r="5.5" fill="#fff"/><circle cx="119" cy="137" r="3" fill="'+STD+'"/>'
+      +bustLines(k.fem);
+  case "waist":
+    return P(hemD(k.fem),STM,'stroke-width="3"')
+      +R(100,157,44,5,2,STC,'stroke="none"')
+      +Ln("M104 160H140",STD,2);
+  case "armN":case "armF":
+    return R(SX[p]-1,111,20,40,8,STM,'stroke-width="3"')
+      +Ln("M"+(SX[p]+1)+" 119V139",STP,2.2)
+      +R(SX[p]-2,145,22,9,3,STD,'stroke-width="2.5"')
+      +Ln("M"+(SX[p]-1)+" 148H"+(SX[p]+17),STC,2);
+  default:return ""}}}
+ITEMS.shirt.push({id:"steamhoodie",name:"Steam Hoodie",d:steamhd()});
 ITEMS.hat.push({id:"steamcap",name:"Steam cap",d:hat(function(){return P("M82 46Q82 18 120 18Q158 18 158 46Z",STM)+P("M118 43L174 43Q178 53 166 53L118 53Z",STD)+R(82,41,76,5,2,STD)+(window.HS_EMB.steam?embImg("steam",140,34,17):Dot(140,34,7.5,"#66c0f4")+Dot(140,34,3.2,"#1b2838")+Ln("M140 24V27M140 41V44M130 34H133M147 34H150","#66c0f4",2.4))+E(108,30,6,3.5,"rgba(255,255,255,.55)")})});
 /* ---------- 40 more hair styles ---------- */
 function bk(c){return P("M78 66Q70 24 124 22Q176 24 170 66Z",c)}
@@ -2222,7 +2249,7 @@ function charSVG(eq,o){
   var legF='<g data-p="legF"'+FAR+'>'+R(119,172,22,50,9,sk)+g("legF")+'<g data-p="footF" transform="'+FTF+'">'+E(136,226,17,10,sk)+g("footF")+'</g></g>';
   var legN='<g data-p="legN">'+R(101,172,22,50,9,sk)+g("legN")+'<g data-p="footN" transform="'+FTN+'">'+E(118,226,17,10,sk)+g("footN")+'</g></g>';
   var waist=P(waistD(k.fem),sk)+g("waist");
-  var chest=P(chestD(k.fem),sk)+bustLines(k.fem)+g("chest")+(o.tw?TWB(121,133,1.1):"")+(o.nt?nameTag(o.nt):"");
+  var chest=P(chestD(k.fem),sk)+bustLines(k.fem)+g("chest")+(o.tw?TWB(121,133,1.1):"");
   var armN='<g data-p="armN">'+R(100,112,18,40,8,sk)+E(109,156,9,9,sk)+g("armN")+'</g>';
   var f=k.fem,pink='stroke="none" opacity=".35"';
   var fc=FACES[f?"f":"m"][o.face||0].d(),eyes=fc[0];
@@ -2374,12 +2401,11 @@ function cleanAv(a){if(!a||typeof a!=="object")return null;
   if(["board","pad","horse","hover","saucer","donkey","bull","unicorn","carpet","dragon","dirtbike","car","rocket","buggy","brahmin","firework","pickup"].indexOf(a.m)>-1)o.m=a.m;
   REQSL.forEach(function(sl){if(!o.e[sl])o.e[sl]=AVD.e[sl]});
   if(a.tw)o.tw=1;
-  if(typeof a.nt==="string"){var nt=a.nt.replace(/[<>&"\u0000-\u001f]/g,"").trim().slice(0,12);if(nt)o.nt=nt}
   if(typeof a.co==="string"&&CP.test(a.co))o.co=a.co;
   if(typeof a.cm==="string"&&CP.test(a.cm)){o.cm=a.cm;o.m=null}
   if(HSA.PETS.some(function(x){return x.id===a.p})){o.p=a.p;o.pc=clampI(a.pc,HSA.PETC.length-1)}
   return o}
-function avSVG(a,extra){a=cleanAv(a)||cleanAv(AVD);var o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:a.f,mount:a.m,facing:1,tw:a.tw?1:0,nt:a.nt||"",co:a.co&&!PULLED[a.co]?CURL+a.co:null,cm:a.cm&&!PULLED[a.cm]?CURL+a.cm:null};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
+function avSVG(a,extra){a=cleanAv(a)||cleanAv(AVD);var o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:a.f,mount:a.m,facing:1,tw:a.tw?1:0,co:a.co&&!PULLED[a.co]?CURL+a.co:null,cm:a.cm&&!PULLED[a.cm]?CURL+a.cm:null};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
 function anonSVG(n,extra){var a=HSA.ANONLOOK[clampI(n,4)],o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:0,mount:null,facing:1};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
 function anonBadge(n){return "<span class=\"av\">"+anonSVG(n,{vb:"56 -30 136 160"})+"</span>"}
 function showAv(){return !S.room||S.room.show_avatars!==false}
@@ -2464,7 +2490,7 @@ S.admin=false;S.ms=null;S.cbans=[];S.lvn=[];S.stand=null;S.unl=[];S.comm=null;S.
    Example:  "hat:crown":5, "pet:dragon":10, "mount:horse":3 */
 var UNLOCK_AT={"hair:neonstreak":2,"hair:comet":3,"hat:helmet":2,"hat:antenna":3,"face:visor":2,"face:cybereye":3,"shirt:circuit":2,"shirt:astro":3,"coat:nebula":2,"coat:mech":3,"necklace:core":2,"necklace:halo":3,"watch:holo":2,"watch:gauntlet":3,"pants:neonlegs":2,"pants:cargo":3,"shoes:moon":2,"shoes:jet":3,"mount:hover":4,"mount:saucer":5,"hair:shaggy":4,"hair:sidebraid":5,"hat:cowboy":4,"hat:bowler":5,"face:bandana":4,"face:eyepatch":5,"shirt:plaid":4,"shirt:vest":5,"coat:poncho":4,"coat:duster":5,"necklace:neckerchief":4,"necklace:badge":5,"watch:pocketwatch":4,"watch:cuff":5,"pants:chaps":4,"pants:cowhide":5,"shoes:cowboyboot":4,"shoes:spurboot":5,"pet:fox":2,"pet:hamster":2,"pet:owl":3,"pet:penguin":3,"pet:turtle":4,"pet:dragon":8,"pet:alien":4,"pet:robot":5,"mount:donkey":6,"mount:dragon":10,"hair:uspatriot":10,"hair:usfire":11,"hat:ustop":10,"hat:uscap":11,"face:usface":10,"face:usshades":11,"shirt:usflag":10,"shirt:usfire":11,"coat:usbomber":10,"coat:ussam":11,"necklace:usmedal":10,"necklace:usbeads":11,"necklace:cross":3,"watch:usband":10,"watch:uscuff":11,"watch:vaultterm":10,"pants:usstripe":10,"pants:usjeans":11,"shoes:usred":10,"shoes:ustops":11,"mount:firework":11,"mount:pickup":12,"pet:husky":3,"pet:gift":7,"pet:jack":6,"pet:corgi":4,"pet:dalmatian":5,"pet:siamese":3,"pet:tuxedo":4,"pet:lop":3,"hair:dreads":8,"hair:tufts":9,"hat:scraphelm":8,"hat:hardhat":9,"face:gasmask":8,"face:goggles":9,"shirt:jumpsuit":8,"shirt:rag":9,"coat:leather":8,"coat:scrap":9,"necklace:bottlecap":8,"necklace:dogtags":9,"watch:wristcomp":8,"watch:bandage":9,"pants:patched":8,"pants:bunkpants":9,"shoes:combat":8,"shoes:wrapped":9,"mount:dirtbike":6,"mount:car":5,"mount:rocket":7,"mount:buggy":11,"mount:brahmin":12,"mount:bull":7,"hair:waves":6,"hair:crownbraid":7,"hat:knighthelm":6,"hat:hood":7,"hat:elfears":7,"face:wizbeard":6,"face:runepaint":7,"shirt:tunic":6,"shirt:mage":7,"coat:armor":6,"coat:cloak":7,"necklace:amulet":6,"necklace:leaf":7,"watch:bracer":6,"watch:runebangle":7,"pants:greaves":6,"pants:magetrou":7,"shoes:elfboot":6,"shoes:sabaton":7,"mount:unicorn":8,"mount:carpet":9};
 function lockLv(sl,id){return UNLOCK_AT[sl+":"+id]||1}
-var PERK={"shirt:twitch":"twitch","hat:steamcap":"steam"};
+var PERK={"shirt:twitch":"twitch","hat:steamcap":"steam","shirt:steamhoodie":"steam"};
 function hasTwitch(){var u=S.user;if(!u||S.guest)return false;var ids=u.identities||[],pv=(u.app_metadata&&u.app_metadata.providers)||[];return ids.some(function(i){return i.provider==="twitch"})||pv.indexOf("twitch")>-1}
 function hasSteam(){return window.HS_STEAM===true||ls("hs_steam")==="1"}
 function perkOk(k){return k==="twitch"?hasTwitch():k==="steam"?hasSteam():true}
@@ -2601,11 +2627,8 @@ function charView(){
   else if(t==="pet"){g="<button class=\"cchip none"+(!a.p?" on":"")+"\" data-a=\"cpet\" data-id=\"\">No pet</button>"+HSA.PETS.map(function(pt){return "<button class=\"cchip"+(a.p===pt.id?" on":"")+(S.pv&&S.pv.p===pt.id?" pv":"")+(isLocked("pet",pt.id)?" locked":"")+"\" data-a=\"cpet\" data-id=\""+pt.id+"\""+(isLocked("pet",pt.id)?" aria-disabled=\"true\"":"")+">"+(isNew("pet",pt.id)?ndot("nd-i"):"")+"<span class=\"pet pth\">"+HSA.petSVG(pt.id,a.p===pt.id?a.pc:pt.c,"walk")+"</span>"+pt.name+lockTag("pet",pt.id)+"</button>"}).join("")}
   else if(t==="mount"){g="<button class=\"cchip none"+(!a.m?" on":"")+"\" data-a=\"cmount\" data-id=\"\">None</button>"+[["stand","Standing"],["sit","Riding"],["ride","Sitting (covers the legs)"]].map(function(gr){return "<h3 style=\"grid-column:1/-1;margin:8px 0 0\">"+gr[1]+"</h3>"+HSA.MOUNTS.filter(function(m){return m.t===gr[0]}).map(function(m){return "<button class=\"cchip"+(a.m===m.id?" on":"")+(S.pv&&S.pv.m===m.id?" pv":"")+(isLocked("mount",m.id)?" locked":"")+"\" data-a=\"cmount\" data-id=\""+m.id+"\""+(isLocked("mount",m.id)?" aria-disabled=\"true\"":"")+">"+(isNew("mount",m.id)?ndot("nd-i"):"")+avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:a.e,m:m.id})+m.name+lockTag("mount",m.id)+"</button>"}).join("")}).join("")}
   else if(t==="custom"){g=""}
-  else{g=(REQSL.indexOf(t)>-1?"":"<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>")+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+(isNew(t,it.id)?ndot("nd-i"):"")+thumb(e,{vb:CVB[t]})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
+  else{g=(REQSL.indexOf(t)>-1?"":"<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>")+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+(isNew(t,it.id)?ndot("nd-i"):"")+thumb(e,{vb:(t==="shirt"&&it.id==="steamhoodie"?"58 -8 132 190":CVB[t])})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
   h+=(t==="custom"?custPanel():"<div class=\"cgrid\">"+g+"</div>");
-  var tagName=ntName();
-  h+="<div class=\"box\"><div class=\"row\"><b style=\"flex:1\">\u201cHello, my name is\u201d tag</b><button data-a=\"cnt\" aria-pressed=\""+(a.nt?"true":"false")+"\" class=\""+(a.nt?"on":"")+"\">"+(a.nt?"On":"Off")+"</button></div><p class=\"mut\">Wear a name tag on your shirt"+(tagName?" that says <b>"+esc(tagName)+"</b>":"")+". It shows wherever your character does.</p></div>";
-  h+=titleBox();
   h+="<p class=\"mut\">"+(S.guest?"Saved on this device. Log in to keep your character on every device.":"Saved to your account.")+" Your character appears next to your name on cards you send, unless you send them anonymously.</p>";
   return h}
 /* walking preview: a 3/4 view walk, far limbs behind and darker, feet flat, body leans into the step */
