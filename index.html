@@ -192,7 +192,7 @@ body.pop .play{aspect-ratio:3/2}
 .stage{position:relative;isolation:isolate;background:radial-gradient(ellipse 75% 60% at 50% -5%,rgba(255,255,255,.2),transparent 65%),radial-gradient(circle at 0% 55%,color-mix(in srgb,var(--ac) 42%,transparent),transparent 48%),radial-gradient(circle at 100% 55%,color-mix(in srgb,var(--tl) 26%,transparent),transparent 48%),radial-gradient(circle,rgba(255,255,255,.09) 1px,transparent 1.6px) 0 0/22px 22px,linear-gradient(180deg,#232f66 0%,#141c46 52%,#0a0d24 100%);border:2px solid var(--tl);border-radius:22px;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac),0 0 30px rgba(212,21,46,.35);display:flex;align-items:center;justify-content:center;padding:34px 14px 26px;text-align:center;min-height:200px}
 .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.4));border-radius:0 0 20px 20px;pointer-events:none;z-index:0}
 .stage>span{position:relative;z-index:1}
-.stage::before{content:"ON AIR";position:absolute;top:10px;left:12px;background:var(--ac);color:#fff;font:700 .8rem "Pixelify Sans",system-ui,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:99px}
+.stage::before{content:"ON AIR" attr(data-m);white-space:pre;position:absolute;top:10px;left:12px;background:var(--ac);color:#fff;font:700 .8rem "Pixelify Sans",system-ui,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:99px}
 .stage .play{width:100%;max-width:448px;position:relative;z-index:1}
 body.pop{background:#0b0b10;overflow:hidden}
 body.pop main{padding:12px}
@@ -519,12 +519,14 @@ svg.run [data-p=mwater]{animation-duration:.8s}
 .rc-show .stage{position:relative;width:100%;height:100%;background:none;border:0;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center}
 .rc-show .stage::before{display:none}
 .rc-show .bigch{animation:none;position:absolute;left:0;bottom:0;height:56%}
+.rcs{display:none;position:absolute;left:0;right:0;bottom:7%;justify-content:center;z-index:6}.rc.s-end .rcs{display:flex}.rcs button{font-size:1rem;padding:10px 18px}
 .rc-end{display:none;padding:1em 6%;font-size:1.1em;opacity:.95}
 .rc.s-end .rc-end{display:block}
 .rc.s-show .rc-top{min-height:18%}
 .abn{background:#f2c230;color:#1a1a1a;padding:8px 12px;text-align:center;border-radius:8px;margin:6px 0;font-weight:700}
 .repm{position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .repb{background:var(--card,#1b1e2e);color:var(--ink,#fff);border:1px solid #8884;border-radius:14px;padding:16px;width:min(420px,100%);display:flex;flex-direction:column;gap:10px}
+.dlg{text-align:center;gap:12px}.dlg b{font-size:1.15rem}.dlg p{margin:0}.dlg button{padding:11px}.dlg button.danger{border-color:#d62828;color:#ff8a80}.dlgi{width:54px;height:54px;margin:0 auto;border-radius:50%;background:#e8b94a22;box-shadow:0 0 16px #e8b94a33;display:flex;align-items:center;justify-content:center}
 .repb label{display:flex;flex-direction:column;gap:4px;font-size:.9em}
 .adq{border-left:3px solid #8886;margin:6px 0;padding:6px 10px;white-space:pre-wrap;word-break:break-word}
 .adi{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.adi img{max-width:110px;max-height:110px;background:#8883;border-radius:8px}
@@ -610,7 +612,7 @@ var SAVE=(function(){
   function setBackend(b){be=b&&typeof b.load==="function"&&typeof b.save==="function"?b:null;return be?sync():0}
   return {note:note,exportAll:exportAll,importAll:importAll,sync:sync,setBackend:setBackend,rule:rule}})();
 var ACH=[["speak_up","Speak Up","Submit 10 cards","Mic Check","sent",10],["ovation","Standing Ovation","Get applause on a card you submitted","Crowd Pleaser","applause",1],["fresh","Fresh Look","Customize your character","Style Icon"],["hotseat","In The Hot Seat","Answer 50 submitted cards","Unshakable","answered",50],["ice","Break the Ice","Answer 50 Ice Breaker cards","Chill Host","ice",50],["party","Party Crashers","Join 5 games","Life of the Party","joined",5],["rising","Rising Star","Reach rank 5","Next Big Thing","level",5],["pet","Pet Parent","Equip a pet","Animal Whisperer"],["artist","Artist","Send a card with a drawing","Doodle Master"],["full","Full House","Have 10 players in your room at once","Packed House"]];
-var TITLES=[[1,"Newcomer"],[2,"Curious Mind"],[3,"Regular"],[4,"Chatterbox"],[5,"Up and Comer"],[6,"Question Slinger"],[7,"Crowd Favorite"],[8,"Spotlight Seeker"],[9,"Fan Favorite"],[10,"Headliner"],[12,"Legend"],[15,"Hall of Famer"],[20,"Living Legend"]];
+var TITLES=[[1,"Newcomer"],[2,"Curious Mind"],[3,"Regular"],[4,"Chatterbox"],[5,"Up and Comer"],[6,"Question Slinger"],[7,"Crowd Favorite"],[8,"Spotlight Seeker"],[9,"Fan Favorite"],[10,"Headliner"],[12,"Legend"],[15,"Hall of Famer"],[20,"Top Billing"],[30,"Living Legend"],[50,"Immortal"]];
 function achGot(k){return !!(S.ach&&S.ach.got&&S.ach.got.some(function(g){return g.k===k}))}
 function achTrophy(on){return "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\""+(on?"#e8b94a":"#6b7480")+"\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3\"/></svg>"}
 function achView(){if(S.guest)return "<div class=\"box\"><b>Achievements</b><p class=\"mut\">Log in to earn achievements and titles.</p></div>";var st=(S.ach&&S.ach.stats)||{},n=ACH.filter(function(a){return achGot(a[0])}).length;
@@ -713,7 +715,7 @@ function banBox(){var b=S.bans||[];if(!b.length)return "";return "<div class=\"b
 function modBox(){return '<div class="box"><b>Invite a moderator</b><p class="mut">Makes a private link that works once and expires in 24 hours. Whoever opens it joins as a moderator.</p>'+(S.modLink?'<div class="row"><input readonly aria-label="Moderator invite link" value="'+esc(S.modLink)+'"><button class="pri" data-a="copy">Copy link</button></div>':'')+'<div class="row"><button data-a="mkmod" class="'+(S.modLink?'':'pri')+'">'+(S.modLink?'Make another link':'Create moderator invite link')+'</button><button data-a="rvmod">Cancel unused links</button></div></div>'}
 function eyeBtn(){var on=!!S.codeShow;return "<button class=\"eyeb\" data-a=\"codeeye\" aria-pressed=\""+on+"\" aria-label=\""+(on?"Hide room code":"Show room code")+"\" title=\""+(on?"Hide room code":"Show room code")+"\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>"+(on?"":"<path d=\"M3 3l18 18\"/>")+"</svg></button>"}
 function codeTxt(c){return S.codeShow?esc(c):"\u2022\u2022\u2022\u2022\u2022"}
-function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"codewrap\"><div class=\"code\">"+codeTxt(r.code)+"</div>"+eyeBtn()+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly type=\""+(S.codeShow?"text":"password")+"\" aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div>"+(isHost()?modeBox()+emoteBox():"")+modBox()+"<div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div><div class=\"row\"><button data-a=\"set\" data-id=\"room\">Room settings</button></div>"+banBox()+"<h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
+function lobby(){var r=S.room,u=base()+"#join-"+r.code;return "<h2>Invite players</h2><div class=\"box\" style=\"text-align:center\"><div class=\"mut\">Room code</div><div class=\"codewrap\"><div class=\"code\">"+codeTxt(r.code)+"</div>"+eyeBtn()+"</div><div class=\"row\" style=\"justify-content:center\"><input readonly type=\""+(S.codeShow?"text":"password")+"\" aria-label=\"Invite link\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\">Copy invite link</button></div><p class=\"mut\">Everyone joins with the same link or code. You choose who moderates.</p></div>"+(isHost()?modeBox()+emoteBox():"")+"<div class=\"row\"><button data-a=\"set\" data-id=\"room\">Room settings</button></div>"+banBox()+"<h2>In the room ("+S.members.filter(function(m){return m.role!=="host"}).length+")</h2><div class=\"box\">"+people()+"</div>"}
 var ART={tool:"pen",col:"#1d3b8b",sz:4,fill:false};
 S.art={f:"",b:""};S.artH={f:[""],b:[""]};S.artR={f:[],b:[]};S.artR={f:[],b:[]};S.aside="f";
 var AIC={
@@ -824,7 +826,7 @@ h+=sl.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+ansLine(c)+
 if(n>sz)h+="<div class=\"row\" style=\"justify-content:space-between\"><button data-a=\"dpg\" data-id=\"-1\""+(S.dpg<=0?" disabled":"")+">Previous</button><span class=\"mut\">Newest first · "+(a+1)+"–"+Math.min(a+sz,n)+" of "+n+"</span><button data-a=\"dpg\" data-id=\"1\""+(S.dpg>=pages-1?" disabled":"")+">Next</button></div>";
 return h+"</div>"}
 function mod(){var p=S.cards.filter(function(c){return c.status==="pending"}),f=S.cards.filter(function(c){return c.status==="filtered"}),d=S.cards.filter(function(c){return c.status==="done"||c.status==="rejected"||c.status==="removed"}).sort(function(a,b){return b.id-a.id});
-var h=reviewBox()+discardPile(d)+filterPanel()+cdBox();
+var r=S.room,h=(isHost()?"<div class=\"box\"><div class=\"row\"><b>Accepting questions</b><button data-a=\"subs\" aria-pressed=\""+r.submissions_open+"\" class=\""+(r.submissions_open?"on":"")+"\">"+(r.submissions_open?"On":"Paused")+"</button></div></div>"+modBox():"")+reviewBox()+discardPile(d)+filterPanel()+cdBox();
 h+="<details class=\"fl\" data-keep=\"copen\""+(S.copen?" open":"")+"><summary>Caught by filter ("+f.length+")</summary><div class=\"box\">"+(f.length?f.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+ansLine(c)+"<div class=\"mut\">Matched “"+esc(c.hit)+"” · "+esc(c.sender_name)+"</div></div><div class=\"row\"><button data-a=\"restore\" data-id=\""+c.id+"\">Restore</button><button data-a=\"discard\" data-id=\""+c.id+"\">Discard</button></div></div>"}).join(""):"<span class=\"mut\">Nothing caught yet.</span>")+"</div></details>";
 h+="<details class=\"fl\" data-keep=\"popen\""+(S.popen?" open":"")+"><summary>All waiting cards ("+p.length+")</summary><div class=\"box\">"+(p.length?p.map(function(c){return "<div class=\"item\"><div>"+esc(c.body)+ansLine(c)+"<div class=\"mut\">"+sender(c)+" · "+esc(c.src)+(c.anon&&!S.rev[c.id]?" · <button data-a=\"who\" data-id=\""+c.id+"\">Reveal sender</button>":"")+"</div></div><div class=\"row\"><button data-a=\"rm\" data-id=\""+c.id+"\">Remove</button>"+(c.src==="twitch"?"":"<button data-a=\"ban\" data-id=\""+c.sender_user+"\">Ban sender</button>")+"</div></div>"}).join(""):"<span class=\"mut\">The pile is empty. New cards show up here as they arrive.</span>")+"</div></details>";
 return h}
@@ -879,12 +881,13 @@ function liveCtl(live){var ice="<button class=\"icebtn\" data-a=\"icebreak\">"+I
   if(!live)return "<div class=\"row\" style=\"justify-content:center;margin-top:12px\">"+ice+"</div>";
   return "<div class=\"row\" style=\"justify-content:center;margin-top:12px\"><button class=\"clapbtn\" data-a=\"clap\" data-id=\""+live.id+"\" aria-label=\"Great question! Play applause and give bonus XP\" title=\"Great question! Applause and bonus XP\">"+clapIcon(34)+"</button>"+ice+"<button data-a=\"clear\">Clear from stream</button></div><p class=\"mut\" style=\"text-align:center;margin-top:6px\">The clapping hands button plays applause and confetti on stream and gives the asker bonus XP.</p>"}
 function overlay(){var live=S.cards.filter(function(c){return c.status==="revealed"})[0],pl=player(),bottom=!!S.plBottom;
-  var body="<h2>Stream</h2>"+streamCtl()+"<div class=\"row\"><button data-a=\"pop\">Pop out stream window</button><button data-a=\"set\" data-id=\"obs\">OBS link</button><button data-a=\"mpos\">Move music player "+(bottom?"to the top":"to the bottom")+"</button></div><h2>Preview</h2><p class=\"mut\">This is what viewers see. Only cards you turn over appear here.</p>"+stage(live)+liveCtl(live)+modeCtl(live)+pollCtl(live);
+  var body="<h2>Stream</h2>"+streamCtl()+"<div class=\"row\"><button data-a=\"pop\">Pop out stream window</button><button data-a=\"set\" data-id=\"obs\">OBS link</button><button data-a=\"mpos\">Move music player "+(bottom?"to the top":"to the bottom")+"</button></div><h2>Preview</h2><p class=\"mut\">This is what viewers see. Only cards you turn over appear here.</p>"+stage(live)+liveCtl(live)+modeCtl(live)+((S.room.mode||"hotseat")==="wyr"?pollCtl(live):"");
   return bottom?body+pl:pl+body}
 function obsSet(){var u=streamUrl();return "<div class=\"box\"><b>OBS link</b><p class=\"mut\">Add this as a Browser Source in OBS (try 480 × 320). It stays hidden here. Press the button to copy it.</p><div class=\"row\"><input type=\"password\" readonly autocomplete=\"off\" data-lpignore=\"true\" aria-label=\"OBS link, hidden\" style=\"background:#000;color:#fff;letter-spacing:.2em\" value=\""+esc(u)+"\"><button class=\"pri\" data-a=\"copy\""+(u?"":" disabled")+">Copy OBS link</button></div><p class=\"mut\">Keep this link private. Anyone who has it can see what is on stream.</p><div class=\"row\"><button data-a=\"gstart\" data-id=\"obs\">Start the OBS guide</button></div></div>"}
 function artOK(u){return typeof u==="string"&&u.length<60000&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(u)}
 function artHtml(f,b,flip){return (artOK(f)?"<img class=\"art\" alt=\"\" src=\""+f+"\">":"")+(flip&&artOK(b)?"<div class=\"bk\"><img alt=\"\" src=\""+b+"\"></div>":"")}
-function stage(c){return "<div class=\"stage\">"+(S.room&&S.room.poll?pollHtml(S.room.poll,-1,false):c?"<div"+flipAttr(c.f,c.k,c.tilt,!showAv(),S.room&&S.room.flipped===c.id&&c.answer)+"><span class=\"ct\">"+esc(S.room&&S.room.flipped===c.id&&c.answer?c.answer:c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":byLine(c.sender_name,c.title))+"</div>"+cardBadge(c.avatar,c.anon,c.anon_av)+artHtml(c.art_f,c.art_b,true)+"</div>"+((isHost()&&!S.guest&&S.theme.hostav!==false)?hostPop(S.av,c.display_body,c.f,c.k,"s"+c.id):""):"<span>Waiting for the next card…</span>")+(S.room&&S.room.round?roundHtml(S.room.round.end,S.room.round.n,0):(!(S.room&&S.room.poll)&&c&&S.room&&S.room.timer&&S.room.timer.card===c.id?tmrHtml(S.room.timer.end,0):""))+"</div>"}
+function modeLbl(){var m=S.room&&S.room.mode||"hotseat";return {hotseat:"Hot Seat",wyr:"Would You Rather",speed:"Speed Round",trivia:"Trivia"}[m]||"Hot Seat"}
+function stage(c){return "<div class=\"stage\" data-m=\"  ·  "+modeLbl()+"\">"+(S.room&&S.room.poll?pollHtml(S.room.poll,-1,false):c?"<div"+flipAttr(c.f,c.k,c.tilt,!showAv(),S.room&&S.room.flipped===c.id&&c.answer)+"><span class=\"ct\">"+esc(S.room&&S.room.flipped===c.id&&c.answer?c.answer:c.display_body)+"</span><div class=\"by\">Asked by "+(c.anon?"Anonymous":byLine(c.sender_name,c.title))+"</div>"+cardBadge(c.avatar,c.anon,c.anon_av)+artHtml(c.art_f,c.art_b,true)+"</div>"+((isHost()&&!S.guest&&S.theme.hostav!==false)?hostPop(S.av,c.display_body,c.f,c.k,"s"+c.id):""):"<span>Waiting for the next card…</span>")+(S.room&&S.room.round?roundHtml(S.room.round.end,S.room.round.n,0):(!(S.room&&S.room.poll)&&c&&S.room&&S.room.timer&&S.room.timer.card===c.id?tmrHtml(S.room.timer.end,0):""))+"</div>"}
 function popAge(key){if(!S.hp||S.hp.k!==key)S.hp={k:key,t:Date.now()};return Date.now()-S.hp.t}
 function hostPop(av,text,f,k,key){var a=cleanAv(av);if(!a)return "";var el=popAge(key);if(el>=4200)return "";return "<div class=\"hpclip\" aria-hidden=\"true\"><div class=\"hostpop\" style=\"animation-delay:-"+el+"ms\">"+avSVG(a,{mount:null,cm:null,vb:"40 -34 170 284"})+"<div"+cardAttrs(f,k,-3,true).replace('class="play','class="play mini hpc')+"><span class=\"ct\">"+esc(String(text||""))+"</span></div><i class=\"hph l\" style=\"background:"+HSA.SKINS[a.s|0||0]+"\"></i><i class=\"hph r\" style=\"background:"+HSA.SKINS[a.s|0||0]+"\"></i></div></div>"}
 function streamView(){var c=S.shown;return (S.needSound?"<button class=\"snd\" data-a=\"snd\">\uD83D\uDD0A Click once to turn sound on</button>":"")+"<div class=\"stage\">"+(c&&c.poll?pollHtml(c.poll,-1,false):c&&c.text?"<div"+flipAttr(c.f,c.k,c.r,!(c.av||c.aa!=null),c.flip&&c.ans)+"><span class=\"ct\">"+esc(c.flip&&c.ans?c.ans:c.text)+"</span><div class=\"by\">Asked by "+(c.sender?byLine(c.sender,c.title):"Anonymous")+"</div>"+cardBadge(c.av,c.aa!=null,c.aa)+artHtml(c.af,c.ab,true)+"</div>"+bigChar(c.av)+hostPop(c.hav,c.text,c.f,c.k,"v"+c.id)+(c.tend&&!c.rend?tmrHtml(c.tend,S.skew||0):""):"")+(c&&c.rend?roundHtml(c.rend,c.rn,S.skew||0):"")+"</div>"}
@@ -901,15 +904,15 @@ function inkView(){
 var GUIDES={
  tour:{host:1,t:"Host tour",d:"Your room, moderators, filters and the stream tab.",steps:[
   {t:"Room code and invite",go:{view:"room"},b:"Your room has a <b>5-letter code</b> and an <b>invite link</b>. Anyone can join with either one. Press <b>Copy invite link</b> and drop it in your chat or Discord."},
-  {t:"Accepting questions",go:{view:"room"},b:"The <b>Accepting questions</b> switch stops new cards when you turn it off. The red <b>LIVE</b> light at the top means cards are being accepted. A grey dot means paused."},
+  {t:"Accepting questions",go:{view:"mod"},b:"At the top of the <b>Moderate</b> tab, the <b>Accepting questions</b> switch stops new cards when you turn it off. The red <b>LIVE</b> light at the top means cards are being accepted. A grey dot means paused."},
   {t:"Time between cards",go:{set:"room"},b:"Each player can send <b>one card every 30 seconds</b> so the pile stays readable. In <b>Settings → Room</b> (or at the bottom of the <b>Moderate</b> tab) you can change it from 0 to 600 seconds. You and your moderators are never limited."},
   {t:"Who can join",go:{set:"room"},b:"<b>Require login</b> keeps guests out, so everyone has to log in first. Turn it on after harassment, because a ban follows an account but not a guest. The same page lets you turn drawing on cards and avatars on cards on or off."},
-  {t:"Promote a moderator",go:{view:"room"},b:"Scroll to <b>In the room</b> and press <b>Moderator</b> beside someone's name. <b>Also plays</b> lets them send cards too. Or press <b>Create moderator invite link</b> to send a private link that makes whoever opens it a moderator."},
+  {t:"Promote a moderator",go:{view:"room"},b:"Scroll to <b>In the room</b> and press <b>Moderator</b> beside someone's name. <b>Also plays</b> lets them send cards too. Or open the <b>Moderate</b> tab and press <b>Create moderator invite link</b> to send a private link that makes whoever opens it a moderator."},
   {t:"Showing cards",go:{view:"overlay"},b:"On the <b>Stream</b> tab, <b>Show next card</b> puts a random card on stream right away, so you get surprised too. Want to read it first? The <b>Moderate</b> tab shows the next card and lets you remove it. When a card is in <b>preview</b>, press <b>Reject</b> to drop it or <b>Turn over for everyone</b> to show it."},
   {t:"Banned vs censored words",go:{view:"mod"},b:"Open <b>Word filters</b>. A <b>banned word</b> keeps the whole card off the pile, and it waits under <b>Caught by filter</b> where you can restore it. A <b>censored word</b> lets the card through with the word masked, like b***h. Moderators still see the original."},
   {t:"Remove vs ban",go:{view:"mod"},b:"<b>Remove</b> only takes one card out. <b>Ban</b> also stops that person from rejoining while they use the same account. Guests can come back as a new guest, so turn on Require login if that happens."},
   {t:"Applause and the Stream tab",go:{view:"overlay"},b:"This shows what viewers see. When someone asks a really good question, press the <b>clapping hands</b> button to play applause and confetti and give them bonus XP. <b>Pop out stream window</b> opens a clean window you can capture. The music player at the top plays songs from this page, so pause it if you use your own music."},
-  {t:"Ending the room",go:{view:"room"},b:"When you are done, press <b>End room &amp; show recap</b> at the bottom. Everyone sees a recap with awards and the best cards. <b>Leave without recap</b> closes quietly. If you close the page for 30 minutes the room closes by itself."}]},
+  {t:"Ending the room",go:{view:"room"},b:"When you are done, press <b>Stream recap, close room</b> at the bottom. Everyone sees a recap with awards and the best cards. <b>Close room</b> closes quietly, and offers the recap first if you change your mind. If you close the page for 30 minutes the room closes by itself."}]},
  obs:{host:1,t:"OBS setup",d:"Put the card on your stream as a Browser Source.",steps:[
   {t:"Copy your OBS link",go:{set:"obs"},b:"In <b>Settings → OBS</b>, press <b>Copy OBS link</b>. The link stays hidden on screen. Keep it private, because anyone with it can see what's on stream."},
   {t:"Add a Browser Source",go:{set:"obs"},b:"In OBS, press <b>+</b> under <b>Sources</b>, choose <b>Browser</b>, and name it Hot Seat. Paste the link into <b>URL</b>."},
@@ -992,7 +995,7 @@ function renderBase(force){
   $("#nav").className=S.room.submissions_open?"live":"paused";
   $("#nav").innerHTML=VIEWS.filter(function(v){return al.indexOf(v[0])>-1}).map(function(v){var pn=v[0]==="mod"?S.cards.filter(function(c){return c.status==="pending"}).length:0,fn=v[0]==="mod"?S.cards.filter(function(c){return c.status==="filtered"}).length:0;return "<button data-v=\""+v[0]+"\" class=\""+(S.view===v[0]?"on":"")+"\">"+v[1]+(pn?"<span class=\"n\" aria-label=\""+pn+" pending\">"+pn+"</span>":"")+(fn?"<span class=\"n fl\" aria-label=\""+fn+" caught by the filter\" title=\"Caught by filter\">"+fn+"</span>":"")+"</button>"}).join("");
   var fn={room:lobby,mod:mod,overlay:overlay,viewer:viewer}[S.view];
-  $("#app").innerHTML=acctBar()+fn()+"<p class=\"mut\" style=\"margin-top:28px\">Room "+(isHost()?codeTxt(S.room.code):esc(S.room.code))+" · "+(isHost()?"<button class=\"pri\" data-a=\"endroom\">End room &amp; show recap</button> <button data-a=\"leave\">Leave without recap</button>":"<button data-a=\"leave\">Leave room</button>")+" · <button data-a=\"legal\" data-id=\"rules\">Rules</button> <button data-a=\"legal\" data-id=\"privacy\">Privacy</button> <button data-a=\"contact\">Contact us</button></p>";
+  $("#app").innerHTML=acctBar()+fn()+"<p class=\"mut\" style=\"margin-top:28px\">Room "+(isHost()?codeTxt(S.room.code):esc(S.room.code))+" · "+(isHost()?"<button data-a=\"closeroom\">Close room</button> <button class=\"pri\" data-a=\"endroom\">Stream recap, close room</button>":"<button data-a=\"leave\">Leave room</button>")+" · <button data-a=\"legal\" data-id=\"rules\">Rules</button> <button data-a=\"legal\" data-id=\"privacy\">Privacy</button> <button data-a=\"contact\">Contact us</button></p>";
   fit();if(document.fonts)document.fonts.ready.then(fit);
 }
 
@@ -1046,6 +1049,14 @@ function hbStop(){clearInterval(S.hb);S.hb=null}
 function hbPing(){if(S.room&&isHost()&&sb)sb.rpc("host_ping",{p_room:S.room.id})}
 function hbStart(){hbStop();if(!isHost())return;hbPing();S.hb=setInterval(hbPing,60000)}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)hbPing()});
+function dlg(o){var old=document.getElementById("dlgm");if(old)old.remove();var d=document.createElement("div");d.id="dlgm";d.className="repm";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","dlgT");
+  d.innerHTML="<div class=\"repb dlg\"><div class=\"dlgi\" aria-hidden=\"true\">"+(o.icon||"")+"</div><b id=\"dlgT\">"+esc(o.title)+"</b><p class=\"mut\">"+esc(o.body)+"</p>"+o.btns.map(function(b,i){return "<button data-i=\""+i+"\" class=\""+(b.cls||"")+"\">"+esc(b.t)+"</button>"}).join("")+"</div>";
+  d.addEventListener("click",function(e){var t=e.target.closest("button[data-i]");if(t){var f=o.btns[+t.dataset.i].fn;d.remove();if(f)f();return}if(e.target===d)d.remove()});
+  document.body.appendChild(d);var f1=d.querySelector("button");if(f1)f1.focus()}
+var DOORIC="<svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#e8b94a\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 3h5v18h-5M10 17l-5-5 5-5M5 12h10\"/></svg>";
+function recapAsk(){dlg({icon:DOORIC,title:"Show the stream recap?",body:"Everyone sees the awards and the best cards, then the room closes about a minute later. Nobody new can join.",btns:[{t:"Yes, show the recap and close the room",cls:"pri",fn:doEndRoom},{t:"No, keep playing"}]})}
+async function doEndRoom(){if(!S.room||!isHost())return;var r=await rpc("end_room",{p_room:S.room.id});if(r.ok){S.setOpen=false;render(true);startRecap(r.data)}}
+function closeAsk(){dlg({icon:DOORIC,title:"Close the room?",body:"You will leave the room, and it closes by itself 30 minutes later. Its cards are deleted. Want to show the stream recap first?",btns:[{t:"Yes, close the room",cls:"danger",fn:function(){leaveRoom("")}},{t:"No, keep it open"},{t:"Stream recap, close room",cls:"pri",fn:recapAsk}]})}
 function leaveRoom(msg){hbStop();muStop();MU.did=false;MU.blocked=false;twStop(true);S.setOpen=false;S.modLink="";ls("hs_room",null);if(S.ch){sb.removeChannel(S.ch);S.ch=null}S.rtFor=null;S.room=null;S.stand=null;S.members=[];S.cards=[];S.filters=[];S.bans=[];S.token=null;S.sig="";S.screen="start";S.err=msg||"";render(true)}
 
 /* ---------- applause ---------- */
@@ -1352,7 +1363,9 @@ async function act(a,id,b){
   case "ckick":{if(!confirm("Kick "+(b.dataset.n||"this player")+" from your rooms?"))return;r=await rpc("community_kick",{p_user:id});if(r.ok){toast("Kicked");loadComm()}return}
   case "cban":{var cr=prompt("Ban "+(b.dataset.n||"this player")+" from your community? Reason (optional):","");if(cr===null)return;r=await rpc("community_ban",{p_user:id,p_reason:cr||null});if(r.ok){toast("Banned");loadComm()}return}
   case "cunban":{r=await rpc("community_unban",{p_user:id});if(r.ok){toast("Unbanned");loadComm()}return}
-  case "endroom":{if(!confirm("End the room and play the recap? Nobody new can join, and the room closes after 1 minute."))return;r=await rpc("end_room",{p_room:rm});if(r.ok){S.setOpen=false;render(true);startRecap(r.data)}return}
+  case "rcshare":return rcShare();
+  case "endroom":return recapAsk();
+  case "closeroom":return closeAsk();
   case "acct":S.showLogin=!S.showLogin;return render(true);
   case "set":S.setOpen=true;S.showLogin=false;if(id&&stabs().some(function(x){return x[0]===id}))S.stab=id;if(S.stab==="community")loadComm();return render(true);
   case "sdone":S.setOpen=false;return render(true);
@@ -1453,7 +1466,7 @@ async function act(a,id,b){
   case "emdel":{if(!confirm("Delete this emote?"))return;r=await rpc("delete_emote",{p_id:id});if(r.ok){var pp=b.dataset.p||r.data;if(pp)try{await sb.storage.from("creations").remove([pp])}catch(e){}S.emT=0;S.emotes=(S.emotes||[]).filter(function(x){return x.id!==id});render(true)}return}
   case "savedl":saveDownload();return;
   case "saveup":{var sf=$("#savefile");if(sf)sf.click();return}
-  case "mode":await rpc("host_set_mode",{p_room:rm,p_mode:id});break;
+  case "mode":if(id!=="wyr"){if(S.room.poll)await rpc("host_end_poll",{p_room:rm});if(S.room.timer)await rpc("host_set_timer",{p_room:rm,p_secs:0})}await rpc("host_set_mode",{p_room:rm,p_mode:id});break;
   case "rstart":await rpc("host_start_round",{p_room:rm,p_secs:+id});break;
   case "rend":await rpc("host_end_round",{p_room:rm});break;
   case "flip":await rpc("host_flip_card",{p_room:rm});break;
@@ -2257,12 +2270,59 @@ function rcBack(){RC.timers.forEach(clearTimeout);RC.timers=[];var o=document.ge
 function rcT(f,sec){RC.timers.push(setTimeout(f,sec*RC.scale*1000))}
 function bigChar(av,stay){var a=cleanAv(av);return a?"<div class=\"bigch\" aria-hidden=\"true\">"+avSVG(a)+"</div>":""}
 function rcCard(c){return "<div"+cardAttrs(c.f,c.k,c.r,!(c.av||c.aa!=null))+"><span class=\"ct\">"+esc(c.text)+"</span><div class=\"by\">Asked by "+esc(c.sender||"Anonymous")+"</div>"+cardBadge(c.av,c.aa!=null,c.aa)+"</div>"+bigChar(c.av)}
+function xe(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+function wrapTxt(t,n,max){var w=String(t||"").replace(/\s+/g," ").trim().split(" "),L=[],c="";w.forEach(function(x){while(x.length>n){if(c){L.push(c);c=""}L.push(x.slice(0,n));x=x.slice(n)}if((c+" "+x).trim().length>n){L.push(c);c=x}else c=(c+" "+x).trim()});if(c)L.push(c);if(L.length>max){L=L.slice(0,max);L[max-1]=L[max-1].replace(/.{0,2}$/,"")+"…"}return L}
+async function inlImgs(o){var m=o.match(/<image [^>]*href="https?:[^"]+"[^>]*\/>/g)||[],cache={};
+  for(var i=0;i<m.length;i++){var tag=m[i],u=(tag.match(/href="([^"]+)"/)||[])[1];if(!u)continue;
+    if(cache[u]===undefined){try{var r=await fetch(u,{mode:"cors"});if(!r.ok)throw 0;var bl=await r.blob();cache[u]=await new Promise(function(res,rej){var f=new FileReader();f.onload=function(){res(f.result)};f.onerror=rej;f.readAsDataURL(bl)})}catch(e){cache[u]=null}}
+    o=o.split(tag).join(cache[u]?tag.replace(u,cache[u]):"")}
+  return o}
+function rcFig(av,cx,baseY,maxH,maxW,petH){var a=cleanAv(av)||cleanAv(AVD),sv=avSVG(a,{}),m=sv.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/),vw=m?+m[3]:170,vh=m?+m[4]:284,k=Math.min(maxH/vh,maxW/vw),w=Math.round(vw*k),h=Math.round(vh*k),o;
+  o=sv.replace("<svg ","<svg x=\""+Math.round(cx-w/2)+"\" y=\""+(baseY-h)+"\" width=\""+w+"\" height=\""+h+"\" preserveAspectRatio=\"xMidYMax meet\" ");
+  if(a.p){var ph=petH,pw=Math.round(ph*120/92);o+=HSA.petSVG(a.p,a.pc,"").replace("<svg ","<svg x=\""+Math.round(cx+w/2-pw*.25)+"\" y=\""+(baseY-ph)+"\" width=\""+pw+"\" height=\""+ph+"\" ")}
+  return o}
+async function rcImage(rc){var W=1080,H=1350,aw=(rc.awards||[]).slice().sort(function(a,b){return a.place-b.place}),cards=(rc.cards||[]).filter(function(c){return c.text}).slice(0,3);
+  var host=(S.members||[]).filter(function(m){return m.role==="host"})[0],hn=rc.host||(host&&host.name?host.name:(isHost()?S.acctName:"")||""),date=new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+  var o="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\""+W+"\" height=\""+H+"\" viewBox=\"0 0 "+W+" "+H+"\" font-family=\"system-ui,-apple-system,Segoe UI,Roboto,sans-serif\">"
+   +"<defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#232f66\"/><stop offset=\".55\" stop-color=\"#141c46\"/><stop offset=\"1\" stop-color=\"#0a0d24\"/></linearGradient><linearGradient id=\"gd\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f3cf6b\"/><stop offset=\"1\" stop-color=\"#b8862b\"/></linearGradient></defs>"
+   +"<rect width=\""+W+"\" height=\""+H+"\" fill=\"url(#bg)\"/><rect x=\"22\" y=\"22\" width=\""+(W-44)+"\" height=\""+(H-44)+"\" rx=\"34\" fill=\"none\" stroke=\"#e8b94a\" stroke-width=\"6\"/><rect x=\"40\" y=\"40\" width=\""+(W-80)+"\" height=\""+(H-80)+"\" rx=\"24\" fill=\"none\" stroke=\"#d4152e\" stroke-width=\"3\"/>"
+   +"<text x=\""+W/2+"\" y=\"150\" text-anchor=\"middle\" font-size=\"84\" font-weight=\"900\" letter-spacing=\"6\" fill=\"#fff\">STREAM RECAP</text>"
+   +"<text x=\""+W/2+"\" y=\"205\" text-anchor=\"middle\" font-size=\"34\" fill=\"#e8b94a\" font-weight=\"700\">"+xe((hn?hn+" · ":"")+date)+"</text>";
+  var hav=cleanAv(rc.hav)||(isHost()?cleanAv(S.av):null);
+  if(hav)o+=rcFig(hav,W/2-10,388,166,150,52);
+  // stats
+  [[(rc.asked||0)+"","questions answered",300],[(rc.players||0)+"","players",780]].forEach(function(b){o+="<text x=\""+b[2]+"\" y=\"300\" text-anchor=\"middle\" font-size=\"84\" font-weight=\"900\" fill=\"#fff\">"+xe(b[0])+"</text><text x=\""+b[2]+"\" y=\"340\" text-anchor=\"middle\" font-size=\"28\" fill=\"#b8c2ff\">"+b[1]+"</text>"});
+  // podium
+  if(aw.length){o+="<text x=\""+W/2+"\" y=\"430\" text-anchor=\"middle\" font-size=\"36\" font-weight=\"800\" letter-spacing=\"3\" fill=\"#e8b94a\">TONIGHT'S STANDOUTS</text>";
+    [[2,210,700,140],[1,540,670,180],[3,870,730,120]].forEach(function(sl){var w=aw.filter(function(x){return x.place===sl[0]})[0];if(!w)return;var a=cleanAv(w.av)||cleanAv(AVD),cx=sl[1],top=sl[2],bh=sl[3],ah=250,aw2=Math.round(ah*170/284);
+      o+=rcFig(a,cx-20,top+30,250,250,70);
+      o+="<rect x=\""+(cx-130)+"\" y=\""+(top+30)+"\" width=\"260\" height=\""+bh+"\" rx=\"16\" fill=\"url(#gd)\"/><text x=\""+cx+"\" y=\""+(top+30+58)+"\" text-anchor=\"middle\" font-size=\"56\" font-weight=\"900\" fill=\"#3a2a05\">"+sl[0]+"</text>"
+       +"<text x=\""+cx+"\" y=\""+(top+30+bh+40)+"\" text-anchor=\"middle\" font-size=\"32\" font-weight=\"800\" fill=\"#fff\">"+xe(String(w.name||"").slice(0,16))+"</text>"
+       +"<text x=\""+cx+"\" y=\""+(top+30+bh+76)+"\" text-anchor=\"middle\" font-size=\"25\" fill=\"#e8b94a\" font-weight=\"700\">"+xe(w.title)+"</text>"
+       +"<text x=\""+cx+"\" y=\""+(top+30+bh+106)+"\" text-anchor=\"middle\" font-size=\"21\" fill=\"#b8c2ff\">"+xe(String(w.line||"").slice(0,30))+"</text>"})}
+  // best questions
+  var cy=aw.length?1042:420;
+  if(cards.length){o+="<text x=\""+W/2+"\" y=\""+(cy-16)+"\" text-anchor=\"middle\" font-size=\"36\" font-weight=\"800\" letter-spacing=\"3\" fill=\"#e8b94a\">GREAT QUESTIONS</text>";
+    var cw=296,gap=24,x0=(W-(cards.length*cw+(cards.length-1)*gap))/2,chh=aw.length?215:520,ls=aw.length?28:30;
+    cards.forEach(function(c,i){var x=x0+i*(cw+gap),L=wrapTxt(c.text,22,aw.length?4:12);
+      o+="<g transform=\"rotate("+((i-1)*1.6)+" "+(x+cw/2)+" "+(cy+chh/2)+")\"><rect x=\""+x+"\" y=\""+cy+"\" width=\""+cw+"\" height=\""+chh+"\" rx=\"10\" fill=\"#fffdf5\"/><rect x=\""+x+"\" y=\""+(cy+44)+"\" width=\""+cw+"\" height=\"3\" fill=\"#d4152e\" opacity=\".7\"/>";
+      L.forEach(function(l,j){o+="<text x=\""+(x+18)+"\" y=\""+(cy+82+j*ls)+"\" font-size=\"22\" fill=\"#1c2733\" font-family=\"Georgia,serif\">"+xe(l)+"</text>"});
+      o+="<text x=\""+(x+cw-14)+"\" y=\""+(cy+chh-12)+"\" text-anchor=\"end\" font-size=\"18\" fill=\"#5d6b73\">"+xe(c.sender?"Asked by "+String(c.sender).slice(0,16):"Anonymous")+"</text></g>"})}
+  o+="<text x=\""+W/2+"\" y=\""+(H-62)+"\" text-anchor=\"middle\" font-size=\"32\" font-weight=\"900\" letter-spacing=\"5\" fill=\"#e8b94a\">HOT SEAT</text></svg>";
+  o=await inlImgs(o);var img=new Image(),u="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(o);
+  await new Promise(function(res,rej){img.onload=res;img.onerror=function(){rej(new Error("image"))};img.src=u});
+  var c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(img,0,0,W,H);return blobOf(c)}
+async function rcShare(){if(!RC.data||RC.imgBusy)return;RC.imgBusy=true;try{var b=await rcImage(RC.data);if(!b)throw 0;var f=null;try{f=new File([b],"hot-seat-recap.png",{type:"image/png"})}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Hot Seat stream recap"});return}catch(e){if(e&&e.name==="AbortError")return}}
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="hot-seat-recap.png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+  catch(e){toast("Couldn't make the recap image. Try again.")}finally{RC.imgBusy=false}}
 function startRecap(rc){if(RC.on||!rc)return;RC.on=true;RC.data=rc;
   var aw=(rc.awards||[]).slice().sort(function(a,b){return a.place-b.place}),cards=(rc.cards||[]).slice(0,10),el=document.createElement("div");el.className="rc s-intro";el.id="recap";el.setAttribute("role","region");el.setAttribute("aria-label","Stream recap");
   var pod=[2,1,3].map(function(pl){var w=aw.filter(function(x){return x.place===pl})[0];if(!w)return "";var a=cleanAv(w.av)||cleanAv(AVD);
     return "<div class=\"rc-slot\" data-p=\""+pl+"\"><div class=\"rc-ch\">"+avSVG(a).replace("<svg ","<svg preserveAspectRatio=\"xMidYMax meet\" ")+"</div><div class=\"rc-block\"><span>"+pl+"</span><span class=\"rc-nm\">"+esc(w.name)+"</span></div></div>"}).join("");
   el.innerHTML="<div class=\"rc-top\"><div class=\"rc-title\">That's a wrap!</div><div class=\"rc-sub\">Thanks for hanging out</div></div><div class=\"rc-pod\">"+pod+"</div><div class=\"rc-show\"><div class=\"stage\"></div></div><div class=\"rc-end\"></div>";
   document.body.appendChild(el);
+  if(!STREAM){var sw=document.createElement("div");sw.className="rcs";sw.innerHTML="<button class=\"pri\" data-a=\"rcshare\">Save recap image</button>";el.appendChild(sw)}
   if(RC.preview){var bk=document.createElement("button");bk.className="rc-back pri";bk.dataset.a="rcback";bk.textContent="Back to admin";el.appendChild(bk)}
   var top=el.querySelector(".rc-top"),t=0;
   function step(cls,pl){el.className="rc "+cls;if(pl){el.querySelectorAll(".rc-slot").forEach(function(sl){var on=+sl.dataset.p===pl;sl.classList.toggle("on",on);if(on)sl.classList.add("done")})}}
@@ -2623,7 +2683,7 @@ function blkOpen(){var o=document.getElementById("blkm");if(o)o.remove();var bl=
  var d=document.createElement("div");d.id="blkm";d.className="repm";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","blkT");
  d.innerHTML="<div class=\"repb\"><b id=\"blkT\">Block a player</b><label>Who<select id=\"bk_who\">"+opts+"</select></label><p class=\"mut\" style=\"margin:0;font-size:.85em\">Blocked players cannot send you gifts. Blocking does not report them: use Report for rule-breaking. You can unblock anyone in Settings, under Account.</p><div class=\"row\"><button class=\"pri\" data-a=\"blkgo\">Block</button><button data-a=\"blkx\">Cancel</button></div></div>";
  document.body.appendChild(d);d.querySelector("select").focus()}
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.getElementById("blkm");if(o)o.remove()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.getElementById("blkm")||document.getElementById("dlgm");if(o)o.remove()}});
 function blockList(){var l=S.blocks||[];return "<div class=\"box\"><b>Blocked players</b>"+(l.length?l.map(function(b){return "<div class=\"item\"><div>"+esc(b.name||"Player")+"</div><button data-a=\"unblk\" data-id=\""+esc(b.user_id)+"\">Unblock</button></div>"}).join(""):"<p class=\"mut\">Nobody. You can block a player from the Ask tab while you are in a room.</p>")+"</div>"}
 function delBox(){if(S.admin)return "<div class=\"box\"><b>Delete account</b><p class=\"mut\">Staff accounts cannot be deleted here. An owner has to remove your staff access first.</p></div>";
  return "<div class=\"box\"><b>Delete account</b><p class=\"mut\">Your account, character, XP and settings are deleted for good after 30 days. Until then you can log back in and restore everything. Rooms you are hosting close right away.</p><button data-a=\"delacct\" class=\"danger\">Delete my account</button></div>"}
