@@ -571,9 +571,20 @@ svg.run [data-p=mwater]{animation-duration:.8s}
 <main id="app"></main>
 <div id="guide"></div>
 <div id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">/* MAP OF THIS FILE (search for the heading to jump to it)
+   device settings, save layer, theme, card look        how things are stored and styled
+   screens, tutorials, settings screen                  every page the player sees
+   navigation and rendering, data                       render(), Supabase calls
+   applause, sounds, music player, stream window        audio and the OBS stream page
+   actions                                              the one big switch for every button (data-a)
+   characters ... build the character, pets             the character system (HSA): items, hair, faces, mounts, pets
+   twitch chat cards                                    the host's page reads chat
+   accounts, start, rules, appeals, contact, reports    account and safety screens
+   admin page, admin test lab                           admin only
+   SQL lives in separate files; see RUN-ORDER.md for the order to run them. */
+</script>
 <script>
-/* ---------- settings ---------- */
+/* ---------- device settings (volume, motion, saved values) ---------- */
 var CFG={url:"https://ixijtxuclptamlyvquoa.supabase.co",key:"sb_publishable_AzneRyiauirBy_liSSMZnw_8EtTVM6L"};
 var $=function(s){return document.querySelector(s)};
 var MPOP=location.hash==="#mplayer";
@@ -640,6 +651,7 @@ async function loadAch(){if(S.guest||!sb||STREAM||achBusy)return;achBusy=true;tr
   fresh.forEach(function(g){var a=ACH.filter(function(x){return x[0]===g.k})[0];achSeen[g.k]=1;keys.push(g.k);if(a)achPop(a)});
   if(fresh.length){ls("hs_achseen",JSON.stringify(Object.keys(achSeen)));var ak=await sb.rpc("ack_achievements",{p_keys:keys});if(ak.error)sb.rpc("ack_achievements")}
   if(S.setOpen&&(S.stab==="ach"||S.stab==="account"))render(true)}finally{achBusy=false}}
+function ntName(){return String((S.room?myName():S.acctName)||S.acctName||S.start.name||"").replace(/[<>&"\u0000-\u001f]/g,"").trim().slice(0,12)}
 function titleBox(){if(S.guest)return "";var lv=S.glob?S.glob.level:1,cur=S.title||"";
   function opt(t,ok,why){return "<option value=\""+esc(t)+"\""+(cur===t?" selected":"")+(ok?"":" disabled")+">"+esc(t)+(ok?"":" ("+why+")")+"</option>"}
   return "<div class=\"box\"><b>Title</b><p class=\"mut\">Shows next to your name on your cards. Titles unlock with your level and with achievements.</p><select id=\"ttl\" aria-label=\"Title\"><option value=\"\">No title</option><optgroup label=\"Levels\">"+TITLES.map(function(t){return opt(t[1],t[0]<=lv,"level "+t[0])}).join("")+"</optgroup><optgroup label=\"Achievements\">"+ACH.map(function(a){return opt(a[3],achGot(a[0]),a[1])}).join("")+"</optgroup></select></div>"}
@@ -982,14 +994,14 @@ function guideRender(){var e=$("#guide");if(!e)return;document.body.classList.to
 function tutView(){var host=!S.room||isHost();
   return '<div class="box"><b>Tutorials</b><p class="mut">Step-by-step guides that take you to the real screens.'+(host&&!S.room?' Host a game first to follow along on them.':'')+'</p></div>'+Object.keys(GUIDES).filter(function(k){var g=GUIDES[k];return g.host?host:g.mod?isStaff():true}).map(function(k){var g=GUIDES[k];return '<div class="box"><div class="row"><div><b>'+g.t+'</b><div class="mut">'+g.d+' '+g.steps.length+' steps</div></div><button class="pri" data-a="gstart" data-id="'+k+'">Start</button></div></div>'}).join("")}
 
-/* ---------- settings ---------- */
+/* ---------- settings screen ---------- */
 function patchNew(){return PATCHES.length>0&&ls("hs_pv")!==PATCHES[0].v}
 function patchView(){var h="<div class=\"box\"><b>Patch notes</b><p class=\"mut\">You are playing Hot Seat "+esc(APP_VER)+".</p></div>";
  if(!PATCHES.length)return h+"<div class=\"box\"><p class=\"mut\" style=\"margin:0\">This is the base game, so there is nothing to list yet. What changes in each update will show up here, and a red dot will appear on the settings cog when there is something new to read.</p></div>";
  return h+PATCHES.slice(0,3).map(function(x){return "<div class=\"box\"><div class=\"row\"><b style=\"flex:1\">"+esc(x.v)+(x.title?" · "+esc(x.title):"")+"</b><span class=\"mut\">"+esc(x.date||"")+"</span></div><ul>"+(x.notes||[]).map(function(n){return "<li>"+esc(n)+"</li>"}).join("")+"</ul></div>"}).join("")}
 function stabs(){var t=[["sound","Sound"]],h=S.room&&isHost();if(h){t.push(["room","Room"]);t.push(["community","Community"]);t.push(["look","Appearance"])}t.push(["cards","Card text"]);if(h)t.push(["obs","OBS"]);t.push(["account","Account"]);if(!S.guest)t.push(["ach","Achievements"]);t.push(["tutorial","Tutorial"]);t.push(["patch","Patch notes"+(patchNew()?" <span class=\"pdot\" aria-label=\"new\"></span>":"")]);return t}
 function acctInfo(){if(S.guest)return loginPanel();var u=S.user||{},pv=(u.app_metadata&&u.app_metadata.provider)||"",em=u.email||"";
-  return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account. XP and levels belong to each streamer community, and you see yours on the Ask tab.</p><div class=\"row\"><button data-a=\"logout\">Log out</button></div></div>"+blockList()+titleBox()+saveBox()+delBox()}
+  return "<div class=\"box\"><b>Account</b><p>Name: <b>"+esc(S.acctName||"Not set")+"</b></p>"+(pv?"<p class=\"mut\">Signed in with "+esc(pv==="twitch"?"Twitch":pv==="email"?"email":pv)+(em?" ("+esc(em)+")":"")+"</p>":"")+"<p class=\"mut\">Your theme and character are saved to this account. XP and levels belong to each streamer community, and you see yours on the Ask tab.</p><div class=\"row\"><button data-a=\"logout\">Log out</button></div></div>"+blockList()+saveBox()+delBox()}
 function roomSet(){var r=S.room;function tg(a,on,t,d){return "<div class=\"box\"><div class=\"row\"><b>"+t+"</b><button data-a=\""+a+"\" aria-pressed=\""+on+"\" class=\""+(on?"on":"")+"\">"+(on?"On":"Off")+"</button></div><p class=\"mut\">"+d+"</p></div>"}
   return tg("ra",r.allow_art!==false,"Let players draw on their cards",r.allow_art!==false?"Players can decorate the front and back of a card. Moderators and you see every drawing before it goes on stream.":"Drawing is off. Cards go through as plain text.")+tg("rl",!!r.require_login,"Require login to join and ask",r.require_login?"Guests are blocked. Everyone logs in with Twitch or email first, so a ban follows their account.":"Guests can play. Turn this on if you want everyone to log in.")
   +tg("sa",r.show_avatars!==false,"Show avatars on cards",r.show_avatars!==false?"Each card shows the character of whoever sent it. Anonymous cards show a mystery stand-in.":"Cards show no characters.")
@@ -1200,8 +1212,6 @@ function sndStrokeMove(dist){var v=SND.v;if(!v)return;var now=performance.now(),
  v.g.gain.setTargetAtTime((v.file?(.55+.45*sp)*.95:sp*mx*.5)*sfxLevel(),v.ac.currentTime,.03);if(v.bp)v.bp.frequency.setTargetAtTime(520+sp*620,v.ac.currentTime,.06);clearTimeout(v.idle);v.idle=setTimeout(function(){if(SND.v===v)v.g.gain.setTargetAtTime(0,v.ac.currentTime,.05)},90)}
 function sndStrokeEnd(){var v=SND.v;if(!v)return;SND.v=null;clearTimeout(v.idle);try{v.g.gain.setTargetAtTime(0,v.ac.currentTime,.04);v.src.stop(v.ac.currentTime+.25)}catch(e){}}
 /* while dragging out a shape: a soft tone that rises with its size */
-function sndDrag(size){var ac=SND.d?SND.d.ac:sndCtx();if(!ac)return;if(!SND.d){var os=ac.createOscillator(),g=ac.createGain();os.type="sine";g.gain.value=0;os.connect(g);g.connect(ac.destination);os.start();SND.d={ac:ac,os:os,g:g}}
- SND.d.os.frequency.setTargetAtTime(220+Math.min(260,size)*2.2,ac.currentTime,.04);SND.d.g.gain.setTargetAtTime(.035*sfxLevel(),ac.currentTime,.04)}
 function sndDragEnd(){var d=SND.d;if(!d)return;SND.d=null;try{d.g.gain.setTargetAtTime(0,d.ac.currentTime,.03);d.os.stop(d.ac.currentTime+.2)}catch(e){}}
 function applause(){var lv=sfxLevel();if(lv<=0||(MU.bgm&&document.hidden))return false;
   sfxInit();var a=SFX.a;
@@ -1415,6 +1425,7 @@ async function act(a,id,b){
   case "cs":S.av.s=clampI(id,HSA.SKINS.length-1);return avChanged();
   case "chc":S.av.h=clampI(id,7);return avChanged();
   case "ctab":S.ctab=id;return render(true);
+  case "cnt":{if(S.av.nt)delete S.av.nt;else{var tn=ntName();if(!tn)return toast("Enter your name first");S.av.nt=tn}return avChanged()}
   case "cslot":{var sl=b.dataset.slot;if(isLocked(sl,id))return pvToggle(sl,id);if(S.pv&&S.pv.e)delete S.pv.e[sl];markSeen(sl,id);if(id)S.av.e[sl]=id;else if(REQSL.indexOf(sl)>-1)return;else delete S.av.e[sl];return avChanged()}
   case "cpet":{if(isLocked("pet",id))return pvToggle("pet",id);if(S.pv)S.pv.p=null;markSeen("pet",id);if(id){var pd=HSA.PETS.filter(function(x){return x.id===id})[0];if(S.av.p!==id)S.av.pc=pd?pd.c:0;S.av.p=id}else{delete S.av.p;delete S.av.pc}return avChanged()}
   case "cpc":S.av.pc=clampI(id,HSA.PETC.length-1);return avChanged();
@@ -1490,7 +1501,6 @@ async function act(a,id,b){
   case "mpl":MU.open=!MU.open;return render(true);
   case "mtog":muSong(id);return;
   case "mpick":{var pi=PL.map(function(x){return x.id}).indexOf(id);if(pi>-1&&muOn(pi))muLoad(pi);return}
-  case "vtest":clapNow();return;
   case "vreset":VOL={m:100,s:70,u:60};saveVol();muApply();return render(true);
   case "snd":clapNow();S.needSound=false;return render(true);
   case "clear":await rpc("clear_stream",{p_room:rm});break;
@@ -1987,6 +1997,8 @@ ITEMS.hair.push(
  hair("spikyfade","Spiky fade",{head:function(c){return P(CAPD,c,'opacity=".4"')+P("M96 44L98 28L108 36L112 18L124 32L136 14L142 32L156 22L154 42Q130 34 96 44Z",c)}})
 );
 /* ---------- perk items: Twitch tee (logging in or connecting Twitch) and the Steam cap (playing on Steam) ---------- */
+function nameTag(n){n=String(n).replace(/[<>&"\u0000-\u001f]/g,"").slice(0,12);if(!n)return "";var L=n.length,fs=L<=4?7.6:L<=6?6.4:5.6,tl=L>6?' textLength="27" lengthAdjust="spacingAndGlyphs"':'';
+  return '<g transform="translate(135 124) rotate(-4) scale(.72) translate(-134 -126)"><rect x="118" y="113" width="32" height="26" rx="3" fill="#fff" stroke="#3a2a2a" stroke-width="1.4"/><path d="M118 116Q118 113 121 113H147Q150 113 150 116V121H118Z" fill="#d62828"/><text x="134" y="119.2" font-family="Arial,Helvetica,sans-serif" font-size="5.4" font-weight="700" fill="#fff" text-anchor="middle">HELLO</text><text x="134" y="125.6" font-family="Arial,Helvetica,sans-serif" font-size="3.1" fill="#555" text-anchor="middle">my name is</text><text x="134" y="133.6" font-family="Comic Sans MS,Chalkboard SE,Arial,sans-serif" font-size="'+fs+'" font-weight="700" fill="#1b1b2b" text-anchor="middle"'+tl+'>'+n+'</text></g>'}
 window.HS_EMB=window.HS_EMB||{};
 function embImg(k,cx,cy,sz){return '<image href="'+k+'-logo.png" x="'+(cx-sz/2)+'" y="'+(cy-sz/2)+'" width="'+sz+'" height="'+sz+'" preserveAspectRatio="xMidYMid meet"/>'}
 function TWB(cx,cy,sc){if(window.HS_EMB.twitch)return embImg("twitch",cx,cy,24*sc);return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><path d="M-9 -10H10V3L4 10H0L-3 13V10H-9Z" fill="#9146ff" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M-2.5 -4.5V2M3 -4.5V2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>'}
@@ -2027,7 +2039,6 @@ ITEMS.shirt.push({id:"steamhoodie",name:"Steam Hoodie",d:steamhd()});
 ITEMS.hat.push({id:"steamcap",name:"Steam cap",d:hat(function(){return P("M82 46Q82 18 120 18Q158 18 158 46Z",STM)+P("M118 43L174 43Q178 53 166 53L118 53Z",STD)+R(82,41,76,5,2,STD)+(window.HS_EMB.steam?embImg("steam",140,34,17):Dot(140,34,7.5,"#66c0f4")+Dot(140,34,3.2,"#1b2838")+Ln("M140 24V27M140 41V44M130 34H133M147 34H150","#66c0f4",2.4))+E(108,30,6,3.5,"rgba(255,255,255,.55)")})});
 /* ---------- 40 more hair styles ---------- */
 function bk(c){return P("M78 66Q70 24 124 22Q176 24 170 66Z",c)}
-function strands(n,x0,y0,dx,len,c){var o="";for(var i=0;i<n;i++)o+=Ln("M"+(x0+i*dx)+" "+y0+"Q"+(x0+i*dx-4)+" "+(y0+len/2)+" "+(x0+i*dx-2)+" "+(y0+len),c,2);return o}
 var DK="rgba(0,0,0,.28)";
 ITEMS.hair.push(
  hair("pompadour","Pompadour",{head:function(c){return P(CAPD,c)+P("M96 42Q90 6 132 4Q172 6 166 44Q150 22 128 24Q108 26 96 42Z",c)}}),
@@ -2088,7 +2099,6 @@ var ANONLOOK=[
  {b:"m",s:2,h:3,e:{anon:"goggles",pants:"shorts",shoes:"sneak"}},
  {b:"f",s:6,h:1,e:{anon:"helmet",pants:"joggers",shoes:"sneak"}}];
 
-var SLOTS=[["look","Faces"],["hair","Hair"],["hat","Hats"],["face","Face"],["shirt","Shirts"],["coat","Coats"],["necklace","Necklaces"],["watch","Watches"],["pants","Pants"],["shoes","Shoes"],["mount","Mounts"]];
 var ORDER=["pants","shirt","coat","necklace","watch","shoes","hair","face","hat","anon"];
 /* t: "stand" = something to stand on (under the feet), "sit" = something to sit on (between the legs) */
 var MOUNTS=[{id:"board",name:"Surfboard",t:"stand"},{id:"pad",name:"Lily pad",t:"stand"},{id:"hover",name:"Hoverboard",t:"stand"},{id:"saucer",name:"Saucer",t:"stand"},{id:"carpet",name:"Flying carpet",t:"stand"},{id:"horse",name:"Horse",t:"sit"},{id:"unicorn",name:"Unicorn",t:"sit"},{id:"donkey",name:"Donkey",t:"sit"},{id:"bull",name:"Bull",t:"sit"},{id:"dragon",name:"Dragon",t:"sit"},{id:"dirtbike",name:"Dirt bike",t:"sit"},{id:"car",name:"Convertible",t:"ride"},{id:"rocket",name:"Rocket ride",t:"ride"},{id:"buggy",name:"Junk buggy",t:"ride"},{id:"brahmin",name:"Mutant brahmin",t:"sit"},{id:"firework",name:"Firework",t:"stand"},{id:"pickup",name:"Patriot truck",t:"ride"}];
@@ -2248,7 +2258,7 @@ function charSVG(eq,o){
   var legF='<g data-p="legF"'+FAR+'>'+R(119,172,22,50,9,sk)+g("legF")+'<g data-p="footF" transform="'+FTF+'">'+E(136,226,17,10,sk)+g("footF")+'</g></g>';
   var legN='<g data-p="legN">'+R(101,172,22,50,9,sk)+g("legN")+'<g data-p="footN" transform="'+FTN+'">'+E(118,226,17,10,sk)+g("footN")+'</g></g>';
   var waist=P(waistD(k.fem),sk)+g("waist");
-  var chest=P(chestD(k.fem),sk)+bustLines(k.fem)+g("chest")+(o.tw?TWB(121,133,1.1):"");
+  var chest=P(chestD(k.fem),sk)+bustLines(k.fem)+g("chest")+(o.tw?TWB(121,133,1.1):"")+(o.nt?nameTag(o.nt):"");
   var armN='<g data-p="armN">'+R(100,112,18,40,8,sk)+E(109,156,9,9,sk)+g("armN")+'</g>';
   var f=k.fem,pink='stroke="none" opacity=".35"';
   var fc=FACES[f?"f":"m"][o.face||0].d(),eyes=fc[0];
@@ -2400,11 +2410,12 @@ function cleanAv(a){if(!a||typeof a!=="object")return null;
   if(["board","pad","horse","hover","saucer","donkey","bull","unicorn","carpet","dragon","dirtbike","car","rocket","buggy","brahmin","firework","pickup"].indexOf(a.m)>-1)o.m=a.m;
   REQSL.forEach(function(sl){if(!o.e[sl])o.e[sl]=AVD.e[sl]});
   if(a.tw)o.tw=1;
+  if(typeof a.nt==="string"){var nt=a.nt.replace(/[<>&"\u0000-\u001f]/g,"").trim().slice(0,12);if(nt)o.nt=nt}
   if(typeof a.co==="string"&&CP.test(a.co))o.co=a.co;
   if(typeof a.cm==="string"&&CP.test(a.cm)){o.cm=a.cm;o.m=null}
   if(HSA.PETS.some(function(x){return x.id===a.p})){o.p=a.p;o.pc=clampI(a.pc,HSA.PETC.length-1)}
   return o}
-function avSVG(a,extra){a=cleanAv(a)||cleanAv(AVD);var o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:a.f,mount:a.m,facing:1,tw:a.tw?1:0,co:a.co&&!PULLED[a.co]?CURL+a.co:null,cm:a.cm&&!PULLED[a.cm]?CURL+a.cm:null};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
+function avSVG(a,extra){a=cleanAv(a)||cleanAv(AVD);var o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:a.f,mount:a.m,facing:1,tw:a.tw?1:0,nt:a.nt||"",co:a.co&&!PULLED[a.co]?CURL+a.co:null,cm:a.cm&&!PULLED[a.cm]?CURL+a.cm:null};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
 function anonSVG(n,extra){var a=HSA.ANONLOOK[clampI(n,4)],o={skin:HSA.SKINS[a.s],hair:HSA.HAIRC[a.h],fem:a.b==="f",face:0,mount:null,facing:1};for(var k in extra)o[k]=extra[k];return HSA.charSVG(a.e,o)}
 function anonBadge(n){return "<span class=\"av\">"+anonSVG(n,{vb:"56 -30 136 160"})+"</span>"}
 function showAv(){return !S.room||S.room.show_avatars!==false}
@@ -2628,11 +2639,13 @@ function charView(){
   else if(t==="custom"){g=""}
   else{g=(REQSL.indexOf(t)>-1?"":"<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>")+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+(isNew(t,it.id)?ndot("nd-i"):"")+thumb(e,{vb:CVB[t]})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
   h+=(t==="custom"?custPanel():"<div class=\"cgrid\">"+g+"</div>");
+  var tagName=ntName();
+  h+="<div class=\"box\"><div class=\"row\"><b style=\"flex:1\">\u201cHello, my name is\u201d tag</b><button data-a=\"cnt\" aria-pressed=\""+(a.nt?"true":"false")+"\" class=\""+(a.nt?"on":"")+"\">"+(a.nt?"On":"Off")+"</button></div><p class=\"mut\">Wear a name tag on your shirt"+(tagName?" that says <b>"+esc(tagName)+"</b>":"")+". It shows wherever your character does.</p></div>";
+  h+=titleBox();
   h+="<p class=\"mut\">"+(S.guest?"Saved on this device. Log in to keep your character on every device.":"Saved to your account.")+" Your character appears next to your name on cards you send, unless you send them anonymously.</p>";
   return h}
 /* walking preview: a 3/4 view walk, far limbs behind and darker, feet flat, body leans into the step */
 var CLOOP=false,CREF={},cLast=0,cX=0,CW=290;
-function CT(k,v){if(CREF[k])CREF[k].setAttribute("transform",v)}
 /* one pose for a character + mount at time t; used by the big stage and by the little mount previews */
 function POSE(mt,t,mv,co){
   var amp=mv?1:(HSA.RM?0:.15),p=t*(HSA.QUAD[mt]?12:7),sn=Math.sin(p)*amp,cs=Math.cos(p)*amp,q={lN:0,lF:0,uN:0,uF:0,aN:0,aF:0,bob:0,lean:0,all:"",hd:0,h:null,amp:amp,p:p};
@@ -2905,7 +2918,6 @@ function adDet(){var d=AD.det;if(!d)return "<p class=\"mut\">Loading…</p>";
  (d.appeals.length?"<b>Appeals</b>"+d.appeals.map(function(a){return "<div class=\"adq\">"+esc(a.message)+"<div class=\"mut\" style=\"font-size:.8em\">"+a.status+(a.response?": "+esc(a.response):"")+" · "+adWhen(a.at)+"</div></div>"}).join(""):"")+"</div>"}
 function adMsg(m){var o=m.status==="open";return "<div class=\"box\"><div class=\"row\"><b style=\"flex:1\">"+esc(m.name||"Player")+" · "+esc(TOPICS[m.topic]||m.topic)+"</b><span class=\"mut\">"+adWhen(m.created_at)+"</span></div><div class=\"adid\">"+esc(m.user_id)+"</div><div class=\"adq\">"+esc(m.message)+"</div>"+
  (o?"<div class=\"row\" style=\"flex-wrap:wrap;margin-top:6px\"><button data-a=\"admr\" data-id=\""+m.id+"\">Reply</button><button data-a=\"admr\" data-id=\""+m.id+"\" data-x=\"close\">Mark done</button><button data-a=\"adacct\" data-id=\""+m.user_id+"\">Account</button></div>":"<p class=\"mut\" style=\"margin:4px 0\">"+(m.response?"Reply: "+esc(m.response):"Marked done")+"</p>")+"</div>"}
-function adToolsOld(){return "<div class=\"box\"><b>Test tools</b><p class=\"mut\">Use the Rooms tab to walk into any room with host powers (you show up as “Staff”). That lets you test the recap, applause, stream tools and moderation in a live room. These buttons preview things on your own screen only.</p><div class=\"row\" style=\"flex-wrap:wrap\"><button data-a=\"adprev\">Preview the recap</button><button data-a=\"adlv\">Preview level-up</button></div></div>"}
 function adTools(){var b={music:adMusic,sounds:adSounds,images:adImages,chars:adChars,catalog:adCatalog,fx:adFx}[AD.tt]||adMusic;return "<div class=\"row\" style=\"margin-bottom:4px\"><b>Test lab</b></div>"+adTT()+b()}
 function adSite(d){d=(d&&!d.length)||(d&&typeof d==="object"&&!Array.isArray(d))?d:{};return "<div class=\"box\"><b>Site banner</b><p class=\"mut\" style=\"margin:4px 0\">Shows at the top of the game for everyone.</p><div class=\"row\" style=\"flex-wrap:wrap\"><input id=\"ad_bn\" maxlength=\"200\" value=\""+esc(d.banner||"")+"\" placeholder=\"For example: Maintenance tonight at 9pm\" aria-label=\"Banner text\" style=\"flex:1;min-width:200px\"><button data-a=\"adsite\" data-x=\"banner\">Save</button><button data-a=\"adsite\" data-x=\"unbanner\">Remove</button></div></div><div class=\"box\"><b>Pause new rooms</b><p class=\"mut\" style=\"margin:4px 0\">While paused, nobody can start a new room. Rooms already running keep going. Admins are not affected.</p><div class=\"row\"><span style=\"flex:1\">"+(d.paused?"Paused":"Not paused")+"</span><button data-a=\"adsite\" data-x=\"pause\">"+(d.paused?"Resume new rooms":"Pause new rooms")+"</button></div></div>"}
 function adStaff(d){var lb=function(l){return l>=3?"Owner":"Level "+l},own=alv()>=3;return (!own?"":"<div class=\"box\"><b>Add an admin</b><p class=\"mut\" style=\"margin:4px 0\">Level 1 handles reports, items and messages. Level 2 adds the test lab, rooms, the log and appeals. Paste a user ID from the Users tab.</p><div class=\"row\" style=\"flex-wrap:wrap\"><input id=\"ad_sid\" placeholder=\"User ID\" aria-label=\"User ID\" style=\"flex:1;min-width:200px\"><button data-a=\"adst\" data-id=\"new\" data-x=\"1\">Add as level 1</button><button data-a=\"adst\" data-id=\"new\" data-x=\"2\">Add as level 2</button></div></div>")+(d.length?d.map(function(x){return "<div class=\"box\"><div class=\"row\"><b style=\"flex:1\">"+esc(x.name||"Player")+"</b><span class=\"chip\">"+lb(x.level)+"</span></div><div class=\"adid\">"+esc(x.user_id)+"</div>"+(x.level>=3||!own?"":"<div class=\"row\" style=\"flex-wrap:wrap;margin-top:6px\"><button data-a=\"adst\" data-id=\""+x.user_id+"\" data-x=\"1\">Level 1</button><button data-a=\"adst\" data-id=\""+x.user_id+"\" data-x=\"2\">Level 2</button><button data-a=\"adst\" data-id=\""+x.user_id+"\" data-x=\"0\">Remove</button></div>")+"</div>"}).join(""):"<p class=\"mut\">No admins.</p>")}
