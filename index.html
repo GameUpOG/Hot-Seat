@@ -1995,32 +1995,31 @@ ITEMS.shirt.push({id:"twitch",name:"Twitch tee",d:twtee()});
 function gear(cx,cy,sc){if(window.HS_EMB.steam)return embImg("steam",cx,cy,22*sc);return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><circle r="8" fill="#66c0f4"/><circle r="3.4" fill="#1b2838"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8" stroke="#66c0f4" stroke-width="2.6" stroke-linecap="round"/></g>'}
 var STM="#0755b4",STD="#061b49",STC="#04c4f1",STP="#0879c8";
 function steamhd(){return function(p,k){switch(p){
-  /* Hood sits behind the head, like the other layered clothing in the character renderer. */
+  /* The hood is drawn behind the avatar's head; the head and hair stay visible in front. */
   case "headBack":
-    return P("M88 76Q78 50 91 28Q101 8 124 8Q151 8 162 29Q174 51 160 78L150 86Q154 59 142 43Q133 31 123 31Q108 31 99 46Q91 59 98 86Z",STD,'stroke-width="3.5"')
-      +P("M96 73Q91 48 104 32Q112 22 124 22Q140 22 149 39Q157 54 151 73L143 78Q148 54 136 40Q130 33 123 34Q109 34 103 49Q98 60 104 79Z",STM,'stroke-width="2.5"')
-      +Ln("M101 68Q108 54 124 52Q140 54 149 68",STC,2.2);
+    return P("M82 77Q72 45 88 23Q101 5 124 5Q148 5 162 24Q177 46 166 78L157 91Q162 61 149 40Q139 24 124 24Q108 24 98 41Q87 59 94 91Z",STD,'stroke-width="3.5"')
+      +P("M94 73Q90 48 104 32Q113 22 124 22Q140 22 150 40Q158 56 151 76L143 82Q149 55 136 39Q131 32 124 32Q111 32 104 47Q99 59 103 79Z",STM,'stroke-width="2.5"')
+      +Ln("M96 72Q108 53 124 51Q142 54 153 72",STC,2.2);
   case "back":
-    return P("M105 108Q124 103 143 108L151 157Q124 166 97 157Z",STD,'stroke-width="3"');
+    return P("M103 107Q124 101 145 107L151 159Q124 167 97 159Z",STD,'stroke-width="3"');
   case "chest":
     return P(chestD(k.fem),STM,'stroke-width="3.5"')
-      +P("M100 108Q124 128 146 108L141 119Q124 135 105 119Z",STD,'stroke-width="2.5"')
-      +Ln("M124 119V139",STC,2.4)
-      /* Small integrated kangaroo pocket */
-      +P("M105 140Q124 145 143 140L140 153Q124 158 108 153Z",STP,'stroke-width="2.5"')
-      +Ln("M111 145Q124 149 137 145",STC,1.8)
-      /* White Steam mark: connected arm and two ring details */
-      +P("M111 126L121 131L130 121L134 124L123 137L111 131Z","#ffffff",'stroke="none"')
-      +'<circle cx="133" cy="119" r="7" fill="#fff"/><circle cx="133" cy="119" r="4.2" fill="'+STD+'"/><circle cx="133" cy="119" r="2.5" fill="#fff"/>'
-      +'<circle cx="119" cy="137" r="5.5" fill="#fff"/><circle cx="119" cy="137" r="3" fill="'+STD+'"/>'
+      +P("M99 108Q124 128 147 108L143 119Q124 137 103 119Z",STD,'stroke-width="2.5"')
+      +Ln("M113 116Q124 124 135 116",STC,2)
+      /* Kangaroo pocket, integrated into the garment */
+      +P("M104 139Q124 144 144 139L140 153Q124 159 108 153Z",STP,'stroke-width="2.5"')
+      +Ln("M110 144Q124 149 138 144",STC,1.8)
+      /* White Steam emblem, with the connecting arm and both circular details */
+      +P("M107 124L119 129L130 116L135 120L122 136L107 130Z","#ffffff",'stroke="none"')
+      +E(136,115,8.5,8.5,"#ffffff",'stroke="none"')+E(136,115,5.4,5.4,STD,'stroke="none"')+E(136,115,3.2,3.2,"#ffffff",'stroke="none"')
+      +E(119,137,6.5,6.5,"#ffffff",'stroke="none"')+E(119,137,3.8,3.8,STD,'stroke="none"')
       +bustLines(k.fem);
   case "waist":
     return P(hemD(k.fem),STM,'stroke-width="3"')
-      +R(100,157,44,5,2,STC,'stroke="none"')
-      +Ln("M104 160H140",STD,2);
+      +Ln("M101 158Q124 165 143 158",STC,2.4);
   case "armN":case "armF":
-    return R(SX[p]-1,111,20,40,8,STM,'stroke-width="3"')
-      +Ln("M"+(SX[p]+1)+" 119V139",STP,2.2)
+    return R(SX[p]-1,111,20,39,8,STM,'stroke-width="3"')
+      +Ln("M"+(SX[p]+1)+" 119V139",STC,2)
       +R(SX[p]-2,145,22,9,3,STD,'stroke-width="2.5"')
       +Ln("M"+(SX[p]-1)+" 148H"+(SX[p]+17),STC,2);
   default:return ""}}}
@@ -2627,7 +2626,7 @@ function charView(){
   else if(t==="pet"){g="<button class=\"cchip none"+(!a.p?" on":"")+"\" data-a=\"cpet\" data-id=\"\">No pet</button>"+HSA.PETS.map(function(pt){return "<button class=\"cchip"+(a.p===pt.id?" on":"")+(S.pv&&S.pv.p===pt.id?" pv":"")+(isLocked("pet",pt.id)?" locked":"")+"\" data-a=\"cpet\" data-id=\""+pt.id+"\""+(isLocked("pet",pt.id)?" aria-disabled=\"true\"":"")+">"+(isNew("pet",pt.id)?ndot("nd-i"):"")+"<span class=\"pet pth\">"+HSA.petSVG(pt.id,a.p===pt.id?a.pc:pt.c,"walk")+"</span>"+pt.name+lockTag("pet",pt.id)+"</button>"}).join("")}
   else if(t==="mount"){g="<button class=\"cchip none"+(!a.m?" on":"")+"\" data-a=\"cmount\" data-id=\"\">None</button>"+[["stand","Standing"],["sit","Riding"],["ride","Sitting (covers the legs)"]].map(function(gr){return "<h3 style=\"grid-column:1/-1;margin:8px 0 0\">"+gr[1]+"</h3>"+HSA.MOUNTS.filter(function(m){return m.t===gr[0]}).map(function(m){return "<button class=\"cchip"+(a.m===m.id?" on":"")+(S.pv&&S.pv.m===m.id?" pv":"")+(isLocked("mount",m.id)?" locked":"")+"\" data-a=\"cmount\" data-id=\""+m.id+"\""+(isLocked("mount",m.id)?" aria-disabled=\"true\"":"")+">"+(isNew("mount",m.id)?ndot("nd-i"):"")+avSVG({b:a.b,s:a.s,h:a.h,f:a.f,e:a.e,m:m.id})+m.name+lockTag("mount",m.id)+"</button>"}).join("")}).join("")}
   else if(t==="custom"){g=""}
-  else{g=(REQSL.indexOf(t)>-1?"":"<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>")+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+(isNew(t,it.id)?ndot("nd-i"):"")+thumb(e,{vb:(t==="shirt"&&it.id==="steamhoodie"?"58 -8 132 190":CVB[t])})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
+  else{g=(REQSL.indexOf(t)>-1?"":"<button class=\"cchip none"+(!a.e[t]?" on":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\"\">None</button>")+HSA.ITEMS[t].map(function(it){var e={};e[t]=it.id;var lk=isLocked(t,it.id);return "<button class=\"cchip"+(a.e[t]===it.id?" on":"")+(lk?" locked":"")+(S.pv&&S.pv.e&&S.pv.e[t]===it.id?" pv":"")+"\" data-a=\"cslot\" data-slot=\""+t+"\" data-id=\""+it.id+"\""+(lk?" aria-disabled=\"true\"":"")+">"+(isNew(t,it.id)?ndot("nd-i"):"")+thumb(e,{vb:CVB[t]})+it.name+lockTag(t,it.id)+"</button>"}).join("")}
   h+=(t==="custom"?custPanel():"<div class=\"cgrid\">"+g+"</div>");
   h+="<p class=\"mut\">"+(S.guest?"Saved on this device. Log in to keep your character on every device.":"Saved to your account.")+" Your character appears next to your name on cards you send, unless you send them anonymously.</p>";
   return h}
