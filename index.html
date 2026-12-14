@@ -246,7 +246,7 @@ body.guiding #app{padding-bottom:280px}
 .pk-duck [data-p=tail]{animation:pWag 1.2s ease-in-out infinite}
 .pk-duck [data-p=wing]{animation:pFlap 3.6s ease-in-out infinite}
 .pk-fox [data-p=tail],.pk-dragon [data-p=tail]{animation:pSway 2.2s ease-in-out infinite}
-.pk-koi [data-p=tail]{animation:pSway 1.3s ease-in-out infinite}.pk-koi [data-p=wing]{animation:pFlap 2s ease-in-out infinite}.pk-koi [data-p=fish]{animation:pKoiSwim 8s ease-in-out infinite}.pk-koi [data-p=bub]{animation:pBub 3.2s ease-in infinite}@keyframes pBub{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}.pk-koi [data-p=water]{animation:pSway 3s ease-in-out infinite}.pet svg.walk.pk-koi [data-p=all]{animation:none}.pet svg.walk.pk-koi [data-p=ball]{animation:pRoll 1.3s linear infinite}.pet svg.walk.pk-koi [data-p=tail]{animation-duration:.45s}.pet svg.walk.pk-koi [data-p=fish]{animation-duration:1.2s}@keyframes pRoll{to{transform:rotate(360deg)}}@keyframes pKoiSwim{0%,100%{transform:translate(-3px,1px)}25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,1px)}70%{transform:translate(3px,-2px)}75%{transform:translate(10px,-1px) rotate(-6deg)}81%{transform:translate(-10px,3px) rotate(6deg)}88%{transform:translate(3px,-2px)}}.pk-monkey [data-p=tail]{animation:pSway 2s ease-in-out infinite}.pk-falcon [data-p=wing],.pk-owl [data-p=wing],.pk-penguin [data-p=wing]{animation:pFlap 2.6s ease-in-out infinite}
+.pk-koi [data-p=tail]{animation:pSway 1.3s ease-in-out infinite}.pk-koi [data-p=wing]{animation:pFlap 2s ease-in-out infinite}.pk-koi [data-p=fish]{animation:pKoiSwim 8s ease-in-out infinite}.pk-koi [data-p=bub]{animation:pBub 3.2s ease-in infinite}@keyframes pBub{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}.pk-koi [data-p=water]{animation:pWaterCirc 3.2s linear infinite}.pet svg.walk.pk-koi [data-p=all]{animation:none}.pet svg.walk.pk-koi [data-p=ball]{animation:pRoll 1.3s linear infinite}.pet svg.walk.pk-koi [data-p=tail]{animation-duration:.3s}.pet svg.walk.pk-koi [data-p=fish]{animation:none}.pet svg.walk.pk-koi [data-p=bod]{animation:pKoiWig .4s ease-in-out infinite;transform-origin:60px 46px}.pet svg.walk.pk-koi [data-p=wing]{animation-duration:.5s}.pet svg.walk.pk-koi [data-p=water]{animation:pWaterCircFast 1.1s linear infinite}@keyframes pKoiWig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes pWaterCirc{0%{transform:translate(0,-2px) rotate(-2deg)}25%{transform:translate(3px,0) rotate(0)}50%{transform:translate(0,2px) rotate(2deg)}75%{transform:translate(-3px,0) rotate(0)}100%{transform:translate(0,-2px) rotate(-2deg)}}@keyframes pWaterCircFast{0%{transform:translate(0,-4px) rotate(-5deg)}25%{transform:translate(6px,0) rotate(0)}50%{transform:translate(0,4px) rotate(5deg)}75%{transform:translate(-6px,0) rotate(0)}100%{transform:translate(0,-4px) rotate(-5deg)}}@keyframes pRoll{to{transform:rotate(360deg)}}@keyframes pKoiSwim{0%,100%{transform:translate(-3px,1px)}25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,1px)}70%{transform:translate(3px,-2px)}75%{transform:translate(10px,-1px) rotate(-6deg)}81%{transform:translate(-10px,3px) rotate(6deg)}88%{transform:translate(3px,-2px)}}.pk-monkey [data-p=tail]{animation:pSway 2s ease-in-out infinite}.pk-falcon [data-p=wing],.pk-owl [data-p=wing],.pk-penguin [data-p=wing]{animation:pFlap 2.6s ease-in-out infinite}
 .pet svg.pk-falcon [data-p=head]{animation:pFalconLook 9s ease-in-out infinite}
 .pet svg.pk-falcon [data-p=wing]{animation:pFalconWing 10s ease-in-out infinite}
 .pet svg.walk.pk-falcon [data-p=wing]{animation:pFlap .5s ease-in-out infinite}
@@ -577,6 +577,9 @@ svg.run [data-p=mwater]{animation-duration:.8s}
 .legal .lg-in{max-width:660px;margin:0 auto;padding:14px 16px 60px;line-height:1.5}
 .legal .lg-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:var(--bg,#0b0d1a);padding:10px 0;z-index:1}
 .legal h2{margin:14px 0 4px}.legal h3{margin:18px 0 4px;font-size:1.05em}.legal p,.legal li{opacity:.92}.legal ul{padding-left:1.2em}
+.adsw{position:relative;margin:8px 0}.adsw .adst{margin:0}.adsw.pin{position:sticky;top:6px;z-index:7}
+.adwbs{position:absolute;top:6px;right:6px;z-index:9;display:flex;gap:4px}.adwb{padding:3px 8px;font-size:12px;border-radius:10px;background:rgba(10,12,28,.82);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer}.adwb.on{background:#e8b94a;color:#1a1306;border-color:#e8b94a}
+.adsw.sm{width:150px}.adsw.sm .adst{height:150px;width:150px}.adsw.sm .adwbs{top:3px;right:3px;gap:2px}.adsw.sm .adwb{padding:2px 5px;font-size:10px}
 .adst{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:300px;margin:8px 0;border-radius:12px;background:repeating-conic-gradient(#8883 0 25%,#8881 0 50%) 0 0/24px 24px}
 .adst.bg-dark{background:#0b0d1a}.adst.bg-light{background:#f4f4f4}.adst.bg-green{background:#00b140}
 .adst>svg,.adst .adw>svg{height:100%;width:auto;max-width:78%}.adst .adw{position:relative;height:100%;display:flex;justify-content:center}.adst .adw>svg{max-width:none}.adst .adpet{position:absolute;bottom:3%;height:28%;width:auto;z-index:2}.adst .adpet svg{height:100%;width:auto;overflow:visible}.pet svg{overflow:visible}.adst,.adst .adw{overflow:visible}.adst .adpet.pfast svg:not(.walk):not(.greet) [data-p=all]{animation-duration:4s!important}
@@ -1422,6 +1425,7 @@ async function act(a,id,b){
   case "admall":{adMeasureAll();return}
   case "adsnd":{adSnd(id);return}
   case "adbg":{AD.bg=id;render(true);return}
+  case "adpin":case "adsz":{var pk=a==="adpin";AD[pk?"pin":"sm"]=!AD[pk?"pin":"sm"];var w=b.closest(".adsw");if(w){w.classList.toggle(pk?"pin":"sm",!!AD[pk?"pin":"sm"]);b.classList.toggle("on",!!AD[pk?"pin":"sm"]);b.setAttribute("aria-pressed",String(!!AD[pk?"pin":"sm"]));b.textContent=pk?(AD.pin?"Unpin":"Pin"):(AD.sm?"Normal size":"Small")}return}
   case "adtrig":adTrig(b);return;
   case "adc":{var ck=b.dataset.k;if(ck==="cof"||ck==="cmf"){AD.ch[ck]=null}else adSetCh(ck,id);render(true);return}
   case "adrand":{adRandom();render(true);return}
@@ -2518,11 +2522,12 @@ function petSVG(kind,ci,cls){
      +gp("lf",44,52,R(26,50,7,22,3,c,'stroke-width="2.5"')+E(30,73,5,4,"#8e99ad"))
      +gp("head",72,30,R(52,8,42,30,9,c)+R(58,16,30,14,5,"#0b1c2a",'stroke-width="2.5"')+gp("eye",66,23,Dot(66,23,3.2,"#5ef0ff")+Dot(80,23,3.2,"#5ef0ff"))+R(52,18,5,10,2,d,'stroke-width="2"')+R(91,18,5,10,2,d,'stroke-width="2"')+Ln("M62 34H84","#0b1c2a",2))
   }else if(kind==="falcon"){
-    s=gp("tail",44,70,P("M46 62L34 90L52 86Z",d)+Ln("M40 80L48 80",l,2))
-     +gp("bod",56,52,E(56,54,22,28,c)+E(63,60,13,20,l,'stroke="none"')+Ln("M58 52Q63 55 68 52M58 61Q63 64 68 61M58 70Q63 73 68 70",d,1.8))
-     +gp("wing",46,42,P("M44 32Q22 52 36 82Q56 70 54 36Z",d)+Ln("M38 56Q42 62 40 70",c,2))
-     +gp("ln",60,80,R(58,78,4,7,2,"#f5c542")+P("M54 87Q60 82 68 87Z","#f5c542"))+gp("bn",72,80,R(70,78,4,7,2,"#f5c542")+P("M66 87Q72 82 80 87Z","#f5c542"))
-     +gp("head",68,26,E(68,26,16,14,c)+E(74,31,8,6,l,'stroke="none"')+Ln("M74 28Q73 34 70 40",d,3)+P("M80 24Q96 24 94 36Q90 32 82 33Z","#f5c542",'stroke-width="2"')+gp("eye",73,23,Dot(73,23,4.2,"#ffd23f")+Dot(73.6,23,2.4,"#1a1210")))
+    s=gp("tail",50,62,P("M52 60L36 94L54 92L62 68Z",d)+Ln("M45 80L54 80",l,2)+Ln("M41 87L52 87",l,2))
+     +gp("bn",56,78,R(55,76,4,9,2,"#f5c542")+P("M50 87Q56 82 64 87Z","#f5c542"))
+     +gp("bod",64,56,P("M72 30Q88 42 80 58Q72 76 60 82Q46 76 48 56Q50 38 72 30Z",c)+P("M76 38Q86 50 78 63Q72 74 64 79Q58 68 60 52Q62 42 76 38Z",l,'stroke="none"')+Ln("M66 52Q72 54 77 50M64 60Q71 62 78 58M64 68Q70 70 75 66",d,1.9))
+     +gp("ln",70,78,R(68,76,4,9,2,"#f5c542")+P("M63 87Q69 82 77 87Z","#f5c542"))
+     +gp("wing",56,40,P("M58 36Q38 50 34 88Q52 80 64 64Q68 48 64 38Z",d)+Ln("M52 54Q49 68 43 80M58 58Q56 70 50 80",c,1.8))
+     +gp("head",76,26,E(76,26,14,12,c)+E(81,32,8,5.5,l,'stroke="none"')+Ln("M80 28Q81 36 76 43","#2a1d17",3.6)+P("M86 22Q101 21 99 36Q96 30 87 30Z","#cfd3d8",'stroke-width="2.4"')+R(84,21,5,5,2,"#f5c542",'stroke-width="1.8"')+gp("eye",80,23,Dot(80,23,3.8,"#ffd23f")+Dot(80.7,23,2.1,"#1a1210"))+Ln("M73 18Q80 15 87 19",d,2.6))
   }else if(kind==="koi"){
     var KW="#fbf6ee",KR="#e8552a",tk="";[[10,50,"rgba(255,255,255,.75)",3.4],[130,160,"rgba(255,210,120,.95)",3.4],[232,262,"rgba(255,255,255,.55)",3.4],[295,310,"rgba(255,210,120,.95)",3.4]].forEach(function(r){var a1=r[0]*Math.PI/180,a2=r[1]*Math.PI/180;tk+=Ln("M"+(60+Math.cos(a1)*35).toFixed(1)+" "+(46+Math.sin(a1)*35).toFixed(1)+"A35 35 0 0 1 "+(60+Math.cos(a2)*35).toFixed(1)+" "+(46+Math.sin(a2)*35).toFixed(1),r[2],r[3])});
     var fish='<g transform="translate(60 55) scale(.7) translate(-58 -46)">'
@@ -2531,7 +2536,7 @@ function petSVG(kind,ci,cls){
      +gp("wing",74,58,P("M80 57Q74 72 56 72Q64 64 66 58Z","rgba(232,85,42,.9)",'stroke-width="3"'))
      +gp("head",92,44,Dot(92,41,3.6,"#fff")+Dot(92.8,41,2.1,"#1a1210")+Ln("M101 47Q104 48 103 50","#1a1210",1.8)+Ln("M101 50Q108 52 108 58M100 51Q104 58 102 63","#e8c26a",1.8))
      +'</g>';
-    s=gp("water",60,46,P("M21.5 46Q40 52 60 46Q80 40 98.5 46A38.5 38.5 0 0 1 21.5 46Z","rgba(90,180,255,.4)",'stroke="none"')+Ln("M26 46Q40 51 60 46Q80 41 94 46","rgba(255,255,255,.55)",2))
+    s='<defs><clipPath id="koiBowl"><circle cx="60" cy="46" r="38.5"/></clipPath></defs><g clip-path="url(#koiBowl)">'+gp("water",60,46,P("M0 46Q30 52 60 46Q90 40 120 46V100H0Z","rgba(90,180,255,.4)",'stroke="none"')+Ln("M20 46Q40 51 60 46Q80 41 100 46","rgba(255,255,255,.55)",2))+'</g>'
      +gp("fish",60,56,fish)
      +gp("bub",66,52,Dot(70,56,2.4,"rgba(255,255,255,.75)",'stroke-width="1.5"')+Dot(76,50,1.6,"rgba(255,255,255,.7)",'stroke-width="1.2"'))+gp("ball",60,46,tk)
      +E(60,46,39,39,"rgba(160,220,255,.12)",'stroke="#9fdcff" stroke-width="3"')+Ln("M34 28Q42 16 58 12","rgba(255,255,255,.8)",3.2)
@@ -3127,7 +3132,8 @@ function adminView(){var h="<div class=\"row\"><h2 style=\"flex:1;margin:0\">Adm
 
 /* ---------- admin test lab ---------- */
 AD.tt="music";AD.meas={};AD.pl=null;AD.au=null;AD.bg="checker";AD.img=null;
-AD.ch={b:"m",s:3,h:0,f:0,e:{hair:"short",shirt:"redtee",pants:"jeans",shoes:"sneak"},m:null,p:null,pc:0,mo:"wave",cof:null,cmf:null};
+AD.pin=false;AD.sm=false;
+AD.ch={b:"m",s:3,h:0,f:0,e:{hair:"short",shirt:"redtee",pants:"jeans",shoes:"sneak"},m:null,p:null,pc:0,mo:"idle",cof:null,cmf:null};
 function adStopAudio(){if(AD.au){try{AD.au.pause()}catch(e){}AD.au=null}AD.pl=null}
 function adPlay(i,end){if(AD.pl===i&&!end){adStopAudio();return render(true)}adStopAudio();try{if(MU.a)MU.a.pause()}catch(e){}
  var t=PL[i],c=muCands(t),k=0,a=new Audio();a.preload="auto";a.volume=Math.max(.05,Math.min(1,musicLevel()||.5));AD.au=a;AD.pl=i;
@@ -3203,10 +3209,9 @@ function adAnimBox(c,a){
   return h+"</div>"}
 function adChars(){var c=AD.ch,a={b:c.b,s:c.s,h:c.h,f:c.f,e:c.e,m:c.cmf?null:c.m,p:c.p,pc:c.pc},ex={facing:1};if(c.cof)ex.co=c.cof;if(c.cmf)ex.cm=c.cmf;
  var slots=Object.keys(HSA.ITEMS).filter(function(x){return x!=="anon"});
- var h="<div class=\"box\"><b>Character lab</b><p class=\"mut\">Build any look to check the model, outfits, faces and animations. This does not change your own character.</p>"+adBgSeg()+"<div class=\"adst bg-"+AD.bg+" "+c.mo+"\"><div class=\"adw\">"+avSVG(a,ex)+(c.p?"<div class=\"adpet pet"+(c.pa==="fast"?" pfast":"")+"\" style=\"right:"+((c.m==="car"||c.m==="buggy"||c.m==="pickup")?"64%;bottom:26%;z-index:0":c.m?(c.m==="horse"?"80%":"76%"):"54%")+"\">"+HSA.petSVG(c.p,c.pc,c.pa==="walk"?"walk":c.pa==="hop"?"greet":"")+"</div>":"")+"</div></div>";
+ var h="<div class=\"box\"><b>Character lab</b><p class=\"mut\">Build any look to check the model, outfits, faces and animations. This does not change your own character.</p>"+adBgSeg()+"<div class=\"adsw"+(AD.pin?" pin":"")+(AD.sm?" sm":"")+"\"><div class=\"adwbs\"><button data-a=\"adpin\" class=\"adwb"+(AD.pin?" on":"")+"\" aria-pressed=\""+(AD.pin?"true":"false")+"\" title=\"Keep this window in view while you scroll\">"+(AD.pin?"Unpin":"Pin")+"</button><button data-a=\"adsz\" class=\"adwb"+(AD.sm?" on":"")+"\" aria-pressed=\""+(AD.sm?"true":"false")+"\" title=\"Switch between the normal and the small window\">"+(AD.sm?"Normal size":"Small")+"</button></div>"+"<div class=\"adst bg-"+AD.bg+" "+c.mo+"\"><div class=\"adw\">"+avSVG(a,ex)+(c.p?"<div class=\"adpet pet"+(c.pa==="fast"?" pfast":"")+"\" style=\"right:"+((c.m==="car"||c.m==="buggy"||c.m==="pickup")?"64%;bottom:26%;z-index:0":c.m?(c.m==="horse"?"80%":"76%"):"54%")+"\">"+HSA.petSVG(c.p,c.pc,c.pa==="walk"?"walk":c.pa==="hop"?"greet":"")+"</div>":"")+"</div></div></div>";
  h+="<div class=\"row\" style=\"flex-wrap:wrap\"><button data-a=\"adrand\">Random look</button><button data-a=\"adcopy\">Copy character data</button></div>";
- h+="<div class=\"mut\" style=\"margin-top:8px\">Animation</div><div class=\"row\" style=\"flex-wrap:wrap\">"+[["idle","Still"],["wave","Wave"],["look","Look around"],["wave look","Wave + look"]].map(function(x){return "<button data-a=\"adc\" data-k=\"mo\" data-id=\""+x[0]+"\" class=\""+(c.mo===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>";
- h+="<div class=\"mut\" style=\"margin-top:8px\">Pet animation</div><div class=\"row\" style=\"flex-wrap:wrap\">"+[["","Tricks"],["fast","Tricks (fast)"],["walk","Walking"],["hop","Excited hop"]].map(function(x){return "<button data-a=\"adc\" data-k=\"pa\" data-id=\""+x[0]+"\" class=\""+((c.pa||"")===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div><div class=\"mut\">Walking only plays when the character walks in the game. While waving, pets do their tricks.</div>";h+=adAnimBox(c,a);h+="<div class=\"mut\" style=\"margin-top:8px\">Body</div><div class=\"row\">"+[["m","Male"],["f","Female"]].map(function(x){return "<button data-a=\"adc\" data-k=\"b\" data-id=\""+x[0]+"\" class=\""+(c.b===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>";
+ h+=adAnimBox(c,a);h+="<div class=\"mut\" style=\"margin-top:8px\">Body</div><div class=\"row\">"+[["m","Male"],["f","Female"]].map(function(x){return "<button data-a=\"adc\" data-k=\"b\" data-id=\""+x[0]+"\" class=\""+(c.b===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</div>";
  h+="<div class=\"mut\" style=\"margin-top:8px\">Skin tone</div>"+adSw("s",HSA.SKINS,c.s)+"<div class=\"mut\">Hair color</div>"+adSw("h",HSA.HAIRC,c.h);
  h+=adSel("f",[[0,"Face 1"],[1,"Face 2"],[2,"Face 3"],[3,"Face 4"]],c.f,"Face expression");
  slots.forEach(function(sl){h+=adSel("e:"+sl,[["","None"]].concat(HSA.ITEMS[sl].map(function(i){return [i.id,i.name]})),c.e[sl],sl==="face"?"Face accessories":sl.charAt(0).toUpperCase()+sl.slice(1))});
