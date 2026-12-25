@@ -64,7 +64,9 @@ body.guiding #app{padding-bottom:280px}
 .stabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stabs button.on{outline:2px solid var(--ac,currentColor)}
 .lg{border-left-color:var(--tl)}
 #cstage{position:sticky;top:6px;z-index:6;height:350px;overflow:hidden;border:2px solid var(--tl);border-radius:20px;margin:10px 0;background:radial-gradient(circle at 50% 30%,#1c2557,#07070d)}
-@media (max-height:700px){#cstage{position:relative;top:auto}}
+/* Short windows: keep the preview in view by shrinking it instead of letting it scroll away. */
+@media (max-height:700px){#cstage{--s:.68;transform:scale(var(--s));transform-origin:top center;margin-bottom:calc(10px - 350px*(1 - var(--s)))}}
+@media (max-height:520px){#cstage{--s:.5}}
 #cstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#10142b,#0a0c1c);border-top:2px solid rgba(232,185,74,.35)}
 #cwrap{position:absolute;bottom:14px;left:0;width:290px;z-index:1}
 #cwrap>svg{width:100%;display:block;overflow:visible}
@@ -73,3 +75,7 @@ body.guiding #app{padding-bottom:280px}
 #cpet{position:absolute;bottom:10px;width:84px;height:66px;pointer-events:none;z-index:0}
 #cpet svg,.play .pet svg{width:100%;height:100%;display:block;overflow:visible}
 .play .pet{position:absolute;left:50px;bottom:3px;width:46px;height:35px}
+#cgrip{position:absolute;top:6px;left:6px;z-index:8;width:34px;height:34px;padding:0;border-radius:10px;border:1px solid rgba(232,185,74,.55);background:rgba(10,12,28,.72);color:#fff;font-size:18px;line-height:1;cursor:grab;touch-action:none;opacity:.8}
+#cgrip:hover,#cgrip:focus-visible{opacity:1}
+#cstage.cmoved{position:fixed;z-index:60;margin:0;transform-origin:top left;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#cstage.cmoved #cgrip{cursor:grabbing}
