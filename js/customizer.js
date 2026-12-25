@@ -278,7 +278,7 @@ function charView(){
   function sw(act,list,cur){return list.map(function(c,i){return "<button class=\"sw"+(i===cur?" on":"")+"\" data-a=\""+act+"\" data-id=\""+i+"\" style=\"background:"+c+"\" aria-label=\"Color "+(i+1)+"\"></button>"}).join("")}
   function seg(act,list,cur){return "<span class=\"seg\">"+list.map(function(x){return "<button data-a=\""+act+"\" data-id=\""+x[0]+"\" class=\""+(cur===x[0]?"on":"")+"\">"+x[1]+"</button>"}).join("")+"</span>"}
   var h="<div class=\"row\"><h2 style=\"margin:0;flex:1\">Your character</h2><button class=\"pri\" data-a=\"cdone\">Done</button></div>"+(S.guest?"<p class=\"mut\">Guest character: it resets when you close the page. Log in to save it.</p>":"");
-  h+="<div id=\"cstage\"><div id=\"cwrap\""+((pa.m==="car"||pa.m==="buggy"||pa.m==="pickup"||pa.m==="siege")?" class=\"m-car\"":pa.m==="airscrew"?" class=\"m-fly\"":pa.m==="cart"?" class=\"m-cart\"":"")+">"+avSVG(pa,{facing:S.cfacing})+(pa.p?"<div id=\"cpet\" class=\"pet\" data-f=\""+(S.cfacing<0?"-1":"1")+"\" style=\"left:"+(S.cfacing<0?"174":"36")+"px;"+(S.cfacing<0?"transform:scaleX(-1)":"")+"\">"+HSA.petSVG(pa.p,pa.pc,S.cmot!=="still"?"walk":"",pa.pd)+"</div>":"")+"</div></div>";
+  h+="<div id=\"cstage\""+cstageAttr()+"><button type=\"button\" id=\"cgrip\" aria-label=\"Move the preview\" title=\"Drag to move the preview out of the way. Double-click to put it back.\">\u2725</button><div id=\"cwrap\""+((pa.m==="car"||pa.m==="buggy"||pa.m==="pickup"||pa.m==="siege")?" class=\"m-car\"":pa.m==="airscrew"?" class=\"m-fly\"":pa.m==="cart"?" class=\"m-cart\"":"")+">"+avSVG(pa,{facing:S.cfacing})+(pa.p?"<div id=\"cpet\" class=\"pet\" data-f=\""+(S.cfacing<0?"-1":"1")+"\" style=\"left:"+(S.cfacing<0?"174":"36")+"px;"+(S.cfacing<0?"transform:scaleX(-1)":"")+"\">"+HSA.petSVG(pa.p,pa.pc,S.cmot!=="still"?"walk":"",pa.pd)+"</div>":"")+"</div></div>";
   h+=pvBar();
   h+="<div class=\"row\">"+seg("cb",[["m","Male"],["f","Female"]],a.b)+"<button data-a=\"cturn\">Turn around</button></div>";
   h+="<div class=\"row\">"+seg("cmot",[["still","Still"],["walk","Walk"],["roam","Roam"]],S.cmot)+"</div>";
@@ -334,3 +334,18 @@ function charFrame(ts){
   }
   requestAnimationFrame(charFrame)}
 
+
+/* The character preview can be dragged out of the way (grab the handle in its corner). Double-click the handle to put it back. */
+function cpos(){if(S.cpos===undefined){var v=null;try{v=JSON.parse(ls("hs_cpos")||"null")}catch(e){}S.cpos=v&&isFinite(v.x)&&isFinite(v.y)&&isFinite(v.w)?v:null}return S.cpos}
+function cscale(){return innerHeight<=520?.5:innerHeight<=700?.68:1}
+function cstageAttr(){var p=cpos();if(!p)return "";var W=innerWidth,H=innerHeight,sc=cscale(),w=Math.min(p.w,(W-8)/sc),x=Math.max(4,Math.min(p.x,W-w*sc-4)),y=Math.max(4,Math.min(p.y,H-60));return " class=\"cmoved\" style=\"left:"+Math.round(x)+"px;top:"+Math.round(y)+"px;width:"+Math.round(w)+"px\""}
+(function(){var dr=null;
+  document.addEventListener("pointerdown",function(e){var g=e.target.closest&&e.target.closest("#cgrip");if(!g)return;var st=document.getElementById("cstage");if(!st)return;e.preventDefault();
+    var r=st.getBoundingClientRect(),sc=r.width/(st.offsetWidth||r.width)||1;dr={st:st,dx:e.clientX-r.left,dy:e.clientY-r.top,w:st.offsetWidth,sc:sc,id:e.pointerId};
+    st.classList.add("cmoved");st.style.width=dr.w+"px";st.style.left=r.left+"px";st.style.top=r.top+"px";
+    try{g.setPointerCapture(e.pointerId)}catch(x){}});
+  document.addEventListener("pointermove",function(e){if(!dr||e.pointerId!==dr.id)return;var vw=innerWidth,vh=innerHeight,w=dr.w*dr.sc,x=Math.max(4,Math.min(e.clientX-dr.dx,vw-w-4)),y=Math.max(4,Math.min(e.clientY-dr.dy,vh-60));dr.st.style.left=x+"px";dr.st.style.top=y+"px";dr.nx=x;dr.ny=y});
+  function end(e){if(!dr||e.pointerId!==dr.id)return;var d=dr;dr=null;if(d.nx!=null){S.cpos={x:d.nx,y:d.ny,w:d.w};ls("hs_cpos",JSON.stringify(S.cpos))}}
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+  document.addEventListener("dblclick",function(e){if(!(e.target.closest&&e.target.closest("#cgrip")))return;S.cpos=null;ls("hs_cpos",null);render(true)});
+})();
